@@ -1,0 +1,204 @@
+"use client";
+
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
+import {
+  DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
+  LogOut, Plus, Save, Settings, Tags, Upload, Wifi,
+} from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { CategoryIcon } from "@/components/category-icon";
+import { SiteBoard, SortableAdminList } from "@/components/admin-sortables";
+import { broadcastHealthChange } from "@/lib/health-refresh";
+import type { AdminSite, AvailabilityCheck, Category, SiteDetail, SiteSettings, Tag, TagGroup } from "@/lib/types";
+
+const SiteFormModal = dynamic(() => import("@/components/site-form-modal").then((module) => module.SiteFormModal));
+
+interface DashboardData {
+  settings: SiteSettings;
+  categories: Category[];
+  tagGroups: TagGroup[];
+  sites: AdminSite[];
+}
+
+type Tab = "sites" | "categories" | "tags" | "settings" | "backup";
+
+async function api<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(url, { cache: "no-store", ...init });
+  const body = await response.json();
+  if (!response.ok || !body.ok) throw new Error(body.error?.message || "操作失败");
+  return body.data;
+}
+
+export function AdminConsole({ initialDashboard }: { initialDashboard: DashboardData }) {
+  const router = useRouter();
+  const [dashboard, setDashboard] = useState<DashboardData>(initialDashboard);
+  const [tab, setTab] = useState<Tab>("sites");
+  const [editingSite, setEditingSite] = useState<SiteDetail | null | undefined>(undefined);
+  const [checkingIds, setCheckingIds] = useState<number[]>([]);
+  const [notice, setNotice] = useState("");
+  const [error, setError] = useState("");
+
+  async function load() {
+    setError("");
+    try {
+      setDashboard(await api<DashboardData>("/api/admin/dashboard"));
+    } catch (reason) {
+      const response = await fetch("/api/admin/auth/status").then((item) => item.json()).catch(() => null);
+      if (response?.data && !response.data.initialized) router.replace("/admin/setup");
+      else if (response?.data && !response.data.authenticated) router.replace("/admin/login");
+      else setError(reason instanceof Error ? reason.message : "无法打开后台");
+    }
+  }
+
+  async function mutate<T>(url: string, method: string, data?: unknown) {
+    setError("");
+    try {
+      const result = await api<T>(url, {
+        method,
+        ...(data !== undefined ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) } : {}),
+      });
+      return result;
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "操作失败");
+      throw reason;
+    }
+  }
+
+  async function logout() {
+    await mutate("/api/admin/auth/logout", "POST");
+    router.replace("/admin/login");
+  }
+
+  const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
+    { id: "sites", label: "网站管理", icon: <LayoutDashboard /> },
+    { id: "categories", label: "分类排序", icon: <FolderTree /> },
+    { id: "tags", label: "标签管理", icon: <Tags /> },
+    { id: "settings", label: "网站设置", icon: <Settings /> },
+    { id: "backup", label: "备份迁移", icon: <DatabaseBackup /> },
+  ];
+
+  return (
+    <div className="admin-page">
+      <aside className="admin-sidebar">
+        <BrandMark name={dashboard.settings.siteName} compact />
+        <nav>{tabs.map((item) => <button type="button" key={item.id} className={tab === item.id ? "active" : ""} onClick={() => setTab(item.id)}>{item.icon}<span>{item.label}</span></button>)}</nav>
+        <div className="admin-side-footer"><a href="/" target="_blank"><ExternalLink />查看前台</a><button type="button" onClick={() => void logout()}><LogOut />退出登录</button></div>
+      </aside>
+
+      <main className="admin-main">
+        <header className="admin-topbar"><div><span>LOCAL ADMIN</span><h1>{tabs.find((item) => item.id === tab)?.label}</h1></div>{tab === "sites" && <button className="primary-button" type="button" onClick={() => setEditingSite(null)}><Plus />新增网站</button>}</header>
+        {error && <div className="admin-alert error">{error}<button onClick={() => setError("")}>×</button></div>}
+        {notice && <div className="admin-alert success">{notice}<button onClick={() => setNotice("")}>×</button></div>}
+
+        {tab === "sites" && <p className="admin-probe-note">已发布的网站每小时自动探测一次，从当前电脑发出请求，收到 HTTP 响应即视为可用。</p>}
+        {tab === "sites" && <SiteBoard
+          categories={dashboard.categories}
+          sites={dashboard.sites}
+          checkingIds={checkingIds}
+          onChange={async (groups, movedSites) => {
+            setDashboard((current) => ({ ...current, sites: movedSites }));
+            await mutate("/api/admin/sites/reorder", "POST", { groups });
+            setNotice("网站顺序已保存");
+          }}
+          onEdit={setEditingSite}
+          onCheck={async (site) => {
+            setCheckingIds((current) => [...current, site.id]);
+            setNotice("");
+            try {
+              const result = await mutate<AvailabilityCheck>(`/api/admin/sites/${site.id}/check`, "POST");
+              if (!result.success) {
+                setError(`${site.nameZh}探测失败：${result.errorMessage ?? `HTTP ${result.httpStatus}`}。`);
+                return;
+              }
+              const { healthStatus, healthCheckedAt, healthLastSuccessAt, healthConsecutiveFailures } = result;
+              setDashboard((current) => ({ ...current, sites: current.sites.map((item) =>
+                item.id === site.id && item.url === site.url
+                  ? { ...item, healthStatus, healthCheckedAt, healthLastSuccessAt, healthConsecutiveFailures } : item,
+              ) }));
+              broadcastHealthChange();
+              setNotice(`${site.nameZh}探测成功（HTTP ${result.httpStatus}，${result.durationMs} 毫秒），已更新为可用。`);
+            } catch {
+              // mutate shows API errors in the admin alert.
+            } finally {
+              setCheckingIds((current) => current.filter((id) => id !== site.id));
+            }
+          }}
+          onDelete={async (site, permanent) => {
+            if (!window.confirm(permanent ? `永久删除“${site.nameZh}”？此操作无法恢复。` : `把“${site.nameZh}”移入回收站？`)) return;
+            await mutate(`/api/admin/sites/${site.id}${permanent ? "?permanent=1" : ""}`, "DELETE");
+            await load();
+          }}
+          onRestore={async (site) => { await mutate(`/api/admin/sites/${site.id}`, "PATCH", { action: "restore" }); await load(); }}
+        />}
+
+        {tab === "categories" && <CategoryManager dashboard={dashboard} setDashboard={setDashboard} mutate={mutate} setNotice={setNotice} />}
+        {tab === "tags" && <TagManager dashboard={dashboard} setDashboard={setDashboard} mutate={mutate} reload={load} setNotice={setNotice} />}
+        {tab === "settings" && <SettingsManager settings={dashboard.settings} onSaved={async () => { await load(); setNotice("网站设置已保存"); }} mutate={mutate} />}
+        {tab === "backup" && <BackupManager reload={load} setNotice={setNotice} setError={setError} />}
+      </main>
+
+      {editingSite !== undefined && <SiteFormModal site={editingSite} categories={dashboard.categories} tagGroups={dashboard.tagGroups} onClose={() => setEditingSite(undefined)} onSaved={load} />}
+    </div>
+  );
+}
+
+function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
+  dashboard: DashboardData;
+  setDashboard: React.Dispatch<React.SetStateAction<DashboardData>>;
+  mutate: <T>(url: string, method: string, data?: unknown) => Promise<T>;
+  setNotice: (value: string) => void;
+}) {
+  async function add() {
+    const name = window.prompt("新分类名称"); if (!name) return;
+    const category = await mutate<Category>("/api/admin/categories", "POST", { name, icon: "BookHeart", color: "#36b7c9", description: "", enabled: true });
+    setDashboard((current) => ({ ...current, categories: [...current.categories, category] }));
+  }
+  async function edit(category: Category) {
+    const name = window.prompt("分类名称", category.name); if (!name) return;
+    const description = window.prompt("分类说明", category.description) ?? category.description;
+    const updated = await mutate<Category>(`/api/admin/categories/${category.id}`, "PUT", { ...category, name, description });
+    setDashboard((current) => ({ ...current, categories: current.categories.map((item) => item.id === category.id ? updated : item) }));
+  }
+  async function remove(category: Category) {
+    if (!window.confirm(`删除分类“${category.name}”？其中的网站会移到另一个分类。`)) return;
+    const replacement = dashboard.categories.find((item) => item.id !== category.id);
+    await mutate(`/api/admin/categories/${category.id}${replacement ? `?replacement=${replacement.id}` : ""}`, "DELETE");
+    window.location.reload();
+  }
+  return <section className="admin-panel"><div className="panel-heading"><div><h2>分类顺序</h2><p>拖动后会同步影响前台侧栏与分类按钮。</p></div><button className="primary-button" onClick={() => void add()}><Plus />新增分类</button></div><SortableAdminList items={dashboard.categories} onChange={async (items) => { setDashboard((current) => ({ ...current, categories: items })); await mutate("/api/admin/categories/reorder", "POST", { ids: items.map((item) => item.id) }); setNotice("分类顺序已保存"); }} render={(category) => <><span className="row-color" style={{ background: category.color }}><CategoryIcon name={category.icon} /></span><div className="row-copy"><strong>{category.name}</strong><span>{category.description || "暂无说明"}</span></div><em>{category.siteCount || 0} 个网站</em><div className="row-actions"><button onClick={() => void edit(category)}>编辑</button><button className="danger" onClick={() => void remove(category)}>删除</button></div></>} /></section>;
+}
+
+function TagManager({ dashboard, setDashboard, mutate, reload, setNotice }: {
+  dashboard: DashboardData;
+  setDashboard: React.Dispatch<React.SetStateAction<DashboardData>>;
+  mutate: <T>(url: string, method: string, data?: unknown) => Promise<T>;
+  reload: () => Promise<void>;
+  setNotice: (value: string) => void;
+}) {
+  async function addGroup() { const name = window.prompt("新标签组名称"); if (!name) return; await mutate("/api/admin/tag-groups", "POST", { name, selectionMode: "multiple", enabled: true }); await reload(); }
+  async function editGroup(group: TagGroup) { const name = window.prompt("标签组名称", group.name); if (!name) return; await mutate(`/api/admin/tag-groups/${group.id}`, "PUT", { name, selectionMode: group.selectionMode, enabled: group.enabled }); await reload(); }
+  async function removeGroup(group: TagGroup) { if (!window.confirm(`删除标签组“${group.name}”？`)) return; await mutate(`/api/admin/tag-groups/${group.id}`, "DELETE"); await reload(); }
+  async function addTag(group: TagGroup) { const name = window.prompt(`在“${group.name}”中新增标签`); if (!name) return; await mutate("/api/admin/tags", "POST", { groupId: group.id, name, color: "#7c8cf8", enabled: true }); await reload(); }
+  async function editTag(tag: Tag) { const name = window.prompt("标签名称", tag.name); if (!name) return; await mutate(`/api/admin/tags/${tag.id}`, "PUT", { groupId: tag.groupId, name, color: tag.color, enabled: tag.enabled }); await reload(); }
+  async function removeTag(group: TagGroup, tag: Tag) { if (!window.confirm(`删除标签“${tag.name}”？`)) return; const replacement = group.tags.find((item) => item.id !== tag.id); await mutate(`/api/admin/tags/${tag.id}${replacement ? `?replacement=${replacement.id}` : ""}`, "DELETE"); await reload(); }
+  return <section className="admin-panel"><div className="panel-heading"><div><h2>标签组与标签</h2><p>标签组和组内标签都可以拖动排序。</p></div><button className="primary-button" onClick={() => void addGroup()}><Plus />新增标签组</button></div><SortableAdminList items={dashboard.tagGroups} onChange={async (items) => { setDashboard((current) => ({ ...current, tagGroups: items })); await mutate("/api/admin/tag-groups/reorder", "POST", { ids: items.map((item) => item.id) }); setNotice("标签组顺序已保存"); }} render={(group) => <div className="tag-group-admin"><header><div><strong>{group.name}</strong><span>{group.selectionMode === "single" ? "单选" : "多选"} · {group.tags.length} 个标签</span></div><div className="row-actions"><button onClick={() => void addTag(group)}>加标签</button><button onClick={() => void editGroup(group)}>编辑</button><button className="danger" onClick={() => void removeGroup(group)}>删除</button></div></header><SortableAdminList items={group.tags} onChange={async (items) => { setDashboard((current) => ({ ...current, tagGroups: current.tagGroups.map((item) => item.id === group.id ? { ...item, tags: items } : item) })); await mutate("/api/admin/tags/reorder", "POST", { ids: items.map((item) => item.id) }); }} render={(tag) => <><span className="tag-color" style={{ background: tag.color }} /><strong>{tag.name}</strong><div className="row-actions"><button onClick={() => void editTag(tag)}>编辑</button><button className="danger" onClick={() => void removeTag(group, tag)}>删除</button></div></>} /></div>} /></section>;
+}
+
+function SettingsManager({ settings, mutate, onSaved }: { settings: SiteSettings; mutate: <T>(url: string, method: string, data?: unknown) => Promise<T>; onSaved: () => void | Promise<void> }) {
+  const [form, setForm] = useState(settings);
+  return <section className="admin-panel settings-panel"><div className="panel-heading"><div><h2>前台品牌与说明</h2><p>修改后会立即反映到首页、关于页和浏览器标题。</p></div></div><form onSubmit={async (event) => { event.preventDefault(); await mutate("/api/admin/settings", "PUT", form); document.title = form.siteName.trim(); await onSaved(); }}><div className="form-grid two"><label><span>网站名称</span><input value={form.siteName} onChange={(event) => setForm({ ...form, siteName: event.target.value })} required /></label><label><span>主题颜色</span><input type="color" value={form.primaryColor} onChange={(event) => setForm({ ...form, primaryColor: event.target.value })} /></label></div><label><span>副标题</span><input value={form.subtitle} onChange={(event) => setForm({ ...form, subtitle: event.target.value })} required /></label><label><span>首页介绍</span><textarea rows={3} value={form.heroText} onChange={(event) => setForm({ ...form, heroText: event.target.value })} required /></label><label><span>关于本站</span><textarea rows={8} value={form.aboutText} onChange={(event) => setForm({ ...form, aboutText: event.target.value })} required /></label><button className="primary-button" type="submit"><Save />保存设置</button></form></section>;
+}
+
+function BackupManager({ reload, setNotice, setError }: { reload: () => Promise<void>; setNotice: (value: string) => void; setError: (value: string) => void }) {
+  async function importFile(file: File) {
+    if (!window.confirm("导入会替换当前的分类、标签和网站数据，管理员账号不会改变。继续吗？")) return;
+    try {
+      const data = JSON.parse(await file.text());
+      await api("/api/admin/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      await reload(); setNotice("备份数据已导入");
+    } catch (reason) { setError(reason instanceof Error ? reason.message : "导入失败"); }
+  }
+  return <section className="admin-panel backup-panel"><div className="panel-heading"><div><h2>数据备份与迁移</h2><p>JSON备份包含设置、分类、标签和网站；上传的图片请同时备份 data/uploads。</p></div></div><div className="backup-cards"><a className="backup-card" href="/api/admin/export"><Download /><strong>导出 JSON 备份</strong><span>下载当前结构化数据，便于恢复或迁移。</span></a><label className="backup-card"><Upload /><strong>导入 JSON 备份</strong><span>导入前会校验格式，并要求再次确认。</span><input type="file" accept="application/json,.json" onChange={(event) => event.target.files?.[0] && void importFile(event.target.files[0])} /></label><div className="backup-card"><Wifi /><strong>本地运行提醒</strong><span>在线探测使用运行本站的电脑网络，大陆访问状态由管理员填写。</span></div></div></section>;
+}

@@ -1,0 +1,50 @@
+import { mainlandAccessStatuses, type AvailabilityStatus, type HealthStatus, type MainlandAccessStatus, type MainlandAccessFilter } from "./types";
+
+export const mainlandAccessLabels: Record<MainlandAccessStatus, string> = {
+  ACCESSIBLE: "可访问",
+  INACCESSIBLE: "不可访问",
+  UNTESTED: "未测试",
+};
+
+export const healthLabels: Record<HealthStatus, string> = {
+  UNKNOWN: "尚未探测",
+  UP: "可用",
+  DOWN: "不可用",
+};
+
+export function mainlandFromLegacy(status: unknown): MainlandAccessStatus {
+  if (status === "DIRECT") return "ACCESSIBLE";
+  if (status === "BLOCKED") return "INACCESSIBLE";
+  return "UNTESTED";
+}
+
+export function legacyFromMainland(status: MainlandAccessStatus): AvailabilityStatus {
+  if (status === "ACCESSIBLE") return "DIRECT";
+  if (status === "INACCESSIBLE") return "BLOCKED";
+  return "UNTESTED";
+}
+
+export function isMainlandFilter(value: string | null): value is MainlandAccessFilter {
+  return value === "OTHER" || mainlandAccessStatuses.some((status) => status === value);
+}
+
+const timeFormatters = new Map<string, Intl.DateTimeFormat>();
+
+export function formatStatusTime(value: string, compact = false, timeZone?: string) {
+  const date = new Date(value.includes("T") ? value : value.replace(" ", "T") + "Z");
+  const key = `${compact}:${timeZone ?? "local"}`;
+  let formatter = timeFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("zh-CN", {
+      ...(compact ? {} : { year: "numeric" }),
+      month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone,
+    });
+    timeFormatters.set(key, formatter);
+  }
+  return formatter.format(date);
+}
+
+export function healthDisplayTime(site: { healthStatus: HealthStatus; healthCheckedAt: string | null; healthLastSuccessAt: string | null }) {
+  if (site.healthStatus === "UP") return site.healthLastSuccessAt;
+  return site.healthStatus === "DOWN" ? site.healthCheckedAt : null;
+}

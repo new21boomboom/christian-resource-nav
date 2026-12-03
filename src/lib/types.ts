@@ -1,0 +1,139 @@
+export const availabilityStatuses = [
+  "DIRECT",
+  "UNSTABLE",
+  "PARTIAL",
+  "BLOCKED",
+  "UNTESTED",
+] as const;
+
+export type AvailabilityStatus = (typeof availabilityStatuses)[number];
+export type SiteAvailabilityFilter = AvailabilityStatus | "OTHER";
+export const mainlandAccessStatuses = ["ACCESSIBLE", "INACCESSIBLE", "UNTESTED"] as const;
+export type MainlandAccessStatus = (typeof mainlandAccessStatuses)[number];
+export type MainlandAccessFilter = MainlandAccessStatus | "OTHER";
+export type HealthStatus = "UNKNOWN" | "UP" | "DOWN";
+export type CheckTrigger = "AUTO" | "MANUAL";
+export type SelectionMode = "single" | "multiple";
+
+export interface SiteSettings {
+  siteName: string;
+  subtitle: string;
+  logoPath: string | null;
+  heroText: string;
+  primaryColor: string;
+  aboutText: string;
+  updatedAt: string;
+}
+
+export interface Category {
+  id: number;
+  name: string;
+  icon: string;
+  color: string;
+  description: string;
+  enabled: boolean;
+  position: number;
+  siteCount?: number;
+}
+
+export interface Tag {
+  id: number;
+  groupId: number;
+  name: string;
+  color: string;
+  enabled: boolean;
+  position: number;
+}
+
+export interface TagGroup {
+  id: number;
+  name: string;
+  selectionMode: SelectionMode;
+  enabled: boolean;
+  position: number;
+  tags: Tag[];
+}
+
+export interface SiteSummary {
+  id: number;
+  slug: string;
+  nameZh: string;
+  nameOriginal: string | null;
+  url: string;
+  shortDescription: string;
+  logoPath: string | null;
+  category: Category;
+  categories: Category[];
+  googlePlayUrl: string | null;
+  appStoreUrl: string | null;
+  tags: Tag[];
+  healthStatus: HealthStatus;
+  healthCheckedAt: string | null;
+  healthLastSuccessAt: string | null;
+  mainlandAccessStatus: MainlandAccessStatus;
+  mainlandAccessCheckedAt: string | null;
+  mainlandAccessNote: string;
+  /** @deprecated Use mainlandAccessStatus. */
+  availabilityStatus: AvailabilityStatus;
+  availabilityCheckedAt: string | null;
+  availabilityNote: string;
+  featured: boolean;
+  published: boolean;
+  position: number;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SiteDetail extends SiteSummary {
+  description: string;
+  imagePath: string | null;
+}
+
+export interface AdminSite extends SiteDetail {
+  healthConsecutiveFailures: number;
+}
+
+export interface SiteInput {
+  nameZh: string;
+  nameOriginal?: string | null;
+  slug?: string;
+  url: string;
+  shortDescription: string;
+  description: string;
+  logoPath?: string | null;
+  imagePath?: string | null;
+  categoryId: number;
+  extraCategoryIds?: number[];
+  googlePlayUrl?: string | null;
+  appStoreUrl?: string | null;
+  tagIds: number[];
+  mainlandAccessStatus: MainlandAccessStatus;
+  mainlandAccessNote?: string;
+  featured?: boolean;
+  published?: boolean;
+}
+
+export interface AvailabilityCheck {
+  id: number;
+  siteId: number;
+  checkedAt: string;
+  httpStatus: number | null;
+  finalUrl: string | null;
+  durationMs: number;
+  errorMessage: string | null;
+  success: boolean;
+  trigger: CheckTrigger;
+  healthStatus: HealthStatus;
+  healthCheckedAt: string | null;
+  healthLastSuccessAt: string | null;
+  healthConsecutiveFailures: number;
+}
+
+export interface Paginated<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}

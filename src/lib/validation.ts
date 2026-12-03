@@ -1,0 +1,90 @@
+import { z } from "zod";
+import { mainlandAccessStatuses } from "@/lib/types";
+
+const colorSchema = z
+  .string()
+  .regex(/^#[0-9a-fA-F]{6}$/, "颜色必须是六位十六进制色值");
+
+function storeUrl(host: string, isListing: (url: URL) => boolean) {
+  return z.url().refine((value) => {
+    const url = URL.parse(value);
+    return url?.protocol === "https:" && url.host === host && !url.username && !url.password && isListing(url);
+  }, "请输入官方商店应用详情链接").nullable().optional();
+}
+
+export const siteInputSchema = z.object({
+  nameZh: z.string().trim().min(1).max(80),
+  nameOriginal: z.string().trim().max(120).nullable().optional(),
+  slug: z.string().trim().max(120).optional(),
+  url: z.url().refine((value) => ["http:", "https:"].includes(new URL(value).protocol), {
+    message: "只允许 HTTP 或 HTTPS 地址",
+  }),
+  shortDescription: z.string().trim().min(1).max(180),
+  description: z.string().trim().min(1).max(5000),
+  logoPath: z.string().trim().max(500).nullable().optional(),
+  imagePath: z.string().trim().max(500)
+    .regex(/^\/(?:api\/uploads|site-images)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i, "请选择本站的介绍配图")
+    .nullable().optional(),
+  categoryId: z.coerce.number().int().positive(),
+  extraCategoryIds: z.array(z.coerce.number().int().positive()).optional(),
+  googlePlayUrl: storeUrl("play.google.com", (url) => url.pathname === "/store/apps/details" && /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(url.searchParams.get("id") ?? "")),
+  appStoreUrl: storeUrl("apps.apple.com", (url) => /^\/(?:[a-z]{2}\/)?app\/(?:[^/]+\/)?id\d+\/?$/.test(url.pathname)),
+  tagIds: z.array(z.coerce.number().int().positive()).default([]),
+  mainlandAccessStatus: z.enum(mainlandAccessStatuses).default("UNTESTED"),
+  mainlandAccessNote: z.string().trim().max(500).optional(),
+  featured: z.boolean().optional(),
+  published: z.boolean().optional(),
+});
+
+export const categoryInputSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  icon: z.string().trim().min(1).max(40),
+  color: colorSchema,
+  description: z.string().trim().max(300).default(""),
+  enabled: z.boolean().default(true),
+});
+
+export const tagGroupInputSchema = z.object({
+  name: z.string().trim().min(1).max(40),
+  selectionMode: z.enum(["single", "multiple"]).default("multiple"),
+  enabled: z.boolean().default(true),
+});
+
+export const tagInputSchema = z.object({
+  groupId: z.coerce.number().int().positive(),
+  name: z.string().trim().min(1).max(40),
+  color: colorSchema,
+  enabled: z.boolean().default(true),
+});
+
+export const settingsInputSchema = z.object({
+  siteName: z.string().trim().min(1).max(60),
+  subtitle: z.string().trim().min(1).max(120),
+  logoPath: z.string().trim().max(500).nullable().optional(),
+  heroText: z.string().trim().min(1).max(300),
+  primaryColor: colorSchema,
+  aboutText: z.string().trim().min(1).max(5000),
+});
+
+export const setupSchema = z.object({
+  username: z.string().trim().min(3).max(40).regex(/^[a-zA-Z0-9_-]+$/),
+  password: z.string().min(10).max(200),
+});
+
+export const loginSchema = z.object({
+  username: z.string().trim().min(1).max(40),
+  password: z.string().min(1).max(200),
+});
+
+export const reorderSchema = z.object({
+  ids: z.array(z.coerce.number().int().positive()).min(1),
+});
+
+export const siteReorderSchema = z.object({
+  groups: z.array(
+    z.object({
+      categoryId: z.coerce.number().int().positive(),
+      siteIds: z.array(z.coerce.number().int().positive()),
+    }),
+  ),
+});
