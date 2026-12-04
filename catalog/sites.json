@@ -355,7 +355,7 @@
     "slug": "logos-bible-software",
     "nameZh": "Logos 圣经软件",
     "nameOriginal": "Logos Bible Study Platform",
-    "url": "https://www.logos.com/",
+    "url": "https://sc.logos.com/",
     "shortDescription": "整合圣经、原文工具、注释书和神学图书的研经平台。",
     "description": "Logos 提供网页、桌面与移动端研经工具，可购买和管理大量电子神学图书，部分基础功能免费。",
     "logoPath": "/site-logos/logos-bible-software.png",
@@ -363,6 +363,7 @@
     "categoryId": 5,
     "extraCategoryIds": [],
     "tagIds": [
+      1,
       3,
       5,
       8,
