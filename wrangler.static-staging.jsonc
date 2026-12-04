@@ -1,0 +1,74 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aifamily-static-staging",
+  "main": "edge/worker.ts",
+  "minify": true,
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "alias": {
+    "@/lib/db": "./src/lib/db.worker.ts",
+    "@opennextjs/cloudflare": "./edge/runtime.ts",
+    "next/server": "./edge/runtime.ts",
+    "next/headers": "./edge/runtime.ts",
+    "next/navigation": "./edge/runtime.ts",
+    "server-only": "./edge/server-only.ts"
+  },
+  "assets": {
+    "directory": ".edge-static",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": [
+      "/sites/*",
+      "/_detail/*",
+      "/admin",
+      "/admin/*",
+      "/api/*"
+    ]
+  },
+  "vars": {
+    "AIFAMILY_RUNTIME": "workers"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aifamily-staging",
+      "database_id": "deb85f6e-c08d-4b49-893b-4f850374e664",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "aifamily-staging-uploads"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "PROBES",
+        "queue": "aifamily-staging-probes"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "aifamily-staging-probes",
+        "max_batch_size": 1,
+        "max_retries": 2
+      }
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "0 */6 * * *"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+import type { Category, SiteDetail, SiteSettings, TagGroup } from "@/lib/types";
+import type { CatalogResults } from "@/lib/catalog-history";
+
+export interface Snapshot {
+  settings: SiteSettings;
+  categories: Category[];
+  tagGroups: TagGroup[];
+  results: CatalogResults;
+}
+
+export type Page = { kind: "home" | "about" | "login" | "detail-fallback" | "admin" } | { kind: "detail"; site: SiteDetail };
+
+export type InitialPage = { snapshot: Snapshot; page: Page };
