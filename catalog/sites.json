@@ -3357,5 +3357,35 @@
     "position": 23,
     "createdAt": "2026-12-05 06:03:08",
     "updatedAt": "2026-12-05 06:03:08"
+  },
+  {
+    "id": 115,
+    "slug": "chinese-church-in-london",
+    "nameZh": "伦敦中华基督教会",
+    "nameOriginal": "Chinese Church in London (CCiL)",
+    "url": "https://ccil.org.uk/tc/",
+    "shortDescription": "英国伦敦的华人教会，官网可查询国语、粤语及英语聚会和各堂会地点。",
+    "description": "伦敦中华基督教会在伦敦多处设有聚会点，提供国语、粤语和英语主日崇拜。可到[堂会与聚会地点](https://ccil.org.uk/tc/congregations-tc/)查找附近堂会，或阅读[教会介绍与信仰](https://ccil.org.uk/tc/about-tc/church-tc/)。官网提供繁体中文、简体中文和[英文](https://ccil.org.uk/en/)页面。",
+    "logoPath": "/site-logos/chinese-church-in-london.png",
+    "imagePath": "/site-images/chinese-church-in-london.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      9,
+      12,
+      16
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 24,
+    "createdAt": "2026-12-05 06:06:15",
+    "updatedAt": "2026-12-05 06:06:15"
   }
 ]
