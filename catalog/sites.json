@@ -2860,7 +2860,6 @@
     "imagePath": "/site-images/joseph-storehouses.webp",
     "categoryId": 6,
     "extraCategoryIds": [
-      1,
       5
     ],
     "tagIds": [
@@ -2878,7 +2877,7 @@
     "published": true,
     "position": 14,
     "createdAt": "2026-12-05 04:44:25",
-    "updatedAt": "2026-12-05 04:44:25"
+    "updatedAt": "2026-12-05 06:46:49"
   },
   {
     "id": 101,
