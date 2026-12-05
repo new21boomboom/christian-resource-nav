@@ -10,10 +10,10 @@
   },
   {
     "id": 2,
-    "name": "在线课程",
+    "name": "在线学习",
     "icon": "GraduationCap",
     "color": "#8b79e8",
-    "description": "圣经课程、神学教育与开放学习资源",
+    "description": "圣经课程、神学教育、电子书与教会历史资料",
     "enabled": true,
     "position": 3
   },
@@ -28,10 +28,10 @@
   },
   {
     "id": 4,
-    "name": "院校与图书馆",
+    "name": "神学院校",
     "icon": "Library",
     "color": "#e0aa38",
-    "description": "神学院、大学与数字图书馆",
+    "description": "神学院、大学神学系与院校相关资源",
     "enabled": true,
     "position": 6
   },

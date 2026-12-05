@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { getDb, transaction } from "../src/lib/db";
 
-const schoolCategory = "院校与图书馆";
-const courseCategory = "在线课程";
+const schoolCategory = "神学院校";
+const courseCategory = "在线学习";
 
 const appCategory = "APP与软件";
 const bibleCategory = "圣经与查经";
@@ -170,14 +170,14 @@ const resources: Resource[] = [
   },
   {
     slug: "china-christianity-database", name: "中国基督教历史资料库", original: "China Historical Christian Database",
-    url: "https://chcdatabase.com/zh/", category: schoolCategory,
+    url: "https://chcdatabase.com/zh/", category: courseCategory,
     short: "利用数据库与地图呈现中国基督教历史资料。",
     description: "项目官网介绍中国基督教历史资料库，可进入地图及查询入口，探索历史人物、机构与地点之间的关系。",
     tags: ["中文", "英文", "网站", "在线工具", "机构"],
   },
   {
     slug: "biographical-dictionary-chinese-christianity", name: "华人基督教史人物传记", original: "Biographical Dictionary of Chinese Christianity",
-    url: "https://www.bdcconline.net/zh-hant", category: schoolCategory,
+    url: "https://www.bdcconline.net/zh-hant", category: courseCategory,
     short: "收录华人基督徒与在华事工人员的历史传记。",
     description: "可按人物检索生平条目，阅读与中国基督教史有关的人物经历，网站同时提供英文入口。",
     tags: ["中文", "英文", "网站", "免费"],
@@ -227,7 +227,7 @@ const resources: Resource[] = [
   },
   {
     slug: "hymnary", name: "Hymnary 诗歌档案", original: "Hymnary.org",
-    url: "https://hymnary.org/", category: musicCategory, extra: ["院校与图书馆"],
+    url: "https://hymnary.org/", category: musicCategory, extra: [schoolCategory],
     short: "可按歌词、曲调、作者和诗歌集查找圣诗。",
     description: "Hymnary 整理不同版本的诗歌集、歌词和曲调资料，可据此追查一首诗歌的来源和收录版本。",
     tags: ["英文", "北美", "网站", "在线工具", "机构", "免费"],
@@ -283,7 +283,7 @@ const resources: Resource[] = [
   },
   {
     slug: "alliance-bible-seminary", name: "建道神学院", original: "Alliance Bible Seminary",
-    url: "https://www.abs.edu/", category: "院校与图书馆", extra: [courseCategory],
+    url: "https://www.abs.edu/", category: schoolCategory, extra: [courseCategory],
     short: "香港建道神学院的课程、招生与图书馆资讯。",
     description: "官网提供神学课程、招生、院校动态和图书馆入口，可查阅各课程的官方要求。",
     tags: ["中文", "英文", "港澳台", "网站", "机构"],

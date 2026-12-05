@@ -1888,7 +1888,7 @@
     "description": "项目官网介绍中国基督教历史资料库，可进入地图及查询入口，探索历史人物、机构与地点之间的关系。",
     "logoPath": "/site-logos/china-christianity-database.png",
     "imagePath": "/site-images/china-christianity-database.webp",
-    "categoryId": 4,
+    "categoryId": 2,
     "extraCategoryIds": [],
     "tagIds": [
       1,
@@ -1904,9 +1904,9 @@
     "mainlandAccessCheckedAt": "2026-12-03T17:07:31.691Z",
     "featured": false,
     "published": true,
-    "position": 20,
+    "position": 17,
     "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-03 17:07:31"
+    "updatedAt": "2026-12-05 06:53:36"
   },
   {
     "id": 65,
@@ -1918,7 +1918,7 @@
     "description": "可按人物检索生平条目，阅读与中国基督教史有关的人物经历，网站同时提供英文入口。",
     "logoPath": "/site-logos/biographical-dictionary-chinese-christianity.png",
     "imagePath": "/site-images/biographical-dictionary-chinese-christianity.webp",
-    "categoryId": 4,
+    "categoryId": 2,
     "extraCategoryIds": [],
     "tagIds": [
       1,
@@ -1933,9 +1933,9 @@
     "mainlandAccessCheckedAt": "2026-12-03T17:07:46.798Z",
     "featured": false,
     "published": true,
-    "position": 21,
+    "position": 19,
     "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-03 17:07:46"
+    "updatedAt": "2026-12-05 06:53:36"
   },
   {
     "id": 66,
@@ -2499,7 +2499,7 @@
     "description": "微读书城与出版机构合作，提供基督教电子书阅读服务。官网有移动端下载说明，Android 用户也可以从 Google Play 查找。",
     "logoPath": "/api/uploads/wedevote-bookstore-logo-04fa26d87876d76f.webp",
     "imagePath": "/api/uploads/wedevote-bookstore-cover-a3373d5011703c27.webp",
-    "categoryId": 4,
+    "categoryId": 2,
     "extraCategoryIds": [
       5
     ],
@@ -2515,9 +2515,9 @@
     "mainlandAccessCheckedAt": "2026-12-03T16:43:46.891Z",
     "featured": false,
     "published": true,
-    "position": 22,
+    "position": 18,
     "createdAt": "2026-12-03 14:51:22",
-    "updatedAt": "2026-12-03 16:43:46"
+    "updatedAt": "2026-12-05 06:53:36"
   },
   {
     "id": 89,
@@ -2587,7 +2587,7 @@
     "description": "本馆是犹太教文献参考库，非基督教查经教材。Beth HaMidrash 是一个多语种犹太研习图书馆。进入[塔纳赫书库](https://bethamidrash.org/tanakh?lang=zh)，可按书卷查阅希伯来圣经和拉什等犹太注释家的解读。网站也收录塔木德、米德拉什及其他犹太传统文献。原站注明译文由机器生成（大陆无法直连翻译服务器），适合辅助查阅。",
     "logoPath": "/api/uploads/beth-hamidrash-logo.png",
     "imagePath": "/api/uploads/beth-hamidrash.webp",
-    "categoryId": 4,
+    "categoryId": 2,
     "extraCategoryIds": [],
     "tagIds": [
       1,
@@ -2603,9 +2603,9 @@
     "mainlandAccessCheckedAt": "2026-12-04T04:01:57.616Z",
     "featured": false,
     "published": true,
-    "position": 23,
+    "position": 20,
     "createdAt": "2026-12-04 03:59:11",
-    "updatedAt": "2026-12-05 05:44:47"
+    "updatedAt": "2026-12-05 06:53:36"
   },
   {
     "id": 92,
