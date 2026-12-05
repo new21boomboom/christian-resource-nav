@@ -3469,5 +3469,32 @@
     "position": 21,
     "createdAt": "2026-12-05 06:50:03",
     "updatedAt": "2026-12-05 06:56:03"
+  },
+  {
+    "id": 121,
+    "slug": "h-music",
+    "nameZh": "H-Music 赞美诗歌共享平台",
+    "nameOriginal": "H-Music",
+    "url": "https://h-music.us/",
+    "shortDescription": "基督教诗歌共享平台，可查找敬拜歌曲、诗歌本和简谱。",
+    "description": "H-Music 汇集赞美敬拜诗歌，可按歌名、艺术家、专辑搜索，也可按语种、流派和使用场合浏览。首页的「诗歌简谱索引」支持按旋律开头的四个数字查歌；还可浏览[诗歌库](https://h-music.us/library)和[诗歌本](https://h-music.us/songbooks)。平台内容由不同来源分享。",
+    "logoPath": "/site-logos/h-music.png",
+    "imagePath": "/site-images/h-music.webp",
+    "categoryId": 7,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      12
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 10,
+    "createdAt": "2026-12-05 07:41:12",
+    "updatedAt": "2026-12-05 07:41:12"
   }
 ]
