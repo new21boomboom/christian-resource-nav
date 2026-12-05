@@ -18,6 +18,13 @@ export interface MainlandAccessEntry {
   status: MainlandAccessStatus;
   checkedAt: string | null;
 }
+export interface FeaturedEntry {
+  id: number;
+  slug: string;
+  name: string;
+  url: string;
+  featured: boolean;
+}
 export type MainlandAccessFilter = MainlandAccessStatus | "OTHER";
 export type HealthStatus = "UNKNOWN" | "UP" | "DOWN";
 export type CheckTrigger = "AUTO" | "MANUAL";

@@ -2,10 +2,11 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CommentModeration } from "@/components/comment-moderation";
 import { PasswordForm } from "./password-form";
 
+const FeaturedPanel = lazy(() => import("./featured-panel"));
 const MainlandAccessPanel = lazy(() => import("./mainland-access-panel"));
 
 export default function AdminPage() {
-  const [panel, setPanel] = useState<"comments" | "mainland">("comments");
+  const [panel, setPanel] = useState<"comments" | "mainland" | "featured">("comments");
   const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
@@ -64,8 +65,11 @@ export default function AdminPage() {
     <nav className="admin-section-switch" aria-label="后台功能">
       <button className="comment-secondary" type="button" aria-pressed={panel === "comments"} onClick={() => setPanel("comments")}>留言审核</button>
       <button className="comment-secondary" type="button" aria-pressed={panel === "mainland"} onClick={() => setPanel("mainland")}>大陆直连</button>
+      <button className="comment-secondary" type="button" aria-pressed={panel === "featured"} onClick={() => setPanel("featured")}>编辑推荐</button>
     </nav>
     {panel === "comments" ? <div className="admin-panel"><CommentModeration /></div> :
-      <Suspense fallback={<p role="status">正在加载直连管理…</p>}><MainlandAccessPanel /></Suspense>}
+      <Suspense fallback={<p role="status">正在加载资源管理…</p>}>
+        {panel === "mainland" ? <MainlandAccessPanel /> : <FeaturedPanel />}
+      </Suspense>}
   </main>;
 }

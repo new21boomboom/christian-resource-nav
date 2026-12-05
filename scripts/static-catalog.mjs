@@ -106,7 +106,7 @@ export async function catalogSql() {
       "deleted_at = NULL",
       ...Object.entries({ health_status: "'UNKNOWN'", health_checked_at: "NULL", health_last_success_at: "NULL", health_consecutive_failures: "0", health_last_auto_round: "0" })
         .map(([column, initial]) => `${column} = CASE WHEN sites.url = excluded.url THEN sites.${column} ELSE ${initial} END`),
-    ], ["mainland_access_status", "availability_status", "availability_checked_at", "availability_note"]));
+    ], ["mainland_access_status", "availability_status", "availability_checked_at", "availability_note", "featured"]));
     const siteId = `(SELECT id FROM sites WHERE slug = ${literal(site.slug)})`;
     statements.push(`DELETE FROM site_extra_categories WHERE site_id = ${siteId};`);
     statements.push(`DELETE FROM site_tags WHERE site_id = ${siteId};`);

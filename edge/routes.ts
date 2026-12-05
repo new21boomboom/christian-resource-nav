@@ -5,6 +5,8 @@ import * as AdminAuthPassword from "@/app/api/admin/auth/password/route";
 import * as AdminAuthStatus from "@/app/api/admin/auth/status/route";
 import * as AdminMainlandAccess from "@/app/api/admin/mainland-access/route";
 import * as AdminMainlandAccessId from "@/app/api/admin/mainland-access/[id]/route";
+import * as AdminFeatured from "@/app/api/admin/featured/route";
+import * as AdminFeaturedId from "@/app/api/admin/featured/[id]/route";
 import * as AdminComments from "@/app/api/admin/comments/route";
 import * as V1Categories from "@/app/api/v1/categories/route";
 import * as V1Openapi from "@/app/api/v1/openapi/route";
@@ -35,6 +37,8 @@ const routes = [
   route("/api/admin/comments", AdminComments),
   route("/api/admin/mainland-access", AdminMainlandAccess),
   route("/api/admin/mainland-access/:id", AdminMainlandAccessId),
+  route("/api/admin/featured", AdminFeatured),
+  route("/api/admin/featured/:id", AdminFeaturedId),
   route("/api/v1/categories", V1Categories),
   route("/api/v1/openapi", V1Openapi),
   route("/api/v1/settings", V1Settings),
