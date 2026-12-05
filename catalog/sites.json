@@ -3445,5 +3445,33 @@
     "position": 28,
     "createdAt": "2026-12-05 06:12:42",
     "updatedAt": "2026-12-05 06:12:42"
+  },
+  {
+    "id": 120,
+    "slug": "china-christian-books",
+    "nameZh": "中国基督教书刊",
+    "nameOriginal": "China Christian Books",
+    "url": "https://www.chinachristianbooks.org/",
+    "shortDescription": "中文数字图书馆，收录改革宗与清教徒经典，可免费在线阅读和下载。",
+    "description": "中国基督教书刊整理中文改革宗与清教徒文献，收录历代信经与信条、神学著作、圣经注释、讲章和基督教教材。[在线书库](https://www.chinachristianbooks.org/library.php)可直接阅读 PDF，[书籍下载](https://www.chinachristianbooks.org/downloads.php)提供部分整本书的压缩档。网站导航为中英双语，馆藏正文以中文为主。",
+    "logoPath": "/site-logos/china-christian-books.png",
+    "imagePath": "/site-images/china-christian-books.webp",
+    "categoryId": 4,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      12,
+      20
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 25,
+    "createdAt": "2026-12-05 06:50:03",
+    "updatedAt": "2026-12-05 06:50:03"
   }
 ]
