@@ -3327,5 +3327,35 @@
     "position": 22,
     "createdAt": "2026-12-05 06:00:53",
     "updatedAt": "2026-12-05 06:00:53"
+  },
+  {
+    "id": 114,
+    "slug": "church-of-christ-of-malaya-singapore",
+    "nameZh": "马来亚基督教会（新加坡）",
+    "nameOriginal": "Church of Christ of Malaya (COCOM)",
+    "url": "https://www.cocom-sg.com/",
+    "shortDescription": "位于新加坡 Sophia Road 的基督教会，设有华语崇拜、英语团契及儿童和成人主日学。",
+    "description": "马来亚基督教会于 1949 年在新加坡开始聚会，最初以客家话聚会，1959 年改用现名。官网提供[华语崇拜](https://www.cocom-sg.com/#section-69651c4a4fef0)、团契、主日学及交通资讯，也可查阅[信仰宣言](https://www.cocom-sg.com/#section-6964fd7c4fea5)或切换到[英文页面](https://www.cocom-sg.com/t-en)。",
+    "logoPath": "/site-logos/church-of-christ-of-malaya-singapore.png",
+    "imagePath": "/site-images/church-of-christ-of-malaya-singapore.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      10,
+      12,
+      16
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 23,
+    "createdAt": "2026-12-05 06:03:08",
+    "updatedAt": "2026-12-05 06:03:08"
   }
 ]
