@@ -4,6 +4,7 @@ import { defaultLocale, splitLocalePath } from "@/lib/i18n/locales";
 import { visibleMembership } from "@/lib/repositories/catalog";
 import { decodePath, dispatchApi } from "./routes";
 import { inRequest } from "./runtime";
+import { sitemapResponse } from "./sitemap";
 
 interface Env extends WorkerEnv {
   ASSETS: { fetch(request: Request | string): Promise<Response> };
@@ -19,6 +20,8 @@ async function fetchApp(request: Request, env: Env) {
   const localized = splitLocalePath(path);
   const { method } = request;
   const read = method === "GET" || method === "HEAD";
+
+  if (read && path === "/sitemap.xml") return sitemapResponse(env.DB, method);
 
   if (localized.path.startsWith("/sites/") && read) {
     const match = /^\/sites\/([^/]+)\/?$/.exec(localized.path);
