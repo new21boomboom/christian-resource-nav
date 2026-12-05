@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/locales";
 import type { Category, SiteDetail, SiteSettings, TagGroup } from "@/lib/types";
 import type { CatalogResults } from "@/lib/catalog-history";
 
@@ -10,4 +11,4 @@ export interface Snapshot {
 
 export type Page = { kind: "home" | "about" | "login" | "detail-fallback" | "admin" } | { kind: "detail"; site: SiteDetail };
 
-export type InitialPage = { snapshot: Snapshot; page: Page };
+export type InitialPage = { snapshot: Snapshot; page: Page; locale: Locale };

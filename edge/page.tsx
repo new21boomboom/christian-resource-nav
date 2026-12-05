@@ -1,10 +1,15 @@
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { PublicHeader } from "@/components/public-header";
 import { HomeClient } from "@/components/home-client";
 import { SiteDetailClient } from "@/components/site-detail-client";
 import { AboutContent } from "@/components/about-client";
 import { AdminAuthForm } from "@/components/admin-auth-form";
+import { LocaleProvider } from "@/lib/i18n/context";
+import { catalogReturn, defaultLocale, localePath, splitLocalePath, type Locale } from "@/lib/i18n/locales";
+import { brandName, publicText } from "@/lib/i18n/messages";
+import { resourceName } from "@/lib/i18n/resource-name";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import type { SiteDetail } from "@/lib/types";
 import type { InitialPage } from "./types";
@@ -14,42 +19,47 @@ const subscribeToBrowser = () => () => {};
 const inBrowser = () => true;
 const onServer = () => false;
 
-async function fetchDetail(slug: string, signal: AbortSignal): Promise<SiteDetail | null> {
-  const response = await fetch(`/api/v1/sites/${slug}?fresh=1`, { cache: "no-store", signal });
+async function fetchDetail(slug: string, locale: Locale, signal: AbortSignal): Promise<SiteDetail | null> {
+  const response = await fetch(`/api/v1/sites/${encodeURIComponent(slug)}?fresh=1${locale === defaultLocale ? "" : `&lang=${locale}`}`, { cache: "no-store", signal });
   const body = await response.json();
   if (response.status === 404) return null;
   if (!response.ok || !body.ok) throw new Error(body.error?.message ?? `HTTP ${response.status}`);
   return body.data;
 }
 
-export function PageView({ page, snapshot }: InitialPage) {
+export function PageView(initial: InitialPage) {
+  return <LocaleProvider value={initial.locale}><LocalizedPage {...initial} /></LocaleProvider>;
+}
+
+function LocalizedPage({ page, snapshot, locale }: InitialPage) {
+  const t = publicText(locale);
   const { settings, categories, tagGroups } = snapshot;
   const [site, setSite] = useState<SiteDetail | null>(page.kind === "detail" ? page.site : null);
   const [error, setError] = useState("");
   const browser = useSyncExternalStore(subscribeToBrowser, inBrowser, onServer);
+  const router = useRouter();
   const search = useSearchParams();
-  const from = search.get("from");
-  const returnTo = from?.startsWith("/?") ? from : "/";
+  const returnTo = catalogReturn(search.get("from"), locale);
   const isDetail = page.kind === "detail" || page.kind === "detail-fallback";
 
   useEffect(() => {
     if (!isDetail) return;
     const controller = new AbortController();
     const { signal } = controller;
-    const slug = window.location.pathname.split("/")[2];
+    const slug = splitLocalePath(window.location.pathname).path.split("/")[2];
     if (!slug) return;
     let pending = false;
     let loaded = page.kind === "detail";
     function refresh() {
       if (pending) return;
       pending = true;
-      void fetchDetail(slug, signal).then((detail) => {
+      void fetchDetail(slug, locale, signal).then((detail) => {
         if (signal.aborted) return;
         setSite(detail);
         loaded = Boolean(detail);
         setError(detail ? "" : "没有找到这个网站");
-      }).catch((reason: Error) => {
-        if (!signal.aborted && !loaded) setError(reason.message);
+      }).catch(() => {
+        if (!signal.aborted && !loaded) setError("读取数据失败");
       }).finally(() => { pending = false; });
     }
     refresh();
@@ -61,9 +71,9 @@ export function PageView({ page, snapshot }: InitialPage) {
       unsubscribe();
       controller.abort();
     };
-  }, [isDetail, page.kind]);
+  }, [isDetail, page.kind, locale]);
 
-  useEffect(() => { if (isDetail && site) document.title = `${site.nameZh} · ${settings.siteName}`; }, [isDetail, site, settings.siteName]);
+  useEffect(() => { if (isDetail && site) document.title = `${resourceName(site)} · ${brandName(settings.siteName, locale)}`; }, [isDetail, site, settings.siteName, locale]);
 
   if (page.kind === "admin") {
     const loading = <main className="detail-state" aria-busy="true" />;
@@ -73,5 +83,10 @@ export function PageView({ page, snapshot }: InitialPage) {
   if (page.kind === "about") return <AboutContent settings={settings} />;
   if (page.kind === "login") return <AdminAuthForm mode="login" siteName={settings.siteName} moderationOnly passwordChanged={search.get("passwordChanged") === "1"} />;
   if (site && !error) return <SiteDetailClient initialSite={site} categories={categories} returnTo={returnTo} settings={settings} refreshInClient={false} />;
-  return <main className="detail-state"><Link href="/">返回导航</Link><p role="status">{error || "正在读取资源…"}</p></main>;
+  return <div className="detail-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
+    <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={0}
+      onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
+      onCategory={(id) => router.push(localePath(`/?category=${id}`, locale))} />
+    <main className="detail-state detail-fallback"><Link href={returnTo}>{t("返回导航")}</Link><p role="status">{t(error || "正在读取资源…")}</p></main>
+  </div>;
 }

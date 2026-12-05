@@ -2,6 +2,9 @@
 
 /* eslint-disable @next/next/no-img-element */
 
+import { useLocale, usePublicText } from "@/lib/i18n/context";
+import { defaultLocale, localePath } from "@/lib/i18n/locales";
+import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { ArrowLeft, ArrowUpRight, ExternalLink, ShieldCheck, Smartphone, Tags } from "lucide-react";
 import Link from "next/link";
@@ -22,10 +25,14 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
   settings: SiteSettings;
   refreshInClient?: boolean;
 }) {
+  const locale = useLocale();
+  const t = usePublicText();
   const router = useRouter();
   const [updatedSite, setUpdatedSite] = useState<SiteDetail>();
   const site = updatedSite?.updatedAt === initialSite.updatedAt ? updatedSite : initialSite;
   const { slug } = initialSite;
+  const name = resourceName(site);
+  const original = secondaryName(site);
 
   useLayoutEffect(markCatalogDetail, [slug]);
 
@@ -37,7 +44,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
       if (pending) return;
       pending = true;
       try {
-        const response = await fetch(`/api/v1/sites/${encodeURIComponent(slug)}`, { cache: "no-store", signal: controller.signal });
+        const response = await fetch(`/api/v1/sites/${encodeURIComponent(slug)}${locale === defaultLocale ? "" : `?lang=${locale}`}`, { cache: "no-store", signal: controller.signal });
         if (!response.ok) return;
         const body = await response.json() as { ok: boolean; data: SiteDetail };
         if (body.ok && !controller.signal.aborted) setUpdatedSite(body.data);
@@ -49,7 +56,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
     }
     const unsubscribe = subscribeToHealthChanges(() => void refresh());
     return () => { controller.abort(); unsubscribe(); };
-  }, [slug, refreshInClient]);
+  }, [slug, refreshInClient, locale]);
 
   // The iPraise website automatically opens the App Store on Apple mobile devices.
   const websiteOpensInNewTab = site.slug !== "zanmei-ipraise";
@@ -61,10 +68,10 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
       <PublicHeader
         name={settings.siteName}
         initialSearchValue=""
-        onSearchSubmit={(value) => router.push(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/")}
+        onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
         categories={categories}
         selectedCategory={selectedCategory}
-        onCategory={(categoryId) => router.push(categoryId ? `/?category=${categoryId}` : "/")}
+        onCategory={(categoryId) => router.push(localePath(categoryId ? `/?category=${categoryId}` : "/", locale))}
       />
       <main>
         <div className="detail-back-row">
@@ -72,16 +79,16 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
             if (!canReturnToCatalog(returnTo)) return;
             event.preventDefault();
             router.back();
-          }}><ArrowLeft size={17} />返回导航</Link>
+          }}><ArrowLeft size={17} />{t("返回导航")}</Link>
         </div>
         <section className="detail-hero" style={{ "--category-color": site.category.color } as React.CSSProperties}>
           <div className="detail-logo" style={{ color: site.category.color, background: `${site.category.color}18` }}>
-            {site.logoPath ? <img src={site.logoPath} alt="" /> : <span>{site.nameZh.slice(0, 1)}</span>}
+            {site.logoPath ? <img src={site.logoPath} alt="" /> : <span>{name.slice(0, 1)}</span>}
           </div>
           <div className="detail-heading">
-            <span className="detail-category"><CategoryIcon name={site.category.icon} size={17} />{site.category.name}</span>
-            <h1>{site.nameZh}</h1>
-            {site.nameOriginal && <h2>{site.nameOriginal}</h2>}
+            <span className="detail-category"><CategoryIcon name={site.category.icon} size={17} />{t(site.category.name)}</span>
+            <h1>{name}</h1>
+            {original && <h2>{original}</h2>}
             <p>{site.shortDescription}</p>
           </div>
           <a
@@ -90,14 +97,14 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
             target={websiteOpensInNewTab ? "_blank" : undefined}
             rel="noopener noreferrer"
           >
-            前往官方网站<ArrowUpRight size={19} aria-hidden="true" />
+            {t("前往官方网站")}<ArrowUpRight size={19} aria-hidden="true" />
           </a>
         </section>
         <div className="detail-grid">
           <article className="detail-content">
             <section>
               <span className="section-kicker">ABOUT THIS RESOURCE</span>
-              <h2>资源介绍</h2>
+              <h2>{t("资源介绍")}</h2>
               <p>{site.description.split(/\[([^\]\r\n]+)\]\((https?:\/\/[^\s)]+)\)/g).map((part, index, parts) => {
                 if (index % 3 === 0) return part;
                 if (index % 3 === 2) return null;
@@ -105,53 +112,51 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
               })}</p>
               {site.imagePath && (
                 <figure className="resource-figure">
-                  <img src={site.imagePath} alt={`${site.nameZh}的资源配图`} loading="lazy" decoding="async" />
+                  <img src={site.imagePath} alt={`${name} · ${t("资源配图")}`} loading="lazy" decoding="async" />
                   {site.imagePath === "/site-images/otago-theology.webp" && (
                     <figcaption>
-                      图片：<a href="https://commons.wikimedia.org/wiki/File:Clocktower%2C_University_of_Otago%2C_Dunedin_2024.jpg" target="_blank" rel="noopener noreferrer">ArtNewNZ</a>
-                      {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>{" · 已缩放"}
+                      {t("图片")}：<a href="https://commons.wikimedia.org/wiki/File:Clocktower%2C_University_of_Otago%2C_Dunedin_2024.jpg" target="_blank" rel="noopener noreferrer">ArtNewNZ</a>
+                      {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>{" · "}{t("已缩放")}
                     </figcaption>
                   )}
                 </figure>
               )}
             </section>
             {(site.googlePlayUrl || site.appStoreUrl) && <section>
-              <h2>下载应用</h2>
+              <h2>{t("下载应用")}</h2>
               <div className="store-links">
                 {site.googlePlayUrl && <a href={site.googlePlayUrl} target="_blank" rel="noopener noreferrer"><Smartphone size={16} />Google Play<ArrowUpRight size={15} /></a>}
                 {site.appStoreUrl && <a href={site.appStoreUrl} target="_blank" rel="noopener noreferrer"><Smartphone size={16} />App Store<ArrowUpRight size={15} /></a>}
               </div>
             </section>}
-            <aside className="external-notice"><ExternalLink /><div><strong>即将访问外部网站</strong><p>本站只提供介绍和链接。外部网站的内容、隐私政策和服务条款由相应运营方负责。</p></div></aside>
+            <aside className="external-notice"><ExternalLink /><div><strong>{t("即将访问外部网站")}</strong><p>{t("本站只提供介绍和链接。外部网站的内容、隐私政策和服务条款由相应运营方负责。")}</p></div></aside>
           </article>
-          <aside className="detail-sidebar" aria-label="资源信息">
+          <aside className="detail-sidebar" aria-label={t("资源信息")}>
             <section className="detail-side-card" aria-labelledby="detail-tags-heading">
               <h2 id="detail-tags-heading" className="detail-side-card-title">
-                <Tags size={18} aria-hidden="true" />分类与标签
-              </h2>
+                <Tags size={18} aria-hidden="true" />{t("分类与标签")}</h2>
               <div className="detail-tags">
                 {site.categories.map((category) => (
-                  <span key={category.id} style={{ borderColor: category.color, color: category.color }}>{category.name}</span>
+                  <span key={category.id} style={{ borderColor: category.color, color: category.color }}>{t(category.name)}</span>
                 ))}
-                {site.tags.map((tag) => <span key={tag.id}>{tag.name}</span>)}
+                {site.tags.map((tag) => <span key={tag.id}>{t(tag.name)}</span>)}
               </div>
             </section>
             <section className="detail-side-card status-card" aria-labelledby="detail-status-heading">
               <h2 id="detail-status-heading" className="detail-side-card-title">
-                <ShieldCheck size={18} aria-hidden="true" />网站在线状态
-              </h2>
+                <ShieldCheck size={18} aria-hidden="true" />{t("网站在线状态")}</h2>
               <div className="detail-health"><HealthIndicator site={site} /></div>
               <dl>
                 <div>
-                  <dt>可否直连</dt>
+                  <dt>{t("可否直连")}</dt>
                   <dd className="detail-access-value">
                     <span className="detail-access-label">
                       <i className="mainland-access-dot" data-access={site.mainlandAccessStatus} aria-hidden="true" />
-                      {mainlandAccessLabels[site.mainlandAccessStatus]}
+                      {t(mainlandAccessLabels[site.mainlandAccessStatus])}
                     </span>
                     {site.mainlandAccessCheckedAt
                       ? <StatusTime value={site.mainlandAccessCheckedAt} />
-                      : <span className="detail-access-meta">管理员标记</span>}
+                      : <span className="detail-access-meta">{t("管理员标记")}</span>}
                   </dd>
                 </div>
               </dl>

@@ -70,6 +70,8 @@ export interface TagGroup {
 }
 
 export interface SiteSummary {
+  /** Only returned when a non-default language is explicitly requested. */
+  displayName?: string;
   id: number;
   slug: string;
   nameZh: string;
@@ -101,7 +103,7 @@ export interface SiteSummary {
 }
 
 export type SiteCardData = Pick<SiteSummary,
-  "id" | "slug" | "nameZh" | "nameOriginal" | "shortDescription" | "logoPath" | "featured" |
+  "id" | "slug" | "nameZh" | "nameOriginal" | "displayName" | "shortDescription" | "logoPath" | "featured" |
   "healthStatus" | "healthCheckedAt" | "healthLastSuccessAt" | "mainlandAccessStatus"
 > & {
   categories: Array<Pick<Category, "id" | "name" | "color">>;

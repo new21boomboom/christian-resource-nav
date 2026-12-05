@@ -1,0 +1,19 @@
+"use client";
+
+import { Globe2 } from "lucide-react";
+import { useLocale, usePublicText } from "@/lib/i18n/context";
+import { languageNames, locales, switchLanguageHref, type Locale } from "@/lib/i18n/locales";
+
+export function LanguageSwitcher() {
+  const locale = useLocale();
+  const t = usePublicText();
+  return <label className="language-switcher">
+    <Globe2 size={17} aria-hidden="true" />
+    <select aria-label={t("语言切换")} value={locale} onChange={(event) => {
+      const next = event.target.value as Locale;
+      if (locales.includes(next) && next !== locale) window.location.assign(switchLanguageHref(new URL(window.location.href), next));
+    }}>
+      {locales.map((option) => <option key={option} value={option} lang={option}>{languageNames[option]}</option>)}
+    </select>
+  </label>;
+}

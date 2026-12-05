@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent, type RefObject } from "react";
-import { BookHeart, Info, Search } from "lucide-react";
-import Link from "next/link";
+import { BookHeart, Search } from "lucide-react";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { usePublicText } from "@/lib/i18n/context";
 import { BrandMark } from "@/components/brand-mark";
 import { CategoryIcon } from "@/components/category-icon";
 import type { Category } from "@/lib/types";
@@ -24,6 +25,7 @@ export function PublicHeader({
   selectedCategory: number;
   onCategory: (categoryId: number) => void;
 }) {
+  const t = usePublicText();
   const [searchValue, setSearchValue] = useState(initialSearchValue);
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,17 +50,14 @@ export function PublicHeader({
             ref={searchInputRef}
             value={searchValue}
             onChange={(event) => setSearchValue(event.target.value)}
-            placeholder="搜索网站、课程、软件或关键词…"
-            aria-label="搜索资源"
+            placeholder={t("搜索网站、课程、软件或关键词…")}
+            aria-label={t("搜索资源")}
           />
-          <button type="submit">搜索</button>
+          <button type="submit">{t("搜索")}</button>
         </form>
-        <Link className="header-about" href="/about">
-          <Info size={17} aria-hidden="true" />
-          关于
-        </Link>
+        <LanguageSwitcher />
       </div>
-      <nav className="header-categories" aria-label="资源分类">
+      <nav className="header-categories" aria-label={t("资源分类")}>
         <div className="header-category-scroll">
           {categories.map((category) => (
             <button
@@ -70,7 +69,7 @@ export function PublicHeader({
               style={{ "--category-color": category.color } as React.CSSProperties}
             >
               <span><CategoryIcon name={category.icon} size={17} /></span>
-              <strong>{category.name}</strong>
+              <strong>{t(category.name)}</strong>
               <small>{category.siteCount || 0}</small>
             </button>
           ))}

@@ -33,18 +33,23 @@ export function isMainlandFilter(value: string | null): value is MainlandAccessF
 
 const timeFormatters = new Map<string, Intl.DateTimeFormat>();
 
-export function formatStatusTime(value: string, compact = false, timeZone?: string) {
+export function formatStatusTime(value: string, compact = false, timeZone?: string, locale = "zh-CN") {
   const date = new Date(value.includes("T") ? value : value.replace(" ", "T") + "Z");
-  const key = `${compact}:${timeZone ?? "local"}`;
+  const key = `${locale}:${compact}:${timeZone ?? "local"}`;
   let formatter = timeFormatters.get(key);
   if (!formatter) {
-    formatter = new Intl.DateTimeFormat("zh-CN", {
+    formatter = new Intl.DateTimeFormat(locale, {
       ...(compact ? {} : { year: "numeric" }),
       month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone,
     });
     timeFormatters.set(key, formatter);
   }
-  return formatter.format(date);
+  // ICU punctuation/spacing can differ between Node and browsers (especially zh-Hant).
+  // Keep the order and separators explicit so the pre-rendered time hydrates exactly.
+  const parts = Object.fromEntries(formatter.formatToParts(date).map(({ type, value }) => [type, value]));
+  const { year, month, day, hour, minute } = parts;
+  const dayLabel = locale === "en" ? `${month}/${day}${year ? `/${year}` : ""},` : `${year ? `${year}/` : ""}${month}/${day}`;
+  return `${dayLabel} ${hour}:${minute}`;
 }
 
 export function healthDisplayTime(site: { healthStatus: HealthStatus; healthCheckedAt: string | null; healthLastSuccessAt: string | null }) {

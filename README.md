@@ -257,3 +257,10 @@ npm run workers:static:catalog -- data/public-catalog.sql
 npx wrangler d1 execute DB --remote --config wrangler.static-staging.jsonc --file data/public-catalog.sql --yes
 npx wrangler deploy --config wrangler.static-staging.jsonc
 ```
+
+### 三语前台与资源译文
+
+- 简体中文沿用 `/`、`/about`、`/sites/:slug`；繁體中文、English 分别加 `/zh-hant`、`/en`。语言选择由网址决定，不自动跳转。后台和留言原文不翻译。
+- 新增或修改目录资源时，同步维护 `catalog/site-translations.json` 中同一 Slug 的 `zh-Hant` 和 `en`（`name`、`shortDescription`、`description`）。译文保留详情段落中的原链接；只有外部站点本身支持相应语言才增加对应的资源标签。构建会检查发布资源的译文覆盖与链接。
+- `/api/v1/sites`、`/api/v1/sites/:slug` 支持 `lang=zh-Hant` 和 `lang=en`。指定时额外返回 `displayName`，简介、正文使用译文；已存在的 `nameZh`/`nameOriginal` 不变。原文和当前译文均可搜索。未传、`zh-Hans` 或不支持的语言按原简体响应。
+- 只上线译文时，先应用 D1 迁移，再运行 `npm run workers:static:catalog -- data/site-translations.sql --translations-only`，用 `wrangler d1 execute DB --remote --file data/site-translations.sql` 同步译文。该 SQL 只替换 `site_translations`，不会覆盖资源状态、推荐或留言。Windows / Debian 会从仓库自动同步译文，JSON 资源与留言备份不重复保存该仓库内容。

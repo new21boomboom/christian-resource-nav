@@ -39,6 +39,7 @@ img { display: block; max-width: 100%; }
   min-height: 100dvh; display: grid; place-content: center; gap: 16px;
   padding: 32px; text-align: center; color: var(--muted);
 }
+.detail-fallback { min-height: 35dvh; }
 .detail-state h1 { margin: 16px 0 0; color: var(--ink); }
 .detail-state a, .detail-state button { justify-self: center; border: 0; border-radius: 999px; padding: 11px 20px; background: var(--brand); color: white; cursor: pointer; }
 .spin { animation: spin 0.8s linear infinite; }
@@ -65,17 +66,19 @@ img { display: block; max-width: 100%; }
   padding: 0 32px;
   overflow: hidden;
   display: grid;
-  grid-template-areas: "brand search about";
+  grid-template-areas: "brand search language";
   grid-template-columns: minmax(0, 1fr) min(620px, 48%, calc(100% - 420px)) minmax(0, 1fr);
   align-items: center;
   gap: clamp(18px, 3vw, 46px);
 }
-.header-inner > :is(.brand-mark, .header-search, .header-about) { position: relative; z-index: 2; }
+.header-inner > :is(.brand-mark, .header-search, .language-switcher) { position: relative; z-index: 2; }
 .header-inner > .brand-mark { grid-area: brand; justify-self: start; max-width: 100%; min-width: 0; }
 .header-inner .brand-copy { min-width: 0; }
 .header-inner .brand-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.header-about { grid-area: about; justify-self: end; display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 14px; border-radius: 13px; color: #536176; white-space: nowrap; }
-.header-about:hover, .header-about:focus-visible { color: #087488; background: #effafb; }
+.language-switcher { grid-area: language; justify-self: end; display: inline-flex; align-items: center; gap: 3px; max-width: 100%; padding-inline: 7px; border-radius: 13px; color: #41566b; white-space: nowrap; background: rgba(255,255,255,.88); border: 1px solid var(--line); }
+.language-switcher svg { flex: none; }
+.language-switcher select { max-width: 100%; min-height: 44px; padding: 0 2px; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 1rem; }
+.language-switcher select:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 6px; }
 .header-search { grid-area: search; width: 100%; min-width: 0; min-height: 42px; padding: 4px 5px 4px 14px; border: 1px solid rgba(18,184,207,.24); border-radius: 15px; background: rgba(255,255,255,.86); box-shadow: 0 8px 24px rgba(34,96,126,.1); display: flex; align-items: center; gap: 9px; backdrop-filter: blur(10px); }
 .header-search > svg { flex-shrink: 0; color: #8295a6; }
 .header-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 14px; }
@@ -181,6 +184,13 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 .detail-back-row { max-width: 1180px; min-height: 48px; margin: 8px auto 0; padding: 0 24px; display: flex; align-items: center; }
 .about-page > header { max-width: 1180px; min-height: 82px; margin: auto; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
 .about-page > header .back-link { min-height: 44px; }
+.about-header-actions { display: flex; align-items: center; justify-content: end; flex-wrap: wrap; gap: 4px 12px; }
+@media (max-width: 480px) {
+  .about-page > header { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px 14px; }
+  .about-header-actions { display: contents; }
+  .about-header-actions .back-link { grid-row: 2; grid-column: 1 / -1; min-height: 30px; }
+  .about-header-actions .language-switcher { grid-row: 1; grid-column: 2; }
+}
 .back-link, .about-page > header > a { display: inline-flex; align-items: center; gap: 7px; color: #68778a; font-size: 13px; }
 .detail-hero { max-width: 1180px; margin: 20px auto 0; padding: 44px; border: 1px solid var(--line); border-radius: 34px; background: white; box-shadow: var(--shadow); display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 28px; align-items: center; }
 .detail-logo { width: 110px; height: 110px; border-radius: 30px; display: grid; place-items: center; font-size: 40px; font-weight: 800; }.detail-logo img { width: 100%; height: 100%; object-fit: contain; padding: 15px; }
@@ -294,11 +304,11 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
     min-height: 106px;
     height: auto;
     padding: 8px 14px 10px;
-    grid-template-areas: "brand" "search";
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "brand language" "search search";
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 7px;
   }
-  .header-about { display: none; }
+  .language-switcher { padding-inline: 4px; }
   .brand-icon { width: 40px; height: 40px; border-radius: 13px; }.brand-copy strong { font-size: 15px; }.brand-copy small { display: none; }
   .about-page > header > .brand-mark { max-width: 100%; min-width: 0; }
   :is(.header-inner, .about-page > header) .brand-copy { min-width: 0; }
@@ -411,4 +421,21 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 @media (max-width: 630px) {
   .admin-site-list-row { grid-template-columns: 1fr; }
   .admin-site-list-edit { max-width: 380px; }
+}
+
+:lang(en) .header-category { gap: 2px; }
+:lang(en) .header-category strong { overflow-wrap: anywhere; font-size: .59rem; }
+:lang(en) .header-category > span { width: 23px; height: 23px; }
+:lang(en) .filter-group { grid-template-columns: minmax(95px, 9%) minmax(0, 1fr); }
+:lang(en) .site-card-footer { flex-wrap: wrap; }
+:lang(en) .mainland-access-label, :lang(en) .health-indicator { white-space: nowrap; }
+:lang(en) :is(.site-title-wrap, .detail-heading) { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  :lang(en) .header-inner .brand-copy small { font-size: .57rem; letter-spacing: 0; }
+  :lang(en) .detail-access-value { flex-wrap: wrap; }
+  :lang(en) .mobile-filter-bar > select { max-width: 53%; padding-inline: 8px; }
+  :lang(en) .mobile-filter-bar > button { padding-inline: 9px; }
+}
+@media (max-width: 360px) {
+  .header-inner .language-switcher > svg { display: none; }
 }

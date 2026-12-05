@@ -1,6 +1,7 @@
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { translationRows, translationsSql } from "../src/lib/i18n/translation-data.mjs";
 
 const root = new URL("../", import.meta.url);
 const knownStatuses = { ACCESSIBLE: "DIRECT", PARTIAL: "PARTIAL", INACCESSIBLE: "BLOCKED", UNTESTED: "UNTESTED" };
@@ -47,6 +48,22 @@ function assetPath(value) {
 
 async function readCatalog(name) {
   return JSON.parse(await readFile(new URL(`catalog/${name}.json`, root), "utf8"));
+}
+
+export async function buildTranslationsSql() {
+  const [sites, data] = await Promise.all([readCatalog("sites"), readCatalog("site-translations")]);
+  const slugs = new Set(sites.map(({ slug }) => slug));
+  const links = (text) => [...text.matchAll(/\[[^\]\r\n]+\]\((https?:\/\/[^\s)]+)\)/g)].map((match) => match[1]).sort();
+  for (const site of sites) {
+    if (site.published && !Object.hasOwn(data, site.slug)) throw new Error(`Missing translations for ${site.slug}`);
+    for (const [locale, translation] of Object.entries(data[site.slug] ?? {})) {
+      if (JSON.stringify(links(translation.description)) !== JSON.stringify(links(site.description))) {
+        throw new Error(`Description links differ for ${site.slug}: ${locale}`);
+      }
+    }
+  }
+  for (const slug of Object.keys(data)) if (!slugs.has(slug)) throw new Error(`Unknown translated resource ${slug}`);
+  return translationsSql(translationRows(data));
 }
 
 export async function catalogSql() {
@@ -113,7 +130,7 @@ export async function catalogSql() {
     if (extra.length) statements.push(`INSERT INTO site_extra_categories (site_id, category_id) VALUES ${extra.map((id) => `(${siteId}, ${id})`).join(", ")};`);
     if (tags.length) statements.push(`INSERT INTO site_tags (site_id, tag_id) VALUES ${tags.map((id) => `(${siteId}, ${id})`).join(", ")};`);
   }
-  return statements.join("\n") + "\n";
+  return statements.join("\n") + "\n" + await buildTranslationsSql();
 }
 
 export async function buildCatalogDatabase(sql = catalogSql()) {
@@ -133,8 +150,9 @@ export async function buildCatalogDatabase(sql = catalogSql()) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const destination = process.argv[2];
-  if (!destination) throw new Error("Usage: node scripts/static-catalog.mjs <output.sql>");
-  const sql = await catalogSql();
-  (await buildCatalogDatabase(sql)).close();
+  if (!destination) throw new Error("Usage: node scripts/static-catalog.mjs <output.sql> [--translations-only]");
+  const translationsOnly = process.argv[3] === "--translations-only";
+  const sql = translationsOnly ? await buildTranslationsSql() : await catalogSql();
+  if (!translationsOnly) (await buildCatalogDatabase(sql)).close();
   await writeFile(destination, sql);
 }

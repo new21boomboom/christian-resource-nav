@@ -24,6 +24,8 @@
     "html_handling": "drop-trailing-slash",
     "run_worker_first": [
       "/sites/*",
+      "/en/sites/*",
+      "/zh-hant/sites/*",
       "/_detail/*",
       "/admin",
       "/admin/*",

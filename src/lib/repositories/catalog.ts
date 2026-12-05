@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { TranslatedLocale } from "@/lib/i18n/locales";
+
 import { defaultPageSize, maxPageSize } from "@/lib/constants";
 import { all, batch, one, sql } from "@/lib/data";
 import type {
@@ -209,6 +211,7 @@ export async function countPublicSites() {
 }
 
 export interface SiteListOptions {
+  locale?: TranslatedLocale;
   query?: string;
   categoryId?: number;
   tagIds?: number[];
@@ -240,7 +243,7 @@ function categoryJson(alias: "c" | "ec", cards: boolean) {
     'enabled', json(CASE WHEN ${alias}.enabled = 1 THEN 'true' ELSE 'false' END), 'position', ${alias}.position)`;
 }
 
-function listedSiteJson(publicOnly: boolean, cards = false) {
+function listedSiteJson(publicOnly: boolean, cards = false, localized = false) {
   const categories = `(SELECT json_group_array(json(item)) FROM (
     SELECT ${categoryJson("c", cards)} AS item, 0 AS priority, c.position AS position, c.id AS id
     ${publicOnly ? "WHERE c.enabled = 1" : ""}
@@ -253,7 +256,7 @@ function listedSiteJson(publicOnly: boolean, cards = false) {
   const tagFields = cards ? "'id', t.id, 'name', t.name" : `'id', t.id, 'groupId', t.group_id, 'name', t.name,
     'color', t.color, 'enabled', json(CASE WHEN t.enabled = 1 THEN 'true' ELSE 'false' END), 'position', t.position`;
   const fullFields = cards ? "" : `,
-    'url', s.url, 'description', s.description, 'imagePath', NULLIF(s.image_path, ''),
+    'url', s.url, 'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'}, 'imagePath', NULLIF(s.image_path, ''),
     'category', json_extract(${categories}, '$[0]'),
     'googlePlayUrl', NULLIF(s.google_play_url, ''), 'appStoreUrl', NULLIF(s.app_store_url, ''),
     'mainlandAccessCheckedAt', NULLIF(s.availability_checked_at, ''), 'mainlandAccessNote', s.availability_note,
@@ -262,7 +265,8 @@ function listedSiteJson(publicOnly: boolean, cards = false) {
     'position', s.position, 'deletedAt', NULLIF(s.deleted_at, ''), 'createdAt', s.created_at, 'updatedAt', s.updated_at`;
   return `json_object(
     'id', s.id, 'slug', s.slug, 'nameZh', s.name_zh, 'nameOriginal', NULLIF(s.name_original, ''),
-    'shortDescription', s.short_description, 'logoPath', NULLIF(s.logo_path, ''),
+    'shortDescription', ${localized ? 'COALESCE(l.short_description, s.short_description)' : 's.short_description'},
+    ${localized ? "'displayName', COALESCE(l.display_name, s.name_zh)," : ''} 'logoPath', NULLIF(s.logo_path, ''),
     'categories', json(${categories}),
     'tags', json((SELECT json_group_array(json(item)) FROM (
       SELECT json_object(${tagFields}) AS item
@@ -285,7 +289,14 @@ export async function listSiteCards(options: SiteListOptions = {}): Promise<Pagi
   return { ...meta, items: JSON.parse(itemsJson) as SiteCardData[] };
 }
 
+function translationJoin(locale?: TranslatedLocale) {
+  if (locale !== "en" && locale !== "zh-Hant") return "";
+  return `LEFT JOIN site_translations l ON l.slug = s.slug AND l.locale = '${locale}'`;
+}
+
 export async function listSitesJson(options: SiteListOptions = {}, view?: "cards") {
+  const join = translationJoin(options.locale);
+  const localized = Boolean(join);
   const where: string[] = [];
   const params: Array<string | number> = [];
   const publicOnly = options.publicOnly ?? true;
@@ -298,9 +309,11 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
     where.push(`(
       s.name_zh LIKE ? OR COALESCE(s.name_original, '') LIKE ? OR
       s.short_description LIKE ? OR s.description LIKE ? OR s.url LIKE ?
+      ${localized ? "OR l.display_name LIKE ? OR l.short_description LIKE ? OR l.description LIKE ?" : ""}
     )`);
     const like = `%${options.query.trim()}%`;
     params.push(like, like, like, like, like);
+    if (localized) params.push(like, like, like);
   }
   if (options.categoryId) {
     where.push(`EXISTS (SELECT 1 FROM categories fc WHERE fc.id = ? ${publicOnly ? "AND fc.enabled = 1" : ""}
@@ -348,7 +361,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
       orderBy = "s.health_checked_at IS NULL, s.health_checked_at DESC, s.id";
       break;
     case "name":
-      orderBy = "s.name_zh COLLATE NOCASE, s.id";
+      orderBy = `${localized ? "COALESCE(l.display_name, s.name_zh)" : "s.name_zh"} COLLATE NOCASE, s.id`;
       break;
     default: {
       const languagePriority = `COALESCE((
@@ -372,11 +385,11 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   }
   const pageSize = clamp(options.pageSize ?? defaultPageSize, 1, maxPageSize);
   const page = Math.max(options.page ?? 1, 1);
-  const from = `FROM sites s INNER JOIN categories c ON c.id = s.category_id ${whereSql}`;
+  const from = `FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join} ${whereSql}`;
   const [totalResult, siteResult] = await batch([
     sql(`SELECT COUNT(*) AS count ${from}`, ...params),
     sql(`SELECT json_group_array(json(item)) AS items FROM (
-      SELECT ${listedSiteJson(publicOnly, view === "cards")} AS item ${from}
+      SELECT ${listedSiteJson(publicOnly, view === "cards", localized)} AS item ${from}
       ORDER BY ${orderBy} LIMIT ? OFFSET ?
     )`, ...params, ...orderParams, pageSize, (page - 1) * pageSize),
   ]);
@@ -406,9 +419,10 @@ async function loadSiteRelations(row: Row, publicOnly: boolean) {
   return mapSite(row, tags.get(id) ?? [], extras.get(id), publicOnly);
 }
 
-export async function getPublicSiteJson(slug: string) {
-  const row = await one<{ item: string }>(sql(`SELECT ${listedSiteJson(true)} AS item
-    FROM sites s INNER JOIN categories c ON c.id = s.category_id
+export async function getPublicSiteJson(slug: string, locale?: TranslatedLocale) {
+  const join = translationJoin(locale);
+  const row = await one<{ item: string }>(sql(`SELECT ${listedSiteJson(true, false, Boolean(join))} AS item
+    FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join}
     WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`, slug));
   return row?.item;
 }

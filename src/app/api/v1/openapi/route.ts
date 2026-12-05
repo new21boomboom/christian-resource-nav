@@ -1,13 +1,19 @@
 import { connection } from "next/server";
 import { mainlandAccessStatuses } from "@/lib/types";
 
+const languageParameter = {
+  name: "lang", in: "query",
+  description: "指定繁體中文或英文，新增 displayName 並返回該語言的簡介與詳情；未翻譯時回退到簡體。nameZh、nameOriginal、分類與標籤保留原值。不傳時返回原有欄位。",
+  schema: { type: "string", enum: ["zh-Hans", "zh-Hant", "en"] },
+};
+
 export async function GET() {
   await connection();
   return Response.json({
     openapi: "3.1.0",
     info: {
       title: "基督资源导航公开 API",
-      version: "1.3.0",
+      version: "1.4.0",
       description: "网站在线状态来自运行环境的网络探测，可否直连由管理员维护。列表与详情返回 healthStatus（UNKNOWN、UP、DOWN）、healthCheckedAt（最近公开探测时间）、healthLastSuccessAt（最近成功时间）、mainlandAccessStatus（ACCESSIBLE、PARTIAL、INACCESSIBLE、UNTESTED）、mainlandAccessCheckedAt 与 mainlandAccessNote。旧 availabilityStatus、availabilityCheckedAt 和 availabilityNote 已弃用。",
     },
     servers: [{ url: "/api/v1" }],
@@ -19,7 +25,7 @@ export async function GET() {
         get: {
           summary: "搜索和筛选网站",
           description: "分类筛选匹配全部所属分类。每条记录的 categories 包含所有公开分类，category 为默认展示分类。提供时，googlePlayUrl 与 appStoreUrl 指向应用详情。",
-          parameters: ["q", "category", "tag", "mainlandAccess", "availability", "sort", "page", "pageSize", "view"].map((name) => ({
+          parameters: [languageParameter, ...["q", "category", "tag", "mainlandAccess", "availability", "sort", "page", "pageSize", "view"].map((name) => ({
             name,
             in: "query",
             ...(name === "availability" ? { deprecated: true } : {}),
@@ -29,7 +35,7 @@ export async function GET() {
               : name === "availability"
               ? { type: "string", enum: ["DIRECT", "OTHER", "UNSTABLE", "PARTIAL", "BLOCKED", "UNTESTED"] }
               : { type: "string" },
-          })),
+          }))],
           responses: { "200": { description: "成功" } },
         },
       },
@@ -78,7 +84,7 @@ export async function GET() {
         get: {
           summary: "读取网站详情",
           description: "imagePath 为资源介绍的本地配图路径，没有配图时为 null。",
-          parameters: [{ name: "slug", in: "path", required: true, schema: { type: "string" } }],
+          parameters: [languageParameter, { name: "slug", in: "path", required: true, schema: { type: "string" } }],
           responses: { "200": { description: "成功" }, "404": { description: "不存在" } },
         },
       },

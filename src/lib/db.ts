@@ -1,6 +1,9 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
+import siteTranslations from "../../catalog/site-translations.json";
+import { translationRows, translationsSql } from "@/lib/i18n/translation-data.mjs";
 
 type GlobalDatabase = typeof globalThis & {
   __christianNavDb?: DatabaseSync;
@@ -57,6 +60,22 @@ export function getDb(): DatabaseSync {
   db.exec("PRAGMA journal_mode = WAL");
   db.exec("PRAGMA busy_timeout = 5000");
   applyMigrations(db);
+  // A repo-managed translation release is independent of imported catalog backups.
+  const translationVersion = createHash("sha256").update(JSON.stringify(siteTranslations)).digest("hex");
+  const marker = `catalog-translations:${translationVersion}`;
+  if (!db.prepare("SELECT 1 FROM schema_migrations WHERE name = ?").get(marker)) {
+    db.exec("BEGIN IMMEDIATE");
+    try {
+      db.exec(translationsSql(translationRows(siteTranslations)));
+      db.exec("DELETE FROM schema_migrations WHERE name LIKE 'catalog-translations:%'");
+      db.prepare("INSERT INTO schema_migrations (name) VALUES (?)").run(marker);
+      db.exec("COMMIT");
+    } catch (error) {
+      db.exec("ROLLBACK");
+      db.close();
+      throw error;
+    }
+  }
   globalDatabase.__christianNavDb = db;
   return db;
 }

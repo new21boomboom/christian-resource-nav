@@ -19,32 +19,42 @@ const previousDb = globalThis.__christianNavDb;
 globalThis.__christianNavDb = db;
 try {
   const { renderPage } = await api.ssrLoadModule("/edge/render.tsx");
-  const { getSettings, getCategories, getTagGroups, listSiteCards, getSiteBySlug } = await api.ssrLoadModule("/src/lib/repositories/catalog.ts");
-  const requestKey = "sort=curated&pageSize=100";
-  const [settings, categories, tagGroups, initial] = await Promise.all([
-    getSettings(), getCategories(), getTagGroups(), listSiteCards({ sort: "curated", pageSize: 100 }),
-  ]);
-  const snapshot = { settings, categories, tagGroups, results: { requestKey, sites: initial.items, total: initial.total, error: "" } };
-  const smallSnapshot = { ...snapshot, results: { ...snapshot.results, sites: [] } };
-  const entries = [...initial.items];
-  for (let page = 2; page <= initial.totalPages; page++) {
-    entries.push(...(await listSiteCards({ sort: "curated", page, pageSize: 100 })).items);
+  const { locales, defaultLocale } = await api.ssrLoadModule("/src/lib/i18n/locales.ts");
+  const { homeSiteListParams } = await api.ssrLoadModule("/src/lib/site-list-params.ts");
+  const { getSettings, getCategories, getTagGroups, listSiteCards, getPublicSiteJson } = await api.ssrLoadModule("/src/lib/repositories/catalog.ts");
+  const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
+  for (const locale of locales) {
+    const translated = locale === defaultLocale ? undefined : locale;
+    const segment = translated?.toLowerCase();
+    const base = segment ? `${segment}/` : "";
+    const detailDir = `_detail/${base}`;
+    const list = { sort: "curated", pageSize: 100, locale: translated };
+    const { items, total, totalPages } = await listSiteCards(list);
+    const requestKey = homeSiteListParams(new URLSearchParams(), locale).toString();
+    const snapshot = { settings, categories, tagGroups, results: { requestKey, sites: items, total, error: "" } };
+    const smallSnapshot = { ...snapshot, results: { ...snapshot.results, sites: [] } };
+    const entries = [...items];
+    for (let page = 2; page <= totalPages; page++) entries.push(...(await listSiteCards({ ...list, page })).items);
+    await mkdir(new URL(detailDir, out), { recursive: true });
+    if (segment) await mkdir(new URL(base, out), { recursive: true });
+    async function save(file, page, data = smallSnapshot) {
+      await writeFile(new URL(file, out), renderPage({ page, snapshot: data, locale }, bundle.file, bundle.css ?? []));
+    }
+    await Promise.all([
+      save(segment ? `${segment}.html` : "index.html", { kind: "home" }, snapshot),
+      save(`${base}about.html`, { kind: "about" }),
+      save(`${detailDir}fallback.html`, { kind: "detail-fallback" }),
+      ...(!segment ? [save("_detail/admin.html", { kind: "admin" }), save("_detail/login.html", { kind: "login" })] : []),
+    ]);
+    for (const { slug } of entries) {
+      const site = await getPublicSiteJson(slug, translated);
+      if (!site) throw new Error(`Missing visible resource ${slug}`);
+      await save(`${detailDir}site-${slug}.html`, { kind: "detail", site: JSON.parse(site) });
+    }
+    console.log(`Rendered ${locale} homepage, about, and ${entries.length} resources.`);
   }
-  await mkdir(new URL("_detail/", out), { recursive: true });
-  async function save(file, page, data = smallSnapshot) {
-    await writeFile(new URL(file, out), renderPage({ page, snapshot: data }, bundle.file, bundle.css ?? []));
-  }
-  await Promise.all([
-    save("index.html", { kind: "home" }, snapshot), save("about.html", { kind: "about" }),
-    save("_detail/admin.html", { kind: "admin" }), save("_detail/fallback.html", { kind: "detail-fallback" }), save("_detail/login.html", { kind: "login" }),
-  ]);
-  for (const { slug } of entries) {
-    const site = await getSiteBySlug(slug);
-    if (!site) throw new Error(`Missing visible resource ${slug}`);
-    await save(`_detail/site-${slug}.html`, { kind: "detail", site });
-  }
-  await writeFile(new URL("_headers", out), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/\n  Cache-Control: public, max-age=0, must-revalidate\n/about\n  Cache-Control: public, max-age=0, must-revalidate\n`);
-  console.log(`Rendered homepage, about, moderation and ${entries.length} resources.`);
+  const pages = ["/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about"];
+  await writeFile(new URL("_headers", out), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n${pages.map((path) => `${path}\n  Cache-Control: public, max-age=0, must-revalidate\n`).join("")}`);
 } finally {
   globalThis.__christianNavDb = previousDb;
   db.close();

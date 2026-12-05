@@ -1,5 +1,8 @@
 "use client";
 
+import { useLocale, usePublicText } from "@/lib/i18n/context";
+import { defaultLocale, localePath } from "@/lib/i18n/locales";
+import { verses } from "@/lib/i18n/messages";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Filter, X } from "lucide-react";
@@ -31,14 +34,16 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
   initialResults: CatalogResults;
   refreshOnMount?: boolean;
 }) {
-  const pathname = usePathname();
+  const locale = useLocale();
+  const t = usePublicText();
+  const pathname = localePath(usePathname(), locale);
   const searchParams = useSearchParams();
   const searchRef = useRef<HTMLInputElement>(null);
   const filtersRef = useRef<HTMLDialogElement>(null);
   const closeFiltersRef = useRef<HTMLButtonElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const [fetchedResults, setResults] = useState<CatalogResults>();
-  const requestKey = homeSiteListParams(searchParams).toString();
+  const requestKey = homeSiteListParams(searchParams, locale).toString();
   const snapshot = useSyncExternalStore(subscribeToCatalogHistory, getCatalogSnapshot, getServerSnapshot);
   const restored = snapshot?.results.requestKey === requestKey ? snapshot : undefined;
   const results = fetchedResults?.requestKey === requestKey ? fetchedResults : restored?.results ?? initialResults;
@@ -68,7 +73,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
 
   useEffect(() => {
     // During static hydration, the pre-rendered URL is still visible to React.
-    if (refreshOnMount && homeSiteListParams(new URLSearchParams(window.location.search)).toString() !== requestKey) return;
+    if (refreshOnMount && homeSiteListParams(new URLSearchParams(window.location.search), locale).toString() !== requestKey) return;
 
     const controller = new AbortController();
     let pending = false;
@@ -81,11 +86,11 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
         if (!controller.signal.aborted) {
           setResults({ requestKey, sites: result.data, total: result.meta?.total ?? result.data.length, error: "" });
         }
-      } catch (reason) {
+      } catch {
         if (!controller.signal.aborted && showError) {
           setResults((previous) => refreshOnMount && (previous?.requestKey === requestKey || initialResults.requestKey === requestKey)
             ? previous
-            : { requestKey, sites: [], total: 0, error: reason instanceof Error ? reason.message : "\u8bfb\u53d6\u7f51\u7ad9\u5931\u8d25" });
+            : { requestKey, sites: [], total: 0, error: "读取数据失败" });
         }
       } finally {
         pending = false;
@@ -185,7 +190,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
           const isActionRow = !filtersExpanded;
           return (
             <section className="filter-group" key="availability">
-              <h3>可否直连</h3>
+              <h3>{t("可否直连")}</h3>
               <div className="filter-row-content">
                 <div className="chip-list">
                   {mainlandFilterOptions.map((value) => (
@@ -196,16 +201,14 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
                       aria-pressed={selectedMainlandChip === value}
                       onClick={() => replaceParams({ mainlandAccess: selectedMainlandChip === value ? null : value, availability: null })}
                     >
-                      {value === "OTHER" ? "其它" : mainlandAccessLabels[value]}
+                      {t(value === "OTHER" ? "其它" : mainlandAccessLabels[value])}
                     </button>
                   ))}
                 </div>
                 {isActionRow && (
                   <div className="filter-row-actions">
                     {hasFilters && (
-                      <button type="button" className="clear-filters" onClick={() => window.history.replaceState(null, "", pathname)}>
-                        清除全部筛选
-                      </button>
+                      <button type="button" className="clear-filters" onClick={() => window.history.replaceState(null, "", pathname)}>{t("清除全部筛选")}</button>
                     )}
                     {hasMoreFilterRows && (
                       <button
@@ -214,7 +217,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
                         aria-expanded={filtersExpanded}
                         onClick={() => replaceParams({ more: "1" })}
                       >
-                        查看更多{hiddenFiltersSelected ? " · 已选择" : ""}
+                        {t("查看更多")}{hiddenFiltersSelected ? ` · ${t("已选择")}` : ""}
                       </button>
                     )}
                   </div>
@@ -227,7 +230,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
         const isActionRow = filtersExpanded && group.name === "来源性质";
         return (
           <section className="filter-group" key={group.id}>
-            <h3>{group.name}</h3>
+            <h3>{t(group.name)}</h3>
             <div className="filter-row-content">
               <div className="chip-list">
                 {group.tags.map((tag) => (
@@ -238,16 +241,14 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
                     aria-pressed={selectedTags.includes(tag.id)}
                     onClick={() => toggleTag(group, tag.id)}
                   >
-                    {tag.name}
+                    {t(tag.name)}
                   </button>
                 ))}
               </div>
               {isActionRow && (
                 <div className="filter-row-actions">
                   {hasFilters && (
-                    <button type="button" className="clear-filters" onClick={() => window.history.replaceState(null, "", pathname)}>
-                      清除全部筛选
-                    </button>
+                    <button type="button" className="clear-filters" onClick={() => window.history.replaceState(null, "", pathname)}>{t("清除全部筛选")}</button>
                   )}
                   {hasMoreFilterRows && (
                     <button
@@ -256,7 +257,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
                       aria-expanded={filtersExpanded}
                       onClick={() => replaceParams({ more: filtersExpanded ? null : "1" })}
                     >
-                      {filtersExpanded ? "收起标签" : `查看更多${hiddenFiltersSelected ? " · 已选择" : ""}`}
+                      {filtersExpanded ? t("收起标签") : `${t("查看更多")}${hiddenFiltersSelected ? ` · ${t("已选择")}` : ""}`}
                     </button>
                   )}
                 </div>
@@ -285,29 +286,29 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
           <section className="catalog-content">
             <div className="desktop-filters">{filterPanel}</div>
             <div className="mobile-filter-bar">
-              <button type="button" onClick={openFilters} aria-haspopup="dialog" aria-controls="mobile-filters" aria-expanded={filtersOpen}><Filter size={17} aria-hidden="true" />筛选{hasFilters ? " · 已选择" : ""}</button>
-              <select value={sort} onChange={(event) => replaceParams({ sort: event.target.value })} aria-label="排序方式">
-                <option value="curated">编辑排序</option><option value="newest">最近收录</option><option value="checked">最近探测</option><option value="name">名称排序</option>
+              <button type="button" onClick={openFilters} aria-haspopup="dialog" aria-controls="mobile-filters" aria-expanded={filtersOpen}><Filter size={17} aria-hidden="true" />{t("筛选")}{hasFilters ? ` · ${t("已选择")}` : ""}</button>
+              <select value={sort} onChange={(event) => replaceParams({ sort: event.target.value })} aria-label={t("排序方式")}>
+                <option value="curated">{t("编辑排序")}</option><option value="newest">{t("最近收录")}</option><option value="checked">{t("最近探测")}</option><option value="name">{t("名称排序")}</option>
               </select>
             </div>
 
             <section className="site-list-section">
               <div className="list-toolbar">
-                <div><span>RESOURCE LIBRARY</span><h2>{hasFilters ? "筛选结果" : "全部资源"}</h2></div>
-                <div className="list-actions"><strong>{total}</strong> 个结果
-                  <select value={sort} onChange={(event) => replaceParams({ sort: event.target.value })} aria-label="排序方式">
-                    <option value="curated">编辑排序</option><option value="newest">最近收录</option><option value="checked">最近探测</option><option value="name">名称排序</option>
+                <div><span>{t("资源库").toUpperCase()}</span><h2>{t(hasFilters ? "筛选结果" : "全部资源")}</h2></div>
+                <div className="list-actions"><strong>{total}</strong>{` ${t(locale === "en" && total === 1 ? "个结果（单数）" : "个结果")}`}
+                  <select value={sort} onChange={(event) => replaceParams({ sort: event.target.value })} aria-label={t("排序方式")}>
+                    <option value="curated">{t("编辑排序")}</option><option value="newest">{t("最近收录")}</option><option value="checked">{t("最近探测")}</option><option value="name">{t("名称排序")}</option>
                   </select>
                 </div>
               </div>
               {loading ? (
                 <div className="card-grid loading-grid" aria-hidden="true">{Array.from({ length: 6 }).map((_, index) => <div className="skeleton" key={index} />)}</div>
               ) : error ? (
-                <div className="empty-state"><strong>暂时没有读到资源</strong><p>{error}</p></div>
+                <div className="empty-state"><strong>{t("暂时没有读到资源")}</strong><p>{t(error)}</p></div>
               ) : sites.length ? (
                 <div className="card-grid">{sites.map((site, index) => <SiteCard site={site} eagerLogo={index < 4} returnTo={returnTo} onOpen={rememberList} key={site.id} />)}</div>
               ) : (
-                <div className="empty-state"><strong>没有找到匹配资源</strong><p>试试减少筛选条件，或换一个关键词。</p><button type="button" onClick={() => window.history.replaceState(null, "", pathname)}>清除筛选</button></div>
+                <div className="empty-state"><strong>{t("没有找到匹配资源")}</strong><p>{t("试试减少筛选条件，或换一个关键词。")}</p><button type="button" onClick={() => window.history.replaceState(null, "", pathname)}>{t("清除筛选")}</button></div>
               )}
             </section>
           </section>
@@ -315,8 +316,8 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
       </main>
 
       <footer className="public-footer">
-        <div><BrandMark name={settings.siteName} compact /><p>亲爱的，我们应当彼此相爱，因为爱是从神那里来的。凡是爱人的，都是从神生的，并且认识神。--约翰一书 4:7</p></div>
-        <div><a href="/api/v1/openapi">开放API</a><a href="/about">关于本站</a></div>
+        <div><BrandMark name={settings.siteName} compact /><p>{verses[locale].love.join(locale === defaultLocale ? "--" : " — ")}</p></div>
+        <div><a href="/api/v1/openapi">{t("开放API")}</a><a href={localePath("/about", locale)}>{t("关于本站")}</a></div>
       </footer>
 
       <dialog
@@ -329,8 +330,8 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
       >
         <div className="filter-drawer-content">
           <header className="filter-mobile-title">
-            <h2 id="mobile-filters-title">筛选资源</h2>
-            <button ref={closeFiltersRef} type="button" onClick={() => filtersRef.current?.close()} aria-label="关闭筛选"><X aria-hidden="true" /></button>
+            <h2 id="mobile-filters-title">{t("筛选资源")}</h2>
+            <button ref={closeFiltersRef} type="button" onClick={() => filtersRef.current?.close()} aria-label={t("关闭筛选")}><X aria-hidden="true" /></button>
           </header>
           {filterPanel}
         </div>
