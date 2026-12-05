@@ -2407,8 +2407,8 @@
     "nameZh": "华人教会名录",
     "nameOriginal": "華人教會名錄・機構名錄",
     "url": "https://church.oursweb.net/",
-    "shortDescription": "全球华人教会与基督教机构的查询名录，支持按地区、地址和关键词查找。",
-    "description": "由中华基督教网路发展协会提供，收录各地华人教会、神学院、基督教书房及社会服务机构。可按关键词、地址或地区查询，并查看条目中列出的地址、联系方式、聚会语言与时间等资料。",
+    "shortDescription": "第三方名录，非教会推荐。可按地区、地址或关键词查找华人教会与基督教机构。",
+    "description": "由中华基督教网路发展协会提供，收录各地华人教会、神学院、基督教书房及社会服务机构。可按关键词、地址或地区查询，并查看条目中列出的地址、联系方式、聚会语言与时间等资料。 本站仅收录此查询工具，名录并非本站的教会推荐名单；计划到访前，请查阅该堂会的信仰告白。",
     "logoPath": "/api/uploads/oursweb-church-directory-logo-730aad2539375f02.webp",
     "imagePath": "/api/uploads/oursweb-church-directory-cover-ff359c3308b2c574.webp",
     "categoryId": 3,
@@ -2426,11 +2426,11 @@
     "mainlandAccessStatus": "ACCESSIBLE",
     "mainlandAccessNote": "",
     "mainlandAccessCheckedAt": "2026-12-03T17:04:38.131Z",
-    "featured": true,
+    "featured": false,
     "published": true,
     "position": 6,
     "createdAt": "2026-12-03 14:17:55",
-    "updatedAt": "2026-12-03 17:38:07"
+    "updatedAt": "2026-12-05 05:44:47"
   },
   {
     "id": 83,
@@ -2642,11 +2642,11 @@
     "nameZh": "贝特·哈米德拉什",
     "nameOriginal": "Beth HaMidrash",
     "url": "https://bethamidrash.org/?lang=zh",
-    "shortDescription": "提供中文界面的免费犹太研习书库，可查阅塔纳赫（希伯来圣经）、妥拉和犹太传统注释。",
-    "description": "Beth HaMidrash 是一个多语种犹太研习图书馆。进入[塔纳赫书库](https://bethamidrash.org/tanakh?lang=zh)，可按书卷查阅希伯来圣经和拉什等犹太注释家的解读。网站也收录塔木德、米德拉什及其他犹太传统文献。原站注明译文由机器生成（大陆无法直连翻译服务器），适合辅助查阅。",
+    "shortDescription": "犹太教文献参考，非基督教查经教材。提供中文界面，可查阅塔纳赫、妥拉及犹太传统注释。",
+    "description": "本馆是犹太教文献参考库，非基督教查经教材。Beth HaMidrash 是一个多语种犹太研习图书馆。进入[塔纳赫书库](https://bethamidrash.org/tanakh?lang=zh)，可按书卷查阅希伯来圣经和拉什等犹太注释家的解读。网站也收录塔木德、米德拉什及其他犹太传统文献。原站注明译文由机器生成（大陆无法直连翻译服务器），适合辅助查阅。",
     "logoPath": "/api/uploads/beth-hamidrash-logo.png",
     "imagePath": "/api/uploads/beth-hamidrash.webp",
-    "categoryId": 1,
+    "categoryId": 4,
     "extraCategoryIds": [],
     "tagIds": [
       1,
@@ -2662,9 +2662,9 @@
     "mainlandAccessCheckedAt": "2026-12-04T04:01:57.616Z",
     "featured": false,
     "published": true,
-    "position": 12,
+    "position": 23,
     "createdAt": "2026-12-04 03:59:11",
-    "updatedAt": "2026-12-04 04:03:17"
+    "updatedAt": "2026-12-05 05:44:47"
   },
   {
     "id": 92,
