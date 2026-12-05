@@ -2878,5 +2878,35 @@
     "position": 16,
     "createdAt": "2026-12-05 04:25:55",
     "updatedAt": "2026-12-05 04:25:55"
+  },
+  {
+    "id": 99,
+    "slug": "new-life-christian-church-singapore",
+    "nameZh": "新加坡新生命基督教会",
+    "nameOriginal": "New Life Christian Church Singapore",
+    "url": "https://nlccsingapore.com/",
+    "shortDescription": "新加坡新生命基督教会官网，提供主日聚会、讲道与小组资讯，包括「中文生命网」。",
+    "description": "新加坡新生命基督教会（NLCC SG）的官网以英文为主，可查看聚会、儿童事工和小组资讯，也可浏览[讲道](https://nlccsingapore.com/sermon/)。想参加华语小组，可查看[中文生命网](https://nlccsingapore.com/groups/%E4%B8%AD%E6%96%87%E7%94%9F%E5%91%BD%E7%BD%91/)的聚会和报名信息。",
+    "logoPath": "/site-logos/new-life-christian-church-singapore.png",
+    "imagePath": "/site-images/new-life-christian-church-singapore.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      10,
+      12,
+      16
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 11,
+    "createdAt": "2026-12-05 04:29:41",
+    "updatedAt": "2026-12-05 04:29:41"
   }
 ]
