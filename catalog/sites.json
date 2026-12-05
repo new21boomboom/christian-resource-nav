@@ -2756,5 +2756,36 @@
     "position": 15,
     "createdAt": "2026-12-05 03:58:33",
     "updatedAt": "2026-12-05 04:05:33"
+  },
+  {
+    "id": 95,
+    "slug": "reformed-tv-taiwan",
+    "nameZh": "RTV 改革宗电视台",
+    "nameOriginal": "RTV Taiwan",
+    "url": "https://rtv.org.tw/",
+    "shortDescription": "台湾的华语基督教影音平台，汇集改革宗讲道、圣经讲解和神学教学系列。",
+    "description": "RTV 改革宗电视台按系列发布讲道、圣经讲解和神学教学视频。可从首页的「精选系列」开始浏览，也可按讲员或机构查找，例如[改革宗神学院讲道](https://rtv.org.tw/tv-show-genre/sermons/crts/)。",
+    "logoPath": "/site-logos/reformed-tv-taiwan.png",
+    "imagePath": "/site-images/reformed-tv-taiwan.webp",
+    "categoryId": 6,
+    "extraCategoryIds": [
+      2
+    ],
+    "tagIds": [
+      1,
+      7,
+      12,
+      16
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 13,
+    "createdAt": "2026-12-05 04:10:29",
+    "updatedAt": "2026-12-05 04:10:29"
   }
 ]
