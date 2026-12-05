@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CommentModeration } from "@/components/comment-moderation";
 import { PasswordForm } from "./password-form";
 
+const MainlandAccessPanel = lazy(() => import("./mainland-access-panel"));
+
 export default function AdminPage() {
+  const [panel, setPanel] = useState<"comments" | "mainland">("comments");
   const [authorized, setAuthorized] = useState(false);
   const [error, setError] = useState("");
   const [signingOut, setSigningOut] = useState(false);
@@ -45,8 +48,8 @@ export default function AdminPage() {
   if (!authorized) return <main className="detail-state"><p role="status">{error || "正在验证登录状态…"}</p></main>;
 
   return <main className="admin-main" style={{ maxWidth: 960, marginInline: "auto" }}>
-    <header className="admin-topbar">
-      <h1>留言审核</h1>
+    <header className="admin-topbar admin-edge-topbar">
+      <h1>管理后台</h1>
       <div className="admin-account-actions">
         <button ref={passwordButton} className="comment-secondary" type="button" aria-expanded={changingPassword}
           aria-controls={changingPassword ? "admin-change-password" : undefined} onClick={() => setChangingPassword((open) => !open)}>修改密码</button>
@@ -58,6 +61,11 @@ export default function AdminPage() {
       setChangingPassword(false);
       passwordButton.current?.focus();
     }} />}
-    <div className="admin-panel"><CommentModeration /></div>
+    <nav className="admin-section-switch" aria-label="后台功能">
+      <button className="comment-secondary" type="button" aria-pressed={panel === "comments"} onClick={() => setPanel("comments")}>留言审核</button>
+      <button className="comment-secondary" type="button" aria-pressed={panel === "mainland"} onClick={() => setPanel("mainland")}>大陆直连</button>
+    </nav>
+    {panel === "comments" ? <div className="admin-panel"><CommentModeration /></div> :
+      <Suspense fallback={<p role="status">正在加载直连管理…</p>}><MainlandAccessPanel /></Suspense>}
   </main>;
 }

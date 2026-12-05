@@ -13,10 +13,12 @@ function literal(value) {
   throw new Error(`Invalid catalog value of type ${typeof value}`);
 }
 
-function upsert(table, row, key = "id", extraUpdates = []) {
+function upsert(table, row, key = "id", extraUpdates = [], preserveIfSameUrl = []) {
   const columns = Object.keys(row);
   const update = columns.filter((column) => column !== key && column !== "id" && column !== "created_at")
-    .map((column) => `${column} = excluded.${column}`);
+    .map((column) => preserveIfSameUrl.includes(column)
+      ? `${column} = CASE WHEN ${table}.url = excluded.url THEN ${table}.${column} ELSE excluded.${column} END`
+      : `${column} = excluded.${column}`);
   return `INSERT INTO ${table} (${columns.join(", ")}) VALUES (${Object.values(row).map(literal).join(", ")})
 ON CONFLICT (${key}) DO UPDATE SET ${[...update, ...extraUpdates].join(", ")};`;
 }
@@ -104,7 +106,7 @@ export async function catalogSql() {
       "deleted_at = NULL",
       ...Object.entries({ health_status: "'UNKNOWN'", health_checked_at: "NULL", health_last_success_at: "NULL", health_consecutive_failures: "0", health_last_auto_round: "0" })
         .map(([column, initial]) => `${column} = CASE WHEN sites.url = excluded.url THEN sites.${column} ELSE ${initial} END`),
-    ]));
+    ], ["mainland_access_status", "availability_status", "availability_checked_at", "availability_note"]));
     const siteId = `(SELECT id FROM sites WHERE slug = ${literal(site.slug)})`;
     statements.push(`DELETE FROM site_extra_categories WHERE site_id = ${siteId};`);
     statements.push(`DELETE FROM site_tags WHERE site_id = ${siteId};`);

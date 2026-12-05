@@ -15,11 +15,12 @@ import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import { mainlandAccessLabels } from "@/lib/site-status";
 import type { Category, SiteDetail, SiteSettings } from "@/lib/types";
 
-export function SiteDetailClient({ initialSite, categories, returnTo, settings }: {
+export function SiteDetailClient({ initialSite, categories, returnTo, settings, refreshInClient = true }: {
   initialSite: SiteDetail;
   categories: Category[];
   returnTo: string;
   settings: SiteSettings;
+  refreshInClient?: boolean;
 }) {
   const router = useRouter();
   const [updatedSite, setUpdatedSite] = useState<SiteDetail>();
@@ -29,6 +30,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings }
   useLayoutEffect(markCatalogDetail, [slug]);
 
   useEffect(() => {
+    if (!refreshInClient) return;
     const controller = new AbortController();
     let pending = false;
     async function refresh() {
@@ -47,7 +49,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings }
     }
     const unsubscribe = subscribeToHealthChanges(() => void refresh());
     return () => { controller.abort(); unsubscribe(); };
-  }, [slug]);
+  }, [slug, refreshInClient]);
 
   // The iPraise website automatically opens the App Store on Apple mobile devices.
   const websiteOpensInNewTab = site.slug !== "zanmei-ipraise";

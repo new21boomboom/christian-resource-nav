@@ -58,6 +58,32 @@ export async function parseJson(request: Request): Promise<unknown> {
   }
 }
 
+export async function readSmallJson(request: Request, limit: number): Promise<unknown> {
+  if (Number(request.headers.get("content-length")) > limit) {
+    throw new ApiError(413, "BODY_TOO_LARGE", "提交内容过长");
+  }
+  const reader = request.body?.getReader();
+  if (!reader) throw new ApiError(400, "INVALID_JSON", "缺少 JSON 内容");
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let length = 0;
+  let text = "";
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      length += value.byteLength;
+      if (length > limit) throw new ApiError(413, "BODY_TOO_LARGE", "提交内容过长");
+      text += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(text + decoder.decode());
+  } catch (error) {
+    if (error instanceof ApiError) throw error;
+    throw new ApiError(400, "INVALID_JSON", "请求内容不是有效的 JSON");
+  } finally {
+    await reader.cancel().catch(() => undefined);
+  }
+}
+
 export function assertSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return;

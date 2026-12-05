@@ -10,6 +10,14 @@ export type AvailabilityStatus = (typeof availabilityStatuses)[number];
 export type SiteAvailabilityFilter = AvailabilityStatus | "OTHER";
 export const mainlandAccessStatuses = ["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "UNTESTED"] as const;
 export type MainlandAccessStatus = (typeof mainlandAccessStatuses)[number];
+export interface MainlandAccessEntry {
+  id: number;
+  slug: string;
+  name: string;
+  url: string;
+  status: MainlandAccessStatus;
+  checkedAt: string | null;
+}
 export type MainlandAccessFilter = MainlandAccessStatus | "OTHER";
 export type HealthStatus = "UNKNOWN" | "UP" | "DOWN";
 export type CheckTrigger = "AUTO" | "MANUAL";

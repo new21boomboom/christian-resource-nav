@@ -41,7 +41,7 @@ export function AdminAuthForm({ mode, siteName, moderationOnly = false, password
     <main className="auth-page">
       <div className="auth-card">
         <BrandMark name={siteName} />
-        <div className="auth-heading"><span>{setup ? "FIRST SETUP" : "ADMIN LOGIN"}</span><h1>{setup ? "创建管理员" : "欢迎回来"}</h1><p>{setup ? "首次启动只需创建一个本地管理员账号。" : moderationOnly ? "登录后审核资源留言。" : "登录后管理网站、标签与排序。"}</p></div>
+        <div className="auth-heading"><span>{setup ? "FIRST SETUP" : "ADMIN LOGIN"}</span><h1>{setup ? "创建管理员" : "欢迎回来"}</h1><p>{setup ? "首次启动只需创建一个本地管理员账号。" : moderationOnly ? "登录后审核留言或更新大陆直连状态。" : "登录后管理网站、标签与排序。"}</p></div>
         {passwordChanged && <p className="comment-notice" role="status">密码已修改，请用新密码登录。</p>}
         <form onSubmit={submit}>
           <label><span>用户名</span><div><UserRound size={18} /><input value={username} onChange={(event) => setUsername(event.target.value)} required minLength={setup ? 3 : 1} autoComplete="username" /></div></label>

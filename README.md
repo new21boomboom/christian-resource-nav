@@ -246,10 +246,10 @@ npm run workers:dev -- --port 8789
 
 ### Workers 静态版的内容更新与留言审核
 
-- `catalog/sites.json` 保存资源、Slug、分类关联、排序和大陆直连确认。`catalog/categories.json`、`catalog/tag-groups.json`、`catalog/settings.json` 保存对应的分类、标签和站点设置。
+- `catalog/sites.json` 保存资源、Slug、分类关联、排序和大陆直连的初始值。上线后，直连状态以 D1 为准。`catalog/categories.json`、`catalog/tag-groups.json`、`catalog/settings.json` 保存对应的分类、标签和站点设置。
 - 新资源使用从未分配的数字 ID 和新的 Slug。下架设置 `published: false`。改资源链接会清空对应的旧在线探测状态，下次自动探测重新确认。新增图片可随代码放入 `public/site-images/` 或 `public/site-logos/`，并在资源记录中填入相应路径。
-- Worker 的 `/admin` 提供留言审核和管理员密码修改。修改密码需要当前密码，保存后所有旧登录会话失效。访客留言、验证码、IP 限流及审核状态继续保存在 D1。原有上传地址继续从 R2 读取。
-- 以下命令构建静态页面，并在已配置的测试数据库同步同一版本的目录。同步按 Slug 更新资源，保留留言和仍有效的限流记录，并保留链接没有变化的在线状态。首次部署前先应用 D1 数据库迁移并配置管理员与留言密钥。
+- Worker 的 `/admin` 提供留言审核、大陆直连状态修改和管理员密码修改。直连管理按需加载，每次读取最多 20 条；保存只更新该资源的直连状态和确认时间。首页卡片与详情页使用现有的实时数据请求，不触发探测或静态发布。修改密码需要当前密码，保存后所有旧登录会话失效。访客留言、验证码、IP 限流及审核状态继续保存在 D1。原有上传地址继续从 R2 读取。
+- 以下命令构建静态页面，并在已配置的测试数据库同步同一版本的目录。同步按 Slug 更新资源，保留留言和仍有效的限流记录，并保留链接没有变化的在线状态和后台确认的直连状态。若网址变更，请指定新网址的直连初始值（通常为 `UNTESTED`）。首次部署前先应用 D1 数据库迁移并配置管理员与留言密钥。
 
 ```powershell
 npm run workers:static:build
