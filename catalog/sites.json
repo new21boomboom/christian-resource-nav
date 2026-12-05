@@ -2709,9 +2709,7 @@
     "logoPath": "/site-logos/reformed-tv-taiwan.png",
     "imagePath": "/site-images/reformed-tv-taiwan.webp",
     "categoryId": 6,
-    "extraCategoryIds": [
-      2
-    ],
+    "extraCategoryIds": [],
     "tagIds": [
       1,
       7,
@@ -2727,7 +2725,7 @@
     "published": true,
     "position": 13,
     "createdAt": "2026-12-05 04:10:29",
-    "updatedAt": "2026-12-05 04:10:29"
+    "updatedAt": "2026-12-05 06:56:40"
   },
   {
     "id": 96,
@@ -3456,7 +3454,7 @@
     "description": "中国基督教书刊整理中文改革宗与清教徒文献，收录历代信经与信条、神学著作、圣经注释、讲章和基督教教材。[在线书库](https://www.chinachristianbooks.org/library.php)可直接阅读 PDF，[书籍下载](https://www.chinachristianbooks.org/downloads.php)提供部分整本书的压缩档。网站导航为中英双语，馆藏正文以中文为主。",
     "logoPath": "/site-logos/china-christian-books.png",
     "imagePath": "/site-images/china-christian-books.webp",
-    "categoryId": 4,
+    "categoryId": 2,
     "extraCategoryIds": [],
     "tagIds": [
       1,
@@ -3470,8 +3468,8 @@
     "mainlandAccessCheckedAt": null,
     "featured": false,
     "published": true,
-    "position": 25,
+    "position": 21,
     "createdAt": "2026-12-05 06:50:03",
-    "updatedAt": "2026-12-05 06:50:03"
+    "updatedAt": "2026-12-05 06:56:03"
   }
 ]
