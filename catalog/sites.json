@@ -3297,5 +3297,35 @@
     "position": 21,
     "createdAt": "2026-12-05 05:55:49",
     "updatedAt": "2026-12-05 05:55:49"
+  },
+  {
+    "id": 113,
+    "slug": "cccowe",
+    "nameZh": "世界华福中心",
+    "nameOriginal": "Chinese Coordination Centre of World Evangelism (CCCOWE)",
+    "url": "https://cccowe.org/",
+    "shortDescription": "联络全球华人教会、推动跨文化宣教的机构，官网汇集华福会议、事工资讯与宣教资源。",
+    "description": "世界华福中心全名为世界华人福音事工联络中心，于 1976 年在香港成立，推动各地华人教会在跨文化宣教和门徒训练上合作。官网可查阅[华福运动与宣言](https://cccowe.org/aboutus-cn)、[华福会议](https://cccowe.org/events)、[共享资源](https://cccowe.org/sharing)及[《使命门徒》播客](https://cccowe.org/podcast)，也可阅读[英文机构介绍](https://cccowe.org/aboutus-en)。",
+    "logoPath": "/site-logos/cccowe.png",
+    "imagePath": "/site-images/cccowe.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      11,
+      12,
+      16
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 22,
+    "createdAt": "2026-12-05 06:00:53",
+    "updatedAt": "2026-12-05 06:00:53"
   }
 ]
