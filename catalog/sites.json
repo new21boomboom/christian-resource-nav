@@ -2847,5 +2847,36 @@
     "position": 10,
     "createdAt": "2026-12-05 04:19:57",
     "updatedAt": "2026-12-05 04:19:57"
+  },
+  {
+    "id": 98,
+    "slug": "sally-shi-video-series",
+    "nameZh": "Sally Shi｜圣经与教会历史系列视频",
+    "nameOriginal": "Sally Shi",
+    "url": "https://h-land.live/SallyShi/menu/3944",
+    "shortDescription": "Sally Shi 整理的中文系列视频目录，涵盖新旧约概览、书卷查经与教会历史。",
+    "description": "这是 Sally Shi 发布在 H.Land 上的中文系列视频目录。可从[旧约概览](https://h-land.live/SallyShi/blog/32915)或[新约概览](https://h-land.live/SallyShi/blog/33141)入门，也可按主题浏览两约之间的历史、使徒行传、保罗书信和早期教会历史。",
+    "logoPath": "/site-logos/sally-shi-video-series.png",
+    "imagePath": "/site-images/sally-shi-video-series.webp",
+    "categoryId": 2,
+    "extraCategoryIds": [
+      1
+    ],
+    "tagIds": [
+      1,
+      8,
+      12,
+      18
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 16,
+    "createdAt": "2026-12-05 04:25:55",
+    "updatedAt": "2026-12-05 04:25:55"
   }
 ]
