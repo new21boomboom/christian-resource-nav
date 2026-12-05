@@ -2857,9 +2857,7 @@
     "logoPath": "/site-logos/joseph-storehouses.png",
     "imagePath": "/site-images/joseph-storehouses.webp",
     "categoryId": 6,
-    "extraCategoryIds": [
-      5
-    ],
+    "extraCategoryIds": [],
     "tagIds": [
       1,
       12,
@@ -2875,7 +2873,7 @@
     "published": true,
     "position": 14,
     "createdAt": "2026-12-05 04:44:25",
-    "updatedAt": "2026-12-05 06:46:49"
+    "updatedAt": "2026-12-05 07:17:42"
   },
   {
     "id": 101,
