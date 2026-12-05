@@ -2800,9 +2800,7 @@
     "logoPath": "/site-logos/sally-shi-video-series.png",
     "imagePath": "/site-images/sally-shi-video-series.webp",
     "categoryId": 2,
-    "extraCategoryIds": [
-      1
-    ],
+    "extraCategoryIds": [],
     "tagIds": [
       1,
       8,
@@ -2818,7 +2816,7 @@
     "published": true,
     "position": 16,
     "createdAt": "2026-12-05 04:25:55",
-    "updatedAt": "2026-12-05 04:25:55"
+    "updatedAt": "2026-12-05 06:37:24"
   },
   {
     "id": 99,
