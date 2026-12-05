@@ -2022,35 +2022,6 @@
     "updatedAt": "2026-12-03 17:34:16"
   },
   {
-    "id": 69,
-    "slug": "acts29",
-    "nameZh": "Acts 29 植堂网络",
-    "nameOriginal": "Acts 29",
-    "url": "https://www.acts29.com/",
-    "shortDescription": "为教会植堂团队提供评估、训练和伙伴支持的国际网络。",
-    "description": "Acts 29 官网介绍其植堂培训、申请与评估流程，并提供活动信息、地区联系入口与教会事工资源。",
-    "logoPath": "/site-logos/acts29.png",
-    "imagePath": "/site-images/acts29.webp",
-    "categoryId": 3,
-    "extraCategoryIds": [],
-    "tagIds": [
-      3,
-      11,
-      12,
-      17
-    ],
-    "googlePlayUrl": null,
-    "appStoreUrl": null,
-    "mainlandAccessStatus": "ACCESSIBLE",
-    "mainlandAccessNote": "",
-    "mainlandAccessCheckedAt": "2026-12-03T17:06:09.271Z",
-    "featured": false,
-    "published": true,
-    "position": 3,
-    "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-03 17:06:09"
-  },
-  {
     "id": 70,
     "slug": "gospel-operation-international",
     "nameZh": "华人福音普传会",

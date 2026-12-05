@@ -211,13 +211,6 @@ const resources: Resource[] = [
     tags: ["中文", "网站"],
   },
   {
-    slug: "acts29", name: "Acts 29 植堂网络", original: "Acts 29",
-    url: "https://www.acts29.com/", category: organizationCategory,
-    short: "为教会植堂团队提供评估、训练和伙伴支持的国际网络。",
-    description: "Acts 29 官网介绍其植堂培训、申请与评估流程，并提供活动信息、地区联系入口与教会事工资源。",
-    tags: ["英文", "国际", "网站", "机构"],
-  },
-  {
     slug: "gospel-operation-international", name: "华人福音普传会", original: "Gospel Operation International",
     url: "https://gointl.org/index.php", category: organizationCategory,
     short: "华人跨文化宣教机构，设有中文和英文入口。",
