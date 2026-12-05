@@ -14,7 +14,7 @@ const tagGroups = [
   {
     name: "语言",
     mode: "multiple",
-    tags: ["中文", "英文", "中英双语", "多语言"],
+    tags: ["中文", "英文", "多语言"],
     color: "#4aaec0",
   },
   {

@@ -23,20 +23,12 @@
         "position": 1
       },
       {
-        "id": 4,
-        "groupId": 1,
-        "name": "中英双语",
-        "color": "#4aaec0",
-        "enabled": true,
-        "position": 2
-      },
-      {
         "id": 5,
         "groupId": 1,
         "name": "多语言",
         "color": "#4aaec0",
         "enabled": true,
-        "position": 3
+        "position": 2
       }
     ]
   },

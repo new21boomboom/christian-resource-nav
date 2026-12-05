@@ -615,6 +615,7 @@
     ],
     "tagIds": [
       1,
+      3,
       8,
       12,
       14,
@@ -793,6 +794,7 @@
     ],
     "tagIds": [
       1,
+      3,
       11,
       12,
       17,
@@ -859,6 +861,7 @@
     ],
     "tagIds": [
       1,
+      3,
       7,
       12,
       17
@@ -917,6 +920,7 @@
     "extraCategoryIds": [],
     "tagIds": [
       1,
+      3,
       7,
       12,
       17
@@ -977,6 +981,7 @@
     ],
     "tagIds": [
       1,
+      3,
       14,
       17
     ],
@@ -1415,7 +1420,8 @@
     "categoryId": 4,
     "extraCategoryIds": [],
     "tagIds": [
-      4,
+      1,
+      3,
       7,
       12,
       17
@@ -1678,6 +1684,7 @@
     "extraCategoryIds": [],
     "tagIds": [
       1,
+      3,
       8,
       12,
       17
@@ -1735,6 +1742,7 @@
     "extraCategoryIds": [],
     "tagIds": [
       1,
+      3,
       12,
       20
     ],
@@ -1794,6 +1802,7 @@
     "extraCategoryIds": [],
     "tagIds": [
       1,
+      3,
       8,
       12,
       17
@@ -1878,7 +1887,8 @@
     "categoryId": 4,
     "extraCategoryIds": [],
     "tagIds": [
-      4,
+      1,
+      3,
       12,
       13,
       17
@@ -1907,7 +1917,8 @@
     "categoryId": 4,
     "extraCategoryIds": [],
     "tagIds": [
-      4,
+      1,
+      3,
       12,
       20
     ],
@@ -2048,7 +2059,8 @@
     "categoryId": 3,
     "extraCategoryIds": [],
     "tagIds": [
-      4,
+      1,
+      3,
       11,
       12,
       17
@@ -2136,6 +2148,7 @@
     "extraCategoryIds": [],
     "tagIds": [
       1,
+      3,
       7,
       12,
       17
@@ -2249,6 +2262,7 @@
     "extraCategoryIds": [],
     "tagIds": [
       1,
+      3,
       8,
       12,
       17
