@@ -3029,5 +3029,35 @@
     "position": 13,
     "createdAt": "2026-12-05 04:47:18",
     "updatedAt": "2026-12-05 04:47:18"
+  },
+  {
+    "id": 104,
+    "slug": "ccsm-chinese-church-support-ministries",
+    "nameZh": "中国教会支援使团（CCSM）",
+    "nameOriginal": "Chinese Church Support Ministries",
+    "url": "https://ccsmglobal.org/zh/home",
+    "shortDescription": "面向中国教会的国际基督教事工，网站提供书籍资源、代祷通讯和事工介绍。",
+    "description": "中国教会支援使团（CCSM）介绍其面向中国教会的书籍资源、牧者关怀与代祷事工。可查看[使团介绍](https://ccsmglobal.org/zh/who-we-are)、[书籍资源事工](https://ccsmglobal.org/zh/literature-ministry)和[代祷通讯](https://ccsmglobal.org/zh/prayer-letters)。官网可切换至[繁体中文](https://ccsmglobal.org/zt/home)和[英文](https://ccsmglobal.org/en/home)。",
+    "logoPath": "/site-logos/ccsm-chinese-church-support-ministries.png",
+    "imagePath": "/site-images/ccsm-chinese-church-support-ministries.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      11,
+      12,
+      16
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 14,
+    "createdAt": "2026-12-05 04:50:15",
+    "updatedAt": "2026-12-05 04:50:15"
   }
 ]
