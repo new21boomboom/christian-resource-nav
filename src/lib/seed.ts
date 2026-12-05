@@ -64,7 +64,7 @@ const sites: SeedSite[] = [
     url: "https://www.bible.com/zh-CN",
     short: "支持多语言译本、读经计划和有声圣经的综合平台。",
     description: "YouVersion 提供网页版和移动端圣经阅读，包含多种语言译本、读经计划、书签与音频功能。不同地区可用的译本会因授权而有所不同。",
-    tags: ["中文", "多语言", "北美", "网站", "APP", "机构", "免费"],
+    tags: ["中文", "英文", "多语言", "北美", "网站", "APP", "机构", "免费"],
     featured: true,
   },
   {

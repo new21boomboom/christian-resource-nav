@@ -322,7 +322,7 @@ const resources: Resource[] = [
     url: "https://www.bible.com/kids", category: appCategory, extra: [bibleCategory],
     short: "YouVersion 提供的儿童互动圣经故事应用。",
     description: "通过图画、配音与互动活动呈现圣经故事，适合家庭亲子阅读。官网提供 iOS 与 Android 的下载入口。",
-    tags: ["多语言", "北美", "APP", "机构", "免费"],
+    tags: ["英文", "多语言", "北美", "APP", "机构", "免费"],
     stores: stores("com.bible.kids", 668692393),
   },
   {
@@ -330,7 +330,7 @@ const resources: Resource[] = [
     url: "https://www.bible.is/", category: appCategory, extra: [bibleCategory],
     short: "Faith Comes By Hearing 提供的多语言圣经音频与视频。",
     description: "Bible.is 提供有声圣经，可按语言查找经文录音，部分语言另有圣经故事视频。",
-    tags: ["多语言", "国际", "APP", "网站", "机构", "免费"],
+    tags: ["英文", "多语言", "国际", "APP", "网站", "机构", "免费"],
     stores: stores("com.faithcomesbyhearing.android.bibleis", 378075859),
   },
 ];
@@ -362,7 +362,7 @@ const theologySchools: Array<[slug: string, name: string, original: string, url:
     "与多伦多大学合作的跨宗派神学院联盟。", "官网介绍成员神学院、学位项目及申请流程，并列出与多伦多大学合作开设的学位。"],
   ["cuhk-chung-chi-divinity-school", "香港中文大学崇基学院神学院", "Divinity School of Chung Chi College, The Chinese University of Hong Kong", "https://www.theology.cuhk.edu.hk/", ["中文", "英文"], "港澳台",
     "香港中文大学崇基学院的基督教神学与教牧教育。", "中英双语官网可查阅神道学硕士、神学硕士、基督教研究等项目，以及招生、师资和活动资料。"],
-  ["yonsei-college-of-theology", "延世大学神学院", "Yonsei University College of Theology", "https://yis.yonsei.ac.kr/theology/index.do", "多语言", "亚洲其他",
+  ["yonsei-college-of-theology", "延世大学神学院", "Yonsei University College of Theology", "https://yis.yonsei.ac.kr/theology/index.do", ["英文", "多语言"], "亚洲其他",
     "韩国延世大学的神学教育和研究机构。", "院系官网主要使用韩语。可从校方的全球神学研究院查阅英语授课的研究生项目。"],
   ["pretoria-theology", "比勒陀利亚大学神学与宗教学院", "University of Pretoria Faculty of Theology and Religion", "https://www.up.ac.za/faculty-of-theology-and-religion", "英文", null,
     "南非比勒陀利亚大学的神学与宗教学院。", "研究与教学涵盖新旧约、系统与历史神学、实践神学与宣教。官网提供院系、课程和招生相关资讯。"],
