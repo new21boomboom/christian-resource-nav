@@ -3000,5 +3000,34 @@
     "position": 15,
     "createdAt": "2026-12-05 04:44:25",
     "updatedAt": "2026-12-05 04:44:25"
+  },
+  {
+    "id": 103,
+    "slug": "tgcga-huguang-church",
+    "nameZh": "湖光基督教会",
+    "nameOriginal": "Taiwan Grace Christian Gospel Assembly",
+    "url": "https://www.tgcga.org/",
+    "shortDescription": "台北市内湖区的湖光基督教会官网，提供主日崇拜、新朋友资讯与教会活动。",
+    "description": "湖光基督教会位于台北市内湖区，官网以繁体中文发布教会活动、各年龄层聚会与新朋友资讯。计划到访，可先查看[聚会时间](https://www.tgcga.org/2020/01/blog-post_1.html)；也可通过[教会 YouTube 频道](https://www.youtube.com/user/TGCGAWEB/)浏览影音。",
+    "logoPath": "/site-logos/tgcga-huguang-church.png",
+    "imagePath": "/site-images/tgcga-huguang-church.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      7,
+      12,
+      16
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 13,
+    "createdAt": "2026-12-05 04:47:18",
+    "updatedAt": "2026-12-05 04:47:18"
   }
 ]
