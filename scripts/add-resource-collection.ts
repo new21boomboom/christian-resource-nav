@@ -48,13 +48,6 @@ const resources: Resource[] = [
     tags: ["中文", "北美", "网站", "机构"],
   },
   {
-    slug: "alpha-taiwan", name: "启发 Alpha（台湾中文站）", original: "Alpha Taiwan",
-    url: "https://taiwan.alpha.org/", category: courseCategory,
-    short: "可查找或开办以人生、信仰和意义为主题的讨论课程。",
-    description: "启发课程为期 11 周，可由小组通过线上或实体方式举办。台湾中文站提供参加和开办课程的入口，也有华人启发的介绍。",
-    tags: ["中文", "英文", "港澳台", "网站", "机构"],
-  },
-  {
     slug: "zhunei-zhongwen", name: "主内中文",
     url: "https://znzw.org/", category: courseCategory,
     short: "面向儿童的中文教育教材与延伸学习资源。",
