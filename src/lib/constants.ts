@@ -16,7 +16,7 @@ export const availabilityColors: Record<AvailabilityStatus, string> = {
   UNTESTED: "#738094",
 };
 
-export const defaultSiteName = "AiFamily-爱之家";
+export const defaultSiteName = "恩典导航";
 export const defaultPageSize = 24;
 export const maxPageSize = 100;
 export const sessionCookieName = "christian_nav_session";

@@ -37,19 +37,19 @@ const copy = {
   "资源库": ["資源庫", "Resource library"],
   "筛选结果": ["篩選結果", "Filtered Resources"], "全部资源": ["所有資源", "All Resources"], "个结果": ["個結果", "results"], "个结果（单数）": ["個結果", "result"],
   "暂时没有读到资源": ["暫時無法讀取資源", "Resources couldn’t load"], "读取数据失败": ["無法讀取資料，請重試。", "Couldn’t load the resources. Please try again."], "没有找到匹配资源": ["找不到符合條件的資源", "No matching resources"], "试试减少筛选条件，或换一个关键词。": ["請試著減少篩選條件，或換一個關鍵字。", "Try fewer filters or a different search term."], "清除筛选": ["清除篩選", "Clear filters"],
-  "开放API": ["開放 API", "Public API"], "关于本站": ["關於本站", "About AiFamily"], "关于": ["關於", "About"], "筛选资源": ["篩選資源", "Filter resources"], "关闭筛选": ["關閉篩選", "Close filters"], "移动端导航": ["行動版導覽", "Mobile navigation"], "回到页面顶部": ["回到頁面頂端", "Back to the top of the page"], "回到顶部": ["回到頂端", "Top"],
-  "推荐": ["推薦", "Featured"], "返回导航": ["返回導覽", "Back to directory"], "前往官方网站": ["前往官方網站", "Visit official site"], "资源介绍": ["資源介紹", "About this resource"], "资源配图": ["資源配圖", "Resource preview"], "图片": ["圖片", "Image"], "已缩放": ["已縮放", "Resized"], "下载应用": ["下載應用程式", "Download the app"], "即将访问外部网站": ["即將前往外部網站", "You’re leaving AiFamily"], "本站只提供介绍和链接。外部网站的内容、隐私政策和服务条款由相应运营方负责。": ["本站只提供介紹和連結。外部網站的內容、隱私權政策和服務條款由各該網站的營運者負責。", "We provide descriptions and links only. The linked site’s operator is responsible for its content, privacy policy, and terms."],
+  "开放API": ["開放 API", "Public API"], "关于本站": ["關於本站", "About GraceMap"], "关于": ["關於", "About"], "筛选资源": ["篩選資源", "Filter resources"], "关闭筛选": ["關閉篩選", "Close filters"], "移动端导航": ["行動版導覽", "Mobile navigation"], "回到页面顶部": ["回到頁面頂端", "Back to the top of the page"], "回到顶部": ["回到頂端", "Top"],
+  "推荐": ["推薦", "Featured"], "返回导航": ["返回導覽", "Back to directory"], "前往官方网站": ["前往官方網站", "Visit official site"], "资源介绍": ["資源介紹", "About this resource"], "资源配图": ["資源配圖", "Resource preview"], "图片": ["圖片", "Image"], "已缩放": ["已縮放", "Resized"], "下载应用": ["下載應用程式", "Download the app"], "即将访问外部网站": ["即將前往外部網站", "You’re leaving GraceMap"], "本站只提供介绍和链接。外部网站的内容、隐私政策和服务条款由相应运营方负责。": ["本站只提供介紹和連結。外部網站的內容、隱私權政策和服務條款由各該網站的營運者負責。", "We provide descriptions and links only. The linked site’s operator is responsible for its content, privacy policy, and terms."],
   "资源信息": ["資源資訊", "Resource information"], "分类与标签": ["分類與標籤", "Categories & tags"], "网站在线状态": ["網站連線狀態", "Website status"], "正在读取资源…": ["正在讀取資源…", "Loading resource…"], "没有找到这个网站": ["找不到這個網站", "Resource not found"], "没有找到这个资源": ["找不到這項資源", "Resource not found"],
   "留言": ["留言", "Comments"], "留言正文": ["留言", "Comment"], "名字": ["名字", "Name"], "人机验证": ["真人驗證", "Verification"], "请输入图中 6 位数字": ["請輸入圖中的 6 位數字", "Enter the 6 digits"], "六位数字验证码": ["六位數字驗證碼", "Six-digit CAPTCHA"], "加载验证码…": ["正在載入驗證碼…", "Loading CAPTCHA…"], "换一张": ["換一張", "New code"], "获取验证码": ["取得驗證碼", "Get code"], "正在提交…": ["正在送出…", "Submitting…"], "提交留言": ["送出留言", "Post comment"], "已公开留言": ["已公開留言", "Published comments"], "还没有公开留言。": ["目前沒有公開留言。", "No published comments yet."], "正在加载留言…": ["正在載入留言…", "Loading comments…"], "留言加载失败。": ["無法載入留言。", "Couldn’t load comments."], "加载中…": ["載入中…", "Loading…"], "重试": ["重試", "Retry"], "查看更多留言": ["顯示更多留言", "Load more comments"],
   "验证码请求过于频繁，请稍后再试": ["驗證碼請求過於頻繁，請稍後再試。", "Too many CAPTCHA requests. Please try again later."],
   "验证码加载失败，请重试": ["無法載入驗證碼，請重試。", "Couldn’t load the CAPTCHA. Please try again."], "请填写名字和留言正文": ["請填寫名字和留言正文。", "Enter your name and a comment."], "留言已提交，审核通过后会在这里显示": ["留言已送出，審核通過後會在這裡顯示。", "Comment submitted. It will appear here after moderation."], "留言提交失败，请稍后再试": ["留言未能送出，請稍後再試。", "Couldn’t submit your comment. Please try again."], "验证失败或已过期，请换一张验证码": ["驗證失敗或已過期，請換一張驗證碼。", "That code is incorrect or expired. Please get a new one."], "你已提交过相同留言": ["你已送出過相同的留言。", "You’ve already submitted this comment."], "请检查留言内容和验证码": ["請檢查留言內容和驗證碼。", "Please check your comment and verification code."],
-  "在爱之家可以做什么": ["在愛之家可以做什麼", "What you can do on AiFamily"],
+  "在恩典导航可以做什么": ["在恩典導航可以做什麼", "What you can do on GraceMap"],
   "找到需要的资源": ["找到需要的資源", "Find the resources you need"],
   "你可以按分类和语言慢慢浏览，也可以直接搜索。想查一段经文、为小组找一门课程，或找一首熟悉的诗歌，都可以从这里开始。": ["你可以依分類和語言慢慢瀏覽，也可以直接搜尋。想查一段經文、為小組找一門課，或找一首熟悉的詩歌，都可以從這裡開始。", "Browse by category and language, or search directly. Start here to look up a passage, find a course for your small group, or rediscover a familiar hymn."],
   "出发前看一眼": ["前往之前先看一眼", "Check before you go"],
   "资源卡片标有最近一次探测的结果和时间，并单独标注可否直连。探测反映当时的网络，实际体验会因你所在的地方和网络而异。": ["資源卡片標有最近一次探測的結果和時間，並另標註可否直連。探測結果反映當時的網路狀況，實際體驗會因你所在的地方和網路而異。", "Cards show the latest website check and whether the site can be reached directly from mainland China. Your experience may vary with your location and network."],
   "到资源方的网站继续": ["到資源提供者的網站繼續", "Continue on the original site"],
-  "点进详情页，可以先读一读介绍，再前往资源方的网站。课程、文章、音视频和软件下载均由各资源方提供。": ["點進詳情頁，可以先讀一讀介紹，再前往資源提供者的網站。課程、文章、影音和軟體下載均由各資源提供者提供。", "Read a short introduction, then follow the link to the original site. The resource providers, not AiFamily, host the courses, articles, media, and downloads."],
+  "点进详情页，可以先读一读介绍，再前往资源方的网站。课程、文章、音视频和软件下载均由各资源方提供。": ["點進詳情頁，可以先讀一讀介紹，再前往資源提供者的網站。課程、文章、影音和軟體下載均由各資源提供者提供。", "Read a short introduction, then follow the link to the original site. The resource providers host the courses, articles, media, and downloads."],
   "把有帮助的资源分享出去": ["把有幫助的資源分享出去", "Share what helps you"],
   "我们会继续整理和维护链接。愿你在这里找到一点帮助，也愿你把用得上的资源分享给有需要的人。": ["我們會繼續整理和維護連結。願你在這裡找到一點幫助，也願你把用得上的資源分享給有需要的人。", "We’ll keep organizing and maintaining these links. We hope you find something helpful here and share it with someone who might need it."],
   "愿我们彼此扶持": ["願我們彼此扶持", "May we encourage one another"],
@@ -66,13 +66,13 @@ export function publicText(locale: Locale) {
 }
 
 export function brandName(name: string, locale: Locale) {
-  if (name === "爱之家" || name === "AiFamily-爱之家") return locale === "en" ? "AiFamily" : name.replace("爱", locale === "zh-Hant" ? "愛" : "爱");
+  if (name === "恩典导航") return locale === "en" ? "GraceMap" : locale === "zh-Hant" ? "恩典導航" : name;
   return name;
 }
 
 export const aboutIntroductions = {
-  "zh-Hant": "歡迎來到愛之家。我們把散落在各處的基督教資源整理在一起。無論你想讀經、找一門課、認識教會和神學院，還是想聽一首詩歌、找個合用的聖經 App，都可以從這裡慢慢找起。\n\n也許你只是想讀一段經文，也許你正為家人或小組尋找材料。願這份小小的目錄讓你少花一點時間找連結，多留一點時間讀神的話，也把所領受的鼓勵分享給別人。",
-  en: "Welcome to AiFamily. We bring Christian resources from across the web together in one place. Whether you’re looking for a Bible passage, a course, a church or seminary, a worship song, or a Bible app, this is a place to start.\n\nYou may simply want to read Scripture, or you may be looking for something to share with your family or small group. We hope this little directory leaves you more time to read God’s Word and pass on the encouragement you find there.",
+  "zh-Hant": "歡迎來到恩典導航。我們把散落在各處的基督教資源整理在一起。無論你想讀經、找一門課、認識教會和神學院，還是想聽一首詩歌、找個合用的聖經 App，都可以從這裡慢慢找起。\n\n也許你只是想讀一段經文，也許你正為家人或小組尋找材料。願這份小小的目錄讓你少花一點時間找連結，多留一點時間讀神的話，也把所領受的鼓勵分享給別人。",
+  en: "Welcome to GraceMap. We bring Christian resources from across the web together in one place. Whether you’re looking for a Bible passage, a course, a church or seminary, a worship song, or a Bible app, this is a place to start.\n\nYou may simply want to read Scripture, or you may be looking for something to share with your family or small group. We hope this little directory leaves you more time to read God’s Word and pass on the encouragement you find there.",
 };
 
 export const verses = {

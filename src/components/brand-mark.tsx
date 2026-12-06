@@ -14,10 +14,10 @@ export function BrandMark({ name = defaultSiteName, compact = false }: { name?: 
   return (
     <Link href={localePath("/", locale)} className="brand-mark" aria-label={`${display} · ${t("首页")}`}>
       <span className={compact ? "brand-icon compact" : "brand-icon"} aria-hidden="true">
-        <Image src="/brand/aifamily-logo.svg?v=3" alt="" width={48} height={48} priority unoptimized />
+        <Image src="/brand/gracemap-folded-map.svg" alt="" width={48} height={48} priority unoptimized />
       </span>
       <span className="brand-copy">
-        <strong>{display}</strong>
+        <strong className={name === defaultSiteName && locale !== "en" ? "brand-name-rounded" : undefined}>{display}</strong>
         {!compact && <small>{t("基督教资源导航")}</small>}
       </span>
     </Link>

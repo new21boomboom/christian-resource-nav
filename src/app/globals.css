@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+/* Resource Han Rounded CN v0.990 subset. See /brand/gracemap-rounded-OFL.txt. */
+@font-face {
+  font-family: "GraceMap Rounded";
+  src: url("/brand/gracemap-rounded-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+5178, U+5BFC, U+5C0E, U+6069, U+822A;
+}
+
+
 :root {
   --ink: #202b3d;
   --muted: #64738a;
@@ -54,7 +65,8 @@ img { display: block; max-width: 100%; }
 .brand-icon img { width: 100%; height: 100%; object-fit: contain; }
 .brand-copy { display: grid; line-height: 1.15; }
 .brand-copy strong { font-size: 17px; letter-spacing: 0.02em; }
-:is(.public-header, .about-page > header) .brand-copy strong { letter-spacing: 0.08em; }
+.brand-name-rounded { font-family: "GraceMap Rounded", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; }
+:is(.public-header, .about-page > header) .brand-copy strong { font-size: 1.25rem; letter-spacing: 0.08em; }
 .brand-copy small { margin-top: 6px; color: #92a0b2; font-size: 10.5px; letter-spacing: 0.18em; line-height: 1.2; white-space: nowrap; text-transform: uppercase; }
 
 .public-header { position: sticky; top: 0; z-index: 30; background: rgba(255,255,255,.94); border-bottom: 1px solid rgba(218,229,238,.9); box-shadow: 0 8px 28px rgba(38,75,105,.06); backdrop-filter: blur(18px); }
@@ -311,14 +323,18 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
   .language-switcher { padding-inline: 4px; }
   .brand-icon { width: 40px; height: 40px; border-radius: 13px; }.brand-copy strong { font-size: 15px; }.brand-copy small { display: none; }
   .about-page > header > .brand-mark { max-width: 100%; min-width: 0; }
-  :is(.header-inner, .about-page > header) .brand-copy { min-width: 0; }
+  :is(.header-inner, .about-page > header) .brand-mark { gap: 8px; }
+  :is(.header-inner, .about-page > header) .brand-icon { flex-basis: 40px; }
+  :is(.header-inner, .about-page > header) .brand-copy { min-width: 0; grid-template-columns: minmax(0, 1fr); }
   :is(.header-inner, .about-page > header) .brand-copy strong {
-    overflow: visible;
-    white-space: normal;
-    overflow-wrap: anywhere;
+    font-size: 1.375rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   :is(.header-inner, .about-page > header) .brand-copy small {
     display: block;
+    padding-inline-start: 2px;
   }
   .header-search { padding-left: 12px; border-radius: 14px; }
   .header-search input { font-size: 1rem; }
@@ -431,11 +447,19 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 :lang(en) .mainland-access-label, :lang(en) .health-indicator { white-space: nowrap; }
 :lang(en) :is(.site-title-wrap, .detail-heading) { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
-  :lang(en) .header-inner .brand-copy small { font-size: .57rem; letter-spacing: 0; }
+  :lang(en) :is(.header-inner, .about-page > header) .brand-copy small { font-size: .57rem; letter-spacing: 0; }
   :lang(en) .detail-access-value { flex-wrap: wrap; }
   :lang(en) .mobile-filter-bar > select { max-width: 53%; padding-inline: 8px; }
   :lang(en) .mobile-filter-bar > button { padding-inline: 9px; }
 }
-@media (max-width: 360px) {
-  .header-inner .language-switcher > svg { display: none; }
+@media (max-width: 420px) {
+  :is(.header-inner, .about-page > header) .language-switcher { max-width: 6rem; }
+  :is(.header-inner, .about-page > header) .language-switcher > svg { display: none; }
+  :is(.header-inner, .about-page > header) .language-switcher select { min-width: 0; }
+  .about-page > header { column-gap: 8px; }
+}
+@media (max-width: 340px) {
+  .header-inner { padding-inline: 10px; }
+  :is(.header-inner, .about-page > header) .brand-icon { width: 36px; height: 36px; flex-basis: 36px; }
+  :is(.header-inner, .about-page > header) .brand-copy strong { letter-spacing: .04em; }
 }

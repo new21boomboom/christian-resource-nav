@@ -37,7 +37,7 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
           <p key={index}>{paragraph}</p>
         ))}
       </section>
-      <section className="principle-grid" aria-label={t("在爱之家可以做什么")}>
+      <section className="principle-grid" aria-label={t("在恩典导航可以做什么")}>
         <article>
           <SearchCheck aria-hidden="true" />
           <h2>{t("找到需要的资源")}</h2>
