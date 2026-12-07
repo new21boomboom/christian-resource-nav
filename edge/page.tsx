@@ -64,7 +64,7 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
     }
     refresh();
     const onShow = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
-    const unsubscribe = subscribeToHealthChanges(refresh);
+    const unsubscribe = subscribeToHealthChanges(refresh, 5 * 60_000);
     window.addEventListener("pageshow", onShow);
     return () => {
       window.removeEventListener("pageshow", onShow);
@@ -77,7 +77,7 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
 
   if (page.kind === "admin") {
     const loading = <main className="detail-state" aria-busy="true" />;
-    return browser ? <Suspense fallback={loading}><AdminPage /></Suspense> : loading;
+    return browser ? <Suspense fallback={loading}><AdminPage siteName={settings.siteName} /></Suspense> : loading;
   }
   if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} refreshOnMount />;
   if (page.kind === "about") return <AboutContent settings={settings} />;

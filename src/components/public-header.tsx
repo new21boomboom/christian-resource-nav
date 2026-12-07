@@ -50,7 +50,6 @@ export function PublicHeader({
             ref={searchInputRef}
             value={searchValue}
             onChange={(event) => setSearchValue(event.target.value)}
-            placeholder={t("搜索网站、课程、软件或关键词…")}
             aria-label={t("搜索资源")}
           />
           <button type="submit">{t("搜索")}</button>

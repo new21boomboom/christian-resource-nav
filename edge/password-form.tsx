@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
-export function PasswordForm({ onCancel }: { onCancel: () => void }) {
-  const currentInput = useRef<HTMLInputElement>(null);
+export function PasswordForm() {
   const saving = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => { currentInput.current?.focus(); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,22 +40,18 @@ export function PasswordForm({ onCancel }: { onCancel: () => void }) {
     }
   }
 
-  return <section id="admin-change-password" className="admin-panel admin-password-panel" aria-labelledby="admin-password-title">
-    <div className="panel-heading">
-      <h2 id="admin-password-title">修改密码</h2>
-    </div>
+  return <div className="admin-password-panel">
     <form onSubmit={submit}>
       <fieldset disabled={busy}>
-        <label>当前密码<input ref={currentInput} name="currentPassword" type="password" autoComplete="current-password" required maxLength={200} /></label>
+        <label>当前密码<input name="currentPassword" type="password" autoComplete="current-password" required maxLength={200} /></label>
         <label>新密码<input name="newPassword" type="password" autoComplete="new-password" required minLength={10} maxLength={200} aria-describedby="admin-password-hint" /></label>
-        <p id="admin-password-hint">至少 10 个字符。保存后需要重新登录。</p>
+        <p id="admin-password-hint">至少 10 个字符</p>
         <label>确认新密码<input name="confirmPassword" type="password" autoComplete="new-password" required minLength={10} maxLength={200} /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="admin-account-actions">
           <button className="primary-button" type="submit">{busy ? "保存中…" : "保存新密码"}</button>
-          <button className="comment-secondary" type="button" onClick={onCancel}>取消</button>
         </div>
       </fieldset>
     </form>
-  </section>;
+  </div>;
 }

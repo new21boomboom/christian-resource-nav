@@ -9,6 +9,7 @@ import { getDb } from "@/lib/db";
 import { checkIntervalMs, initialCheckDelayMs, scheduleChecks } from "@/lib/health-schedule";
 import { getSiteById, listSites } from "@/lib/repositories/catalog";
 import { updateSite } from "@/lib/repositories/admin";
+import { updateManualHealth } from "@/lib/repositories/mainland-access";
 
 beforeAll(() => {
   const fixtureDir = mkdtempSync(join(tmpdir(), "nav-health-"));
@@ -18,12 +19,12 @@ beforeAll(() => {
   old.exec(`
     CREATE TABLE schema_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
     INSERT INTO schema_migrations (name) VALUES ('0001_initial.sql');
-    INSERT INTO categories (id, name, icon, color, enabled) VALUES (1, 'Active', 'book', '#001', 1), (2, 'Hidden', 'book', '#001', 0);
+    INSERT INTO categories (id, name, icon, color, enabled) VALUES (9001, 'Active', 'book', '#001', 1), (9002, 'Hidden', 'book', '#001', 0);
     INSERT INTO sites (id, slug, name_zh, url, short_description, description, category_id, availability_status, availability_note, availability_checked_at, published, deleted_at) VALUES
-      (1, 'one', 'one', 'https://example.com', 'summary', 'about', 1, 'DIRECT', 'note', '2026-12-01T01:00:00.000Z', 1, NULL),
-      (2, 'two', 'two', 'https://example.com', 'summary', 'about', 1, 'BLOCKED', '', NULL, 0, NULL),
-      (3, 'three', 'three', 'https://example.com', 'summary', 'about', 1, 'PARTIAL', 'partial', NULL, 0, '2026-12-01'),
-      (4, 'four', 'four', 'https://example.com', 'summary', 'about', 2, 'UNSTABLE', '', NULL, 1, NULL);
+      (1, 'one', 'one', 'https://example.com', 'summary', 'about', 9001, 'DIRECT', 'note', '2026-12-01T01:00:00.000Z', 1, NULL),
+      (2, 'two', 'two', 'https://example.com', 'summary', 'about', 9001, 'BLOCKED', '', NULL, 0, NULL),
+      (3, 'three', 'three', 'https://example.com', 'summary', 'about', 9001, 'PARTIAL', 'partial', NULL, 0, '2026-12-01'),
+      (4, 'four', 'four', 'https://example.com', 'summary', 'about', 9002, 'UNSTABLE', '', NULL, 1, NULL);
   `);
   vi.stubEnv("DATA_DIR", fixtureDir);
   vi.stubEnv("DATABASE_PATH", database);
@@ -68,11 +69,22 @@ describe("网站可用性数据库流程", () => {
     expect(history?.count).toBe(0);
   });
 
+  it("后台人工在线状态优先，切回自动后恢复最近结果", async () => {
+    await checkSiteAvailability(1, "AUTO", result(200));
+    await updateManualHealth(1, "DOWN");
+    await checkSiteAvailability(1, "AUTO", result(200));
+    expect((await listSites()).items.find(({ id }) => id === 1)?.healthStatus).toBe("DOWN");
+    expect((await getSiteById(1))?.healthStatus).toBe("DOWN");
+    await updateManualHealth(1, "AUTO");
+    expect((await listSites()).items.find(({ id }) => id === 1)?.healthStatus).toBe("UP");
+    expect((await getSiteById(1))?.healthStatus).toBe("UP");
+  });
+
   it("同站不并行探测，编辑网址后丢弃旧地址结果", async () => {
     let finish!: (value: Awaited<ReturnType<ReturnType<typeof result>>>) => void;
     const pending = checkSiteAvailability(1, "AUTO", () => new Promise((resolve) => { finish = resolve; }));
     await expect(checkSiteAvailability(1, "MANUAL", result(200))).rejects.toMatchObject({ code: "CHECK_IN_PROGRESS" });
-    await updateSite(1, { nameZh: "one", url: "https://example.org", shortDescription: "sample", description: "sample", categoryId: 1, tagIds: [], mainlandAccessStatus: "ACCESSIBLE", mainlandAccessNote: "note" });
+    await updateSite(1, { nameZh: "one", url: "https://example.org", shortDescription: "sample", description: "sample", categoryId: 9001, tagIds: [], mainlandAccessStatus: "ACCESSIBLE", mainlandAccessNote: "note" });
     finish(await result(200)());
     await expect(pending).rejects.toMatchObject({ code: "SITE_CHANGED" });
     expect(await getSiteById(1)).toMatchObject({ healthStatus: "UNKNOWN", healthLastSuccessAt: null, healthConsecutiveFailures: 0 });
@@ -83,8 +95,8 @@ it.each([[0, false], [103, true], [200, true], [301, true], [403, true], [404, t
   expect(isSuccessfulStatus(status)).toBe(success);
 });
 
-it("启动延迟后探测，每 6 小时一次且不会重入", async () => {
-  expect(checkIntervalMs).toBe(6 * 60 * 60 * 1000);
+it("启动延迟后探测，每 24 小时一次且不会重入", async () => {
+  expect(checkIntervalMs).toBe(24 * 60 * 60 * 1000);
   vi.useFakeTimers();
   let finish!: () => void;
   const run = vi.fn().mockImplementationOnce(() => new Promise<void>((resolve) => { finish = resolve; })).mockResolvedValue(undefined);

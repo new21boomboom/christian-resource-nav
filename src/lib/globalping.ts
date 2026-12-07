@@ -1,0 +1,172 @@
+import { ApiError } from "./api-error";
+import { resolvePublicHost } from "./cloudflare-probe";
+import type { CatalogD1 } from "./data";
+import { checkIntervalMs } from "./health-schedule";
+import { autoScope, isSuccessfulStatus, parseProbeUrl } from "./probe-policy";
+import { publicHostname } from "./public-origin";
+import { legacyFromMainland } from "./site-status";
+import type { MainlandAccessStatus } from "./types";
+
+const endpoint = "https://api.globalping.io/v1/measurements";
+const locations = [
+  { magic: "CN+AS4134+eyeball-network", limit: 1 },
+  { magic: "CN+AS4837+eyeball-network", limit: 1 },
+  { magic: "CN+AS9808+eyeball-network", limit: 1 },
+  { country: "JP", city: "Tokyo", limit: 1 },
+];
+const networks = new Map([[4134, "电信"], [4837, "联通"], [9808, "移动"]]);
+const measurementId = /^[A-Za-z0-9_-]{8,80}$/;
+
+interface ProbeRow {
+  probe: { country: string; city: string; asn: number };
+  result: { status: string; statusCode?: number | null; rawBody?: string | null; rawHeaders?: string | null; rawOutput?: string | null };
+}
+
+class GlobalpingError extends Error {}
+
+export class GlobalpingRateLimit extends GlobalpingError {
+  readonly retryAt: number;
+
+  constructor(headers: Headers) {
+    super("Globalping 额度暂满");
+    const seconds = Number(headers.get("Retry-After") || headers.get("RateLimit-Reset"));
+    const delay = Number.isSafeInteger(seconds) && seconds > 0 && seconds <= 86_400 ? seconds * 1_000 : 15 * 60_000;
+    this.retryAt = Date.now() + delay;
+  }
+}
+
+export function deferMainlandProbes(db: CatalogD1, retryAt: number) {
+  return db.prepare("UPDATE probe_dispatch_slot SET mainland_retry_at = max(mainland_retry_at, ?) WHERE id = 1").bind(retryAt);
+}
+
+export interface MainlandControl {
+  id: string;
+  nodes: string[] | null;
+}
+
+async function json<T>(suffix: string, token?: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(endpoint + suffix, { ...init, headers, redirect: "manual", signal: AbortSignal.timeout(6_000) });
+  if (!response.ok) {
+    await response.body?.cancel();
+    if (response.status === 429) throw new GlobalpingRateLimit(response.headers);
+    throw new GlobalpingError(`Globalping 返回 HTTP ${response.status}`);
+  }
+  return response.json() as Promise<T>;
+}
+
+async function start(target: URL, token?: string, controlId?: string) {
+  const { id, probesCount } = await json<{ id: string; probesCount: number }>("", token, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": "GraceMap mainland connectivity" },
+    body: JSON.stringify({
+      type: "http", target: target.hostname,
+      locations: controlId ? [{ magic: controlId, limit: 4 }] : locations,
+      inProgressUpdates: false,
+      measurementOptions: { protocol: target.protocol.replace(":", "").toUpperCase(), request: {
+        method: "GET", path: target.pathname, headers: { Range: "bytes=0-2047" }, ...(target.search ? { query: target.search.slice(1) } : {}),
+      } },
+    }),
+  });
+  if (!measurementId.test(id) || probesCount !== 4) throw new GlobalpingError("探针不足，结果待复测");
+  return id;
+}
+
+export async function startMainlandControl(token?: string): Promise<MainlandControl> {
+  const id = await start(new URL(`https://${publicHostname}/robots.txt`), token);
+  return { id, nodes: verifiedControlNodes(await finished(id, token)) };
+}
+
+async function finished(id: string, token?: string) {
+  if (!measurementId.test(id)) throw new GlobalpingError("探测编号无效");
+  for (const wait of [0, 2_000, 4_000, 8_000, 8_000]) {
+    if (wait) await new Promise<void>((done) => setTimeout(done, wait));
+    const result = await json<{ status: string; results: ProbeRow[] }>(`/${id}`, token);
+    if (result.status === "finished") return result.results;
+  }
+  throw new GlobalpingError("等待探测结果超时");
+}
+
+function nodeKey({ probe }: ProbeRow) {
+  return `${probe.country}:${probe.asn}:${probe.city}`;
+}
+
+function healthyControlPage({ result }: ProbeRow) {
+  return result.status === "finished" && result.statusCode != null && result.statusCode >= 200 && result.statusCode < 300 &&
+    !!result.rawBody?.trim() && !/^cf-mitigated:\s*challenge/im.test(result.rawHeaders ?? "") &&
+    !/<title[^>]*>[^<]*(human verification|just a moment|access denied|attention required|captcha|verify you are human|人机验证|人機驗證|访问受限)/i.test(result.rawBody);
+}
+
+export function verifiedControlNodes(control: ProbeRow[]) {
+  const valid = control.length === 4 && control.every(healthyControlPage) &&
+    [...networks.keys()].every((asn) => control.some((row) => row.probe.country === "CN" && row.probe.asn === asn)) &&
+    control.some((row) => row.probe.country === "JP");
+  return valid ? control.map(nodeKey) : null;
+}
+
+export function classifyMainland(controlNodes: MainlandControl["nodes"], rows: ProbeRow[]) {
+  if (!controlNodes || rows.length !== 4 || new Set(rows.map(nodeKey)).size !== 4 ||
+    !rows.every((row) => controlNodes.includes(nodeKey(row)))) {
+    return { status: null, summary: "对照探针异常，待复测" };
+  }
+  const mainland = rows.filter((row) => row.probe.country === "CN");
+  const passed = mainland.filter(({ result }) => isSuccessfulStatus(result.statusCode ?? null)).length;
+  const failed = mainland.filter(({ result }) => result.status === "failed" && result.statusCode == null &&
+    /timed out|timeout|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|no address/i.test(result.rawOutput ?? "")).length;
+  const offshore = rows.find((row) => row.probe.country === "JP")!;
+  const summary = rows.map((row) => {
+    const { probe, result } = row;
+    const outcome = result.statusCode == null ? "未连通" : `HTTP ${result.statusCode}`;
+    return `${probe.country === "CN" ? networks.get(probe.asn) : "境外对照"} ${probe.city} ${outcome}`;
+  }).join(" · ");
+  const status = !isSuccessfulStatus(offshore.result.statusCode ?? null) ? null : passed === 3 ? "ACCESSIBLE" : passed + failed !== 3 ? null :
+    failed === 3 ? "INACCESSIBLE" : "PARTIAL";
+  return { status, summary } satisfies { status: MainlandAccessStatus | null; summary: string };
+}
+
+type Attempt = ReturnType<typeof classifyMainland>;
+
+export async function checkMainland(db: CatalogD1, siteId: number, round: number, control: MainlandControl, blocked: string[], token?: string) {
+  const [claim] = await db.batch([db.prepare(`UPDATE sites SET mainland_last_auto_round = ?
+    WHERE id = ? AND deleted_at IS NULL AND ${autoScope} AND mainland_last_auto_round <= ?
+      AND (SELECT mainland_retry_at FROM probe_dispatch_slot WHERE id = 1) <= ?
+    RETURNING url`).bind(round, siteId, round - checkIntervalMs, Date.now())]);
+  const value = claim.results[0]?.url;
+  if (typeof value !== "string") return;
+
+  let result: Attempt;
+  try {
+    const { url, hostname } = parseProbeUrl(value);
+    if (url.port || blocked.includes(hostname) || [...url.searchParams.keys()].some((key) => /auth|token|key|pass|secret|session|signature/i.test(key))) throw new ApiError(400, "UNSUPPORTED_TARGET", "这个地址不适合自动探测");
+    if (!control.nodes) throw new GlobalpingError("对照探针异常，待复测");
+    await resolvePublicHost(hostname, AbortSignal.timeout(6_000));
+    result = classifyMainland(control.nodes, await finished(await start(url, token, control.id), token));
+  } catch (error) {
+    if (error instanceof GlobalpingRateLimit) {
+      await db.batch([
+        deferMainlandProbes(db, error.retryAt),
+        db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?, mainland_last_auto_round = 0
+          WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
+          .bind(error.message, new Date().toISOString(), siteId, value, round),
+      ]);
+      return;
+    }
+    result = { status: null, summary: error instanceof GlobalpingError || error instanceof ApiError ? error.message : "探测请求失败，待复测" };
+  }
+
+  const checkedAt = new Date().toISOString();
+  const guard = [siteId, value, round];
+  await db.batch([
+    db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?, mainland_probe_failures = 0
+      WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
+      .bind(result.summary, checkedAt, ...guard),
+    ...(result.status ? [db.prepare(`UPDATE sites SET mainland_auto_status = ?, mainland_auto_checked_at = ?
+        WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
+      .bind(result.status, checkedAt, ...guard),
+    db.prepare(`UPDATE sites SET mainland_access_status = ?, availability_status = ?, availability_checked_at = ?
+        WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL AND mainland_access_manual = 0
+          AND mainland_auto_checked_at = ?`)
+      .bind(result.status, legacyFromMainland(result.status), checkedAt, ...guard, checkedAt)] : []),
+  ]);
+}

@@ -28,6 +28,8 @@ export function parseSiteListParams(params: URLSearchParams): SiteListOptions {
   };
 }
 
+export const catalogPageSize = 24;
+
 export function homeSiteListParams(params: Pick<URLSearchParams, "get">, locale: Locale = defaultLocale) {
   const query = new URLSearchParams();
   for (const key of ["q", "category", "mainlandAccess", "availability", "sort"]) {
@@ -38,7 +40,7 @@ export function homeSiteListParams(params: Pick<URLSearchParams, "get">, locale:
   if (tags) query.set("tag", tags);
   if (isMainlandFilter(query.get("mainlandAccess"))) query.delete("availability");
   if (!query.has("sort")) query.set("sort", "curated");
-  query.set("pageSize", "100");
+  query.set("pageSize", String(catalogPageSize));
   if (locale !== defaultLocale) query.set("lang", locale);
   return query;
 }

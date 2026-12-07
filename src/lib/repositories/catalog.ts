@@ -145,6 +145,10 @@ async function loadExtraCategories(ids: number[], publicOnly: boolean) {
   return bySite;
 }
 
+function dateOrNull(value: unknown) {
+  return value ? String(value) : null;
+}
+
 function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = false): SiteDetail {
   const primary = mapCategory({
     id: row.category_id, name: row.category_name, icon: row.category_icon, color: row.category_color,
@@ -167,9 +171,9 @@ function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = fal
     googlePlayUrl: row.google_play_url ? String(row.google_play_url) : null,
     appStoreUrl: row.app_store_url ? String(row.app_store_url) : null,
     tags,
-    healthStatus: row.health_status as HealthStatus,
-    healthCheckedAt: row.health_checked_at ? String(row.health_checked_at) : null,
-    healthLastSuccessAt: row.health_last_success_at ? String(row.health_last_success_at) : null,
+    healthStatus: (row.health_manual_status ?? row.health_status) as HealthStatus,
+    healthCheckedAt: dateOrNull(row.health_manual_at ?? row.health_checked_at),
+    healthLastSuccessAt: dateOrNull(row.health_manual_status === "UP" ? row.health_manual_at : row.health_last_success_at),
     mainlandAccessStatus: row.mainland_access_status as MainlandAccessStatus,
     mainlandAccessCheckedAt: row.availability_checked_at ? String(row.availability_checked_at) : null,
     mainlandAccessNote: String(row.availability_note ?? ""),
@@ -273,8 +277,9 @@ function listedSiteJson(publicOnly: boolean, cards = false, localized = false) {
       FROM site_tags st JOIN tags t ON t.id = st.tag_id JOIN tag_groups g ON g.id = t.group_id
       WHERE st.site_id = s.id ORDER BY g.position, t.position, t.id ${cards ? "LIMIT 4" : ""}
     ))),
-    'healthStatus', s.health_status, 'healthCheckedAt', NULLIF(s.health_checked_at, ''),
-    'healthLastSuccessAt', NULLIF(s.health_last_success_at, ''), 'mainlandAccessStatus', s.mainland_access_status,
+    'healthStatus', COALESCE(s.health_manual_status, s.health_status),
+    'healthCheckedAt', NULLIF(COALESCE(s.health_manual_at, s.health_checked_at), ''),
+    'healthLastSuccessAt', NULLIF(CASE WHEN s.health_manual_status = 'UP' THEN s.health_manual_at ELSE s.health_last_success_at END, ''), 'mainlandAccessStatus', s.mainland_access_status,
     'featured', json(CASE WHEN s.featured = 1 THEN 'true' ELSE 'false' END)${fullFields}
   )`;
 }
@@ -358,28 +363,31 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
       orderBy = "s.created_at DESC, s.id DESC";
       break;
     case "checked":
-      orderBy = "s.health_checked_at IS NULL, s.health_checked_at DESC, s.id";
+      orderBy = "COALESCE(s.health_manual_at, s.health_checked_at) IS NULL, COALESCE(s.health_manual_at, s.health_checked_at) DESC, s.id";
       break;
     case "name":
       orderBy = `${localized ? "COALESCE(l.display_name, s.name_zh)" : "s.name_zh"} COLLATE NOCASE, s.id`;
       break;
     default: {
+      // Prioritize accessible Chinese resources within the non-featured results.
       const languagePriority = `COALESCE((
-        SELECT MIN(CASE t.name
-          WHEN '中文' THEN 0
-          WHEN '中英双语' THEN 0
-          WHEN '多语言' THEN 1
-          WHEN '英文' THEN 2
+        SELECT MIN(CASE
+          WHEN t.name IN ('中文', '中英双语') THEN
+            CASE WHEN s.featured = 0 AND s.mainland_access_status = 'ACCESSIBLE' THEN 0 ELSE 1 END
+          WHEN t.name = '多语言' THEN 2
+          WHEN t.name = '英文' THEN 3
         END)
         FROM site_tags st
         INNER JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
         INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '语言'
         WHERE st.site_id = s.id
-      ), 1)`;
+      ), 2)`;
       // Within each recommendation and language tier, local category order precedes cross-listed entries.
       const categoryPriority = options.categoryId ? "(s.category_id <> ?), c.position, c.id" : "c.position";
       if (options.categoryId) orderParams.push(options.categoryId);
-      orderBy = `s.featured DESC, ${languagePriority}, ${categoryPriority}, s.position, s.id`;
+      // Keep PerfectCast at the end of the Apps & Software category across all language tiers.
+      const categoryTail = options.categoryId === 5 ? "(s.slug = 'perfectcast-projection'), " : "";
+      orderBy = `${categoryTail}s.featured DESC, ${languagePriority}, ${categoryPriority}, s.position, s.id`;
       break;
     }
   }

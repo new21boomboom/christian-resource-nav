@@ -3,12 +3,12 @@
     "zh-Hant": {
       "name": "聖經",
       "shortDescription": "支援多語言譯本、讀經計劃和有聲聖經的綜合平臺。",
-      "description": "YouVersion 提供網頁版和移動端聖經閱讀，包含中文在內的多種語言譯本、讀經計劃、書籤與音訊功能。不同地區的可用性因授權而有所不同，大陸使用者僅可透過網頁訪問。"
+      "description": "YouVersion 提供網頁版和移動端聖經閱讀，包含中文在內的多種語言譯本、讀經計劃、書籤與音訊功能。大陸使用者僅可透過網頁訪問。"
     },
     "en": {
       "name": "YouVersion Bible",
       "shortDescription": "Multilingual Bible reading, audio, and reading plans.",
-      "description": "Read the Bible on the web or in the app with translations in many languages, including Chinese. YouVersion also offers audio, bookmarks, and reading plans. Availability varies by region and license."
+      "description": "Read the Bible on the web or in the app with translations in many languages, including Chinese. YouVersion also offers audio, bookmarks, and reading plans."
     }
   },
   "bible-gateway": {
@@ -375,12 +375,12 @@
     "zh-Hant": {
       "name": "微讀聖經",
       "shortDescription": "華語聖經閱讀應用，提供讀經計劃和有聲內容。",
-      "description": "微讀聖經的官方應用入口。可用譯本、讀經計劃和音訊內容可在產品官網或應用商店檢視。\n\n大陸可用安卓APP官方下載地址 v7.8.2：[安卓安裝包](https://d.abideapp.com/apk/wdbiblehd_website_7_8_2.apk)"
+      "description": "微讀聖經的官方應用入口。可用譯本、讀經計劃和音訊內容可在產品官網或應用商店檢視。\n\n中國大陸使用者無法直接造訪微讀聖經官網。\n\n大陸可用安卓APP官方下載地址 v7.8.2：[安卓安裝包](https://d.abideapp.com/apk/wdbiblehd_website_7_8_2.apk)"
     },
     "en": {
       "name": "WeDevote Bible",
       "shortDescription": "A Chinese Bible app with reading plans and audio.",
-      "description": "Check the product site or app store for translations, plans, and audio. Official Android download for mainland China (v7.8.2): [Android installer](https://d.abideapp.com/apk/wdbiblehd_website_7_8_2.apk)."
+      "description": "Check the product site or app store for translations, plans, and audio.\n\nUsers in mainland China cannot access the WeDevote Bible website directly.\n\nOfficial Android download for mainland China (v7.8.2): [Android installer](https://d.abideapp.com/apk/wdbiblehd_website_7_8_2.apk)."
     }
   },
   "bible-app-for-kids": {
@@ -867,12 +867,12 @@
     "zh-Hant": {
       "name": "良友電臺",
       "shortDescription": "華語廣播電臺，提供少兒、家庭、查經和訓練節目。",
-      "description": "官網可按主題和語言瀏覽節目，包括少兒家庭、詩歌音樂、聖經講解及課程訓練，提供線上收聽和播客入口。"
+      "description": "官網可按主題和語言瀏覽節目，包括少兒家庭、詩歌音樂、聖經講解及課程訓練，提供線上收聽和播客入口。想有系統地學習，可從[良友聖經學院課程入口](https://729ly.net/zh-sc/content-theological-training)查閱啟航、普及本科與普及進深課程。"
     },
     "en": {
       "name": "Radio Liangyou",
       "shortDescription": "Chinese radio with Bible teaching, training, and programs for children and families.",
-      "description": "Browse programs by topic and language, including family life, worship music, Bible teaching, and training. Listen online or follow a podcast."
+      "description": "Browse programs by topic and language, including family life, worship music, Bible teaching, and training. Listen online or follow a podcast. For structured study, see the [Liangyou Theological Seminary course page](https://729ly.net/zh-sc/content-theological-training) for introductory, undergraduate, and advanced courses."
     }
   },
   "in-touch-chinese": {
@@ -1401,6 +1401,246 @@
       "name": "H-Music",
       "shortDescription": "A Christian music-sharing site for worship songs, hymnals, and numbered notation.",
       "description": "Find songs by title, artist, or album, or browse by language, genre, and occasion. The homepage can search by the first four numbers of a tune. Explore the [song library](https://h-music.us/library) and [songbooks](https://h-music.us/songbooks). Content is shared by different contributors."
+    }
+  },
+  "trinity-theological-college-singapore": {
+    "zh-Hant": {
+      "name": "新加坡三一神學院",
+      "shortDescription": "新加坡神學院校，提供華文與英文神學教育。中文官網可查閱學位課程及入學資訊。",
+      "description": "新加坡三一神學院為教會和基督教事工培育人才。[課程頁面](https://www.ttc.edu.sg/chinese/study-at-ttc/)列出基本學位、研究院學位和延伸課程；[學院使命與信仰宣言](https://www.ttc.edu.sg/chinese/about/mission/)介紹辦學宗旨和信仰立場。申請條件和授課語言以各課程頁面為準。"
+    },
+    "en": {
+      "name": "Trinity Theological College (Singapore)",
+      "shortDescription": "A Singapore seminary offering theological education in Chinese and English. This link opens the Chinese website.",
+      "description": "Trinity Theological College prepares people for church and Christian ministry. Its [programmes page](https://www.ttc.edu.sg/chinese/study-at-ttc/) lists basic and advanced degrees and extension courses. The [mission and statement of faith](https://www.ttc.edu.sg/chinese/about/mission/) describe the college’s purpose and beliefs. See each programme for admission requirements and language of instruction."
+    }
+  },
+  "singapore-bible-college": {
+    "zh-Hant": {
+      "name": "新加坡神學院",
+      "shortDescription": "新加坡跨宗派神學院，設有華文與英文神學系。中文官網提供課程和報讀資訊。",
+      "description": "新加坡神學院是一所福音派、跨宗派神學院。[華文神學系](https://www.sbc.edu.sg/zh/academics/school-of-theology-chinese/)介紹華文神學課程，中文官網也提供輔導課程、入學要求和[網上申請](https://www.sbc.edu.sg/zh/admission/getting-started/online-application-forms/)等資訊。實際授課語言與要求以各課程頁面為準。"
+    },
+    "en": {
+      "name": "Singapore Bible College",
+      "shortDescription": "An interdenominational seminary in Singapore with Chinese- and English-language schools of theology. This link opens the Chinese website.",
+      "description": "Singapore Bible College is an evangelical, interdenominational seminary. Its [School of Theology (Chinese)](https://www.sbc.edu.sg/zh/academics/school-of-theology-chinese/) describes the Chinese-language theological programmes. The Chinese site also provides counselling programme information, admission requirements, and [online application forms](https://www.sbc.edu.sg/zh/admission/getting-started/online-application-forms/). Check each programme for its language and requirements."
+    }
+  },
+  "southwestern-baptist-theological-seminary": {
+    "zh-Hant": {
+      "name": "西南浸信會神學院",
+      "shortDescription": "美國德州沃斯堡的浸信會神學院，中文部提供線上神學教育。",
+      "description": "西南浸信會神學院是美國美南浸信會（SBC）所屬的神學院。簡體中文官網介紹中文神學研究碩士（MTS）、道學碩士（M.Div.）及申請資訊。也可瀏覽[繁體中文官網](https://swbts.edu/chinese-traditional/)或[英文學院簡介](https://swbts.edu/about/)。課程與報讀要求以校方公告為準。"
+    },
+    "en": {
+      "name": "Southwestern Baptist Theological Seminary",
+      "shortDescription": "A Baptist seminary in Fort Worth, Texas, with online theological education through its Chinese Language Programs.",
+      "description": "Southwestern Baptist Theological Seminary is a seminary of the Southern Baptist Convention (SBC). The Simplified Chinese website covers the Chinese Master of Theological Studies (MTS), Master of Divinity (M.Div.), and admissions. See also the [Traditional Chinese website](https://swbts.edu/chinese-traditional/) and [English seminary overview](https://swbts.edu/about/). Check with the seminary for current offerings and requirements."
+    }
+  },
+  "bible-seminary-of-hong-kong": {
+    "zh-Hant": {
+      "name": "香港神學院",
+      "shortDescription": "香港九龍塘的神學院，提供神學學位、公開旁聽和延伸課程。",
+      "description": "香港神學院於 1952 年在香港創立，原名香港聖經學院。[校本部課程](https://www.bshk.edu.hk/course/maincourse/)列有道學碩士、基督教研究碩士和神學學士等，官網也提供公開旁聽及延伸課程資訊。可查閱[學院歷史](https://www.bshk.edu.hk/about/history/)及[信仰立場](https://www.bshk.edu.hk/about/belief/)，了解辦學背景。"
+    },
+    "en": {
+      "name": "Bible Seminary of Hong Kong",
+      "shortDescription": "A seminary in Kowloon Tong offering theology degrees, public auditing, and extension courses.",
+      "description": "Founded in Hong Kong in 1952, the seminary lists its Master of Divinity, Master of Christian Studies, and Bachelor of Theology on the [programmes page](https://www.bshk.edu.hk/course/maincourse/). The Chinese website also covers public auditing and extension courses. See the [seminary history](https://www.bshk.edu.hk/about/history/) and [statement of faith](https://www.bshk.edu.hk/about/belief/) for more about the institution."
+    }
+  },
+  "bethel-bible-seminary-hong-kong": {
+    "zh-Hant": {
+      "name": "伯特利神學院",
+      "shortDescription": "香港跨宗派神學院，提供牧職培育、輔導牧養及屬靈塑造課程。",
+      "description": "伯特利神學院官網介紹牧職培育、輔導牧養、屬靈塑造及城市轉化與領導課程。[關於伯神](https://www.bethelhk.org/%E8%AA%8D%E8%AD%98%E4%BC%AF%E7%A5%9E/%E9%97%9C%E6%96%BC%E4%BC%AF%E7%A5%9E/)介紹學院宗旨與信仰立場；[入學申請](https://www.bethelhk.org/%E5%85%A5%E8%AE%80%E4%BC%AF%E7%A5%9E/)提供報讀流程和所需資料。"
+    },
+    "en": {
+      "name": "Bethel Bible Seminary",
+      "shortDescription": "An interdenominational Hong Kong seminary offering pastoral ministry, counselling, and spiritual formation programmes.",
+      "description": "The Chinese website covers pastoral ministry, pastoral counselling, spiritual formation, and urban transformation and leadership. The [seminary overview](https://www.bethelhk.org/%E8%AA%8D%E8%AD%98%E4%BC%AF%E7%A5%9E/%E9%97%9C%E6%96%BC%E4%BC%AF%E7%A5%9E/) describes its mission and statement of faith. The [admissions page](https://www.bethelhk.org/%E5%85%A5%E8%AE%80%E4%BC%AF%E7%A5%9E/) explains how to apply and what documents are required."
+    }
+  },
+  "macau-bible-institute": {
+    "zh-Hant": {
+      "name": "澳門聖經學院",
+      "shortDescription": "澳門不隸屬宗派的神學院，提供牧職訓練和信徒領袖培訓。",
+      "description": "澳門聖經學院創辦於 1982 年。[牧職訓練課程](https://www.macaubible.org/%E5%AD%B8%E9%99%A2%E8%AA%B2%E7%A8%8B/%E7%89%A7%E8%81%B7%E8%A8%93%E7%B7%B4%E8%AA%B2%E7%A8%8B/)介紹道學碩士、神學學士及神學文憑等課程，官網也提供兼讀的信徒領袖培訓資訊。可查閱學院的[信仰立場](https://www.macaubible.org/%E6%AD%B7%E5%8F%B2%E7%B0%A1%E4%BB%8B/%E4%BF%A1%E4%BB%B0/)，或切換至[英文官網](https://www.macaubible.org/eng/)。"
+    },
+    "en": {
+      "name": "Macau Bible Institute",
+      "shortDescription": "A nondenominational seminary in Macau offering pastoral training and programmes for lay leaders.",
+      "description": "Founded in 1982, Macau Bible Institute lists Master of Divinity, Bachelor of Theology, and Diploma in Theology programmes on its [pastoral training page](https://www.macaubible.org/%E5%AD%B8%E9%99%A2%E8%AA%B2%E7%A8%8B/%E7%89%A7%E8%81%B7%E8%A8%93%E7%B7%B4%E8%AA%B2%E7%A8%8B/). It also offers part-time training for lay leaders. See the [statement of faith](https://www.macaubible.org/%E6%AD%B7%E5%8F%B2%E7%B0%A1%E4%BB%8B/%E4%BF%A1%E4%BB%B0/) or visit the [English website](https://www.macaubible.org/eng/)."
+    }
+  },
+  "worldwide-bible-society": {
+    "zh-Hant": {
+      "name": "環球聖經公會",
+      "shortDescription": "香港的中文聖經翻譯與出版機構，提供多種網上譯本、讀經計劃與研經資料。",
+      "description": "環球聖經公會在香港從事中文聖經翻譯與出版。官網提供[《聖經新譯本》](https://www.wwbible.org/%E6%96%B0%E8%AD%AF%E6%9C%AC)和《環球聖經譯本》等網上閱讀入口，亦整理了書卷結構、輔讀資料、讀經計劃與講座重溫。可在[機構簡介與譯經原則](https://www.wwbible.org/about-us)了解其譯經背景。"
+    },
+    "en": {
+      "name": "Worldwide Bible Society",
+      "shortDescription": "A Hong Kong Bible translation and publishing organization with online Bibles and study resources.",
+      "description": "Worldwide Bible Society translates and publishes Chinese Bibles. Its site offers online reading, including the [Chinese New Version](https://www.wwbible.org/%E6%96%B0%E8%AD%AF%E6%9C%AC) and Worldwide Chinese Bible, along with reading plans, book outlines, study materials, and recorded talks. Its [introduction and translation principles](https://www.wwbible.org/about-us) explain the work behind the translations."
+    }
+  },
+  "chinese-christian-mission-australia": {
+    "zh-Hant": {
+      "name": "澳洲中信",
+      "shortDescription": "澳洲中國信徒佈道會官網，提供《中信月刊》、文字事工與華人差傳資訊。",
+      "description": "澳洲中國信徒佈道會設有繁體、簡體中文與英文入口，可查看《中信月刊》、英文 Challenger 刊物、訂閱方式與華人差傳資訊。[信仰宣言](https://ccma.org.au/#faith)說明三位一體、耶穌基督的神人二性及復活等信仰立場。"
+    },
+    "en": {
+      "name": "Chinese Christian Mission Australia",
+      "shortDescription": "An Australian Chinese Christian mission with magazines and information about mission work.",
+      "description": "Chinese Christian Mission Australia offers Traditional Chinese, Simplified Chinese, and English pages. Find Chinese Today, the English-language Challenger magazine, subscription information, and details of its mission work. Its [statement of faith](https://ccma.org.au/#faith) affirms the Trinity, Christ’s deity and humanity, and his resurrection."
+    }
+  },
+  "christian-life-quarterly": {
+    "zh-Hant": {
+      "name": "生命季刊",
+      "shortDescription": "華語基督教刊物，提供歷期雜誌、讀經文章、生命見證與講道影音。",
+      "description": "《生命季刊》是中國基督徒生命團契的華語刊物。[雜誌檔案](https://cclife.org/View/Publication/115)可瀏覽歷期內容，官網亦提供讀經與釋經文章、生命見證、講道影音及部分英文資源。[信仰聲明](https://cclife.org/View/Article/1400)載明其對三位一體和基督受死、復活的信仰立場。"
+    },
+    "en": {
+      "name": "Christian Life Quarterly",
+      "shortDescription": "A Chinese Christian magazine with past issues, Bible teaching, testimonies, and sermons.",
+      "description": "Christian Life Quarterly is a Chinese-language magazine published by Chinese Christian Life Fellowship. Browse the [magazine archive](https://cclife.org/View/Publication/115), articles on Bible reading and interpretation, testimonies, sermons, and selected English resources. Its [statement of faith](https://cclife.org/View/Article/1400) affirms the Trinity and Christ’s death and resurrection."
+    }
+  },
+  "uyghur-bible-society": {
+    "zh-Hant": {
+      "name": "維吾爾語聖經協會",
+      "shortDescription": "維吾爾語聖經協會官網，介紹現代維吾爾語聖經翻譯計劃，提供新約及部分舊約經文。",
+      "description": "維吾爾語聖經協會致力於將聖經翻譯成現代維吾爾語。可從[協會簡介](https://cn.umkj.org/guanyu_women/)了解翻譯背景，也可線上閱讀或[下載](https://cn.umkj.org/shengjing/xiazai/)協會發佈的新約及部分舊約經文。YouVersion 提供[現代維吾爾語譯本 HZUT](https://www.bible.com/languages/uig)（部分章節有音訊）及[西里爾字母版 HZUTCYR](https://www.bible.com/languages/uig_cyr)。協會亦設有[英文官網](https://en.umkj.org/)。"
+    },
+    "en": {
+      "name": "Uyghur Bible Society",
+      "shortDescription": "Official website of the Uyghur Bible Society, with the New Testament and portions of the Old Testament.",
+      "description": "The Uyghur Bible Society translates Scripture into modern Uyghur. Read about its [translation work](https://cn.umkj.org/guanyu_women/) and read or [download](https://cn.umkj.org/shengjing/xiazai/) the New Testament and portions of the Old Testament. YouVersion offers the [modern Uyghur translation (HZUT)](https://www.bible.com/languages/uig), with audio for selected chapters, and a [Cyrillic edition (HZUTCYR)](https://www.bible.com/languages/uig_cyr). The society also has an [English website](https://en.umkj.org/)."
+    }
+  },
+  "h-land-app": {
+    "zh-Hant": {
+      "name": "H.Land App",
+      "shortDescription": "H.Land 社群的手機應用程式，提供聖經閱讀、禱告、靈修、聽道筆記及論壇交流。",
+      "description": "H.Land App 由彩虹事工（Rainbow Message International Ministry）發佈，方便在手機上閱讀聖經、記錄禱告和聽道筆記、瀏覽文章及參與佳美論壇交流。可使用下方的商店入口下載，亦可到[H.Land 網頁版](https://h-land.live/)瀏覽社群。"
+    },
+    "en": {
+      "name": "H.Land App",
+      "shortDescription": "A Chinese-language Christian community app with Bible reading, prayer, devotionals, sermon notes, and forums.",
+      "description": "Published by Rainbow Message International Ministry, the H.Land App lets you read Scripture, keep prayer and sermon notes, browse articles, and join forum discussions from your phone. Use the store links below to get the app, or explore the community on the [H.Land website](https://h-land.live/)."
+    }
+  },
+  "pengyou-lingting": {
+    "zh-Hant": {
+      "name": "朋友聆聽",
+      "shortDescription": "收錄良友電臺節目、中英文有聲聖經、靈修與講道的收聽應用程式。",
+      "description": "朋友聆聽收錄良友電臺節目、好牧人經文解析、靈修和神學講座，亦提供中英文聖經文字及音訊。[官方下載頁](https://fsap.azureedge.net/pylt.html?t=1789105448684)提供 Android 和 iOS 的下載入口。iOS 連結指向美國區 App Store，商店可用性視 Apple 帳號地區而定。"
+    },
+    "en": {
+      "name": "Pengyou Lingting (朋友聆听)",
+      "shortDescription": "A Chinese-language listening app with Radio Liangyou programs, audio Bibles, devotionals, and sermons.",
+      "description": "Pengyou Lingting offers Radio Liangyou programs, Bible teaching from Haomuren, devotionals, and theology talks. It also includes Bible text and audio in Chinese and English. The [official download page](https://fsap.azureedge.net/pylt.html?t=1789105448684) provides downloads for Android and iOS. The iOS link opens the U.S. App Store, and availability depends on your Apple account region."
+    }
+  },
+  "hong-kong-fellowship-of-evangelical-students": {
+    "zh-Hant": {
+      "name": "香港基督徒學生福音團契",
+      "shortDescription": "香港學生事工機構，提供大專團契、研經訓練和基督教出版資訊。",
+      "description": "香港基督徒學生福音團契（FES）服務香港的學生及畢業生。官網可查閱[大專部事工](https://ic.fes.org.hk/)、學生團契活動和研經訓練，亦可透過[文字部](https://literature.fes.org.hk/)瀏覽出版資訊。"
+    },
+    "en": {
+      "name": "Fellowship of Evangelical Students (Hong Kong)",
+      "shortDescription": "A Hong Kong student ministry with campus fellowships, Bible study training, and Christian publications.",
+      "description": "The Fellowship of Evangelical Students (FES) serves students and graduates in Hong Kong. Its Chinese-language site links to [tertiary student ministry](https://ic.fes.org.hk/), fellowship activities, Bible study training, and [publications](https://literature.fes.org.hk/)."
+    }
+  },
+  "taiwan-campus-evangelical-fellowship": {
+    "zh-Hant": {
+      "name": "台灣校園福音團契",
+      "shortDescription": "台灣學生事工機構，提供校園團契資訊、查經營會和大專靈修班。",
+      "description": "校園福音團契（CEF）在台灣開展校園學生事工。官網可查閱各地校園團契、營會及事工消息，亦可透過[大專靈修班](https://bible.cef.tw/)了解讀經與門徒訓練。團契的[機構簡介](https://www.cef.tw/program/page.php?id=135)載有其使命及歷史。"
+    },
+    "en": {
+      "name": "Campus Evangelical Fellowship (Taiwan)",
+      "shortDescription": "A Taiwanese student ministry with campus fellowships, Bible study camps, and devotional training.",
+      "description": "Campus Evangelical Fellowship (CEF) serves students across Taiwan. Its Chinese-language website lists campus fellowships and camps and links to [Bible reading and discipleship training](https://bible.cef.tw/). The [about page](https://www.cef.tw/program/page.php?id=135) explains its mission and history."
+    }
+  },
+  "bangkok-grace-baptist-church": {
+    "zh-Hant": {
+      "name": "曼谷浸信會懷恩堂",
+      "shortDescription": "曼谷素坤逸一帶的浸信會教會，設有普通話與泰語聯合主日崇拜。",
+      "description": "浸信會懷恩堂位於曼谷素坤逸 19 巷，鄰近 BTS Asok 與 MRT Sukhumvit。官網刊登泰文和中文主日週報，可查閱普通話與泰語聯合崇拜的安排。聚會地點和聯絡方式見[官網聯絡頁](https://www.webofgrace.com/contact-us)。"
+    },
+    "en": {
+      "name": "Grace Baptist Church, Bangkok",
+      "shortDescription": "A Sukhumvit-area Baptist church with a joint Mandarin and Thai Sunday service.",
+      "description": "Grace Baptist Church is on Sukhumvit Soi 19 near Asok BTS and Sukhumvit MRT. Its website publishes Sunday bulletins in Thai and Chinese with details of the joint Mandarin and Thai service. See the [contact page](https://www.webofgrace.com/contact-us) for directions and contact information."
+    }
+  },
+  "bangkok-sapan-luang-church": {
+    "zh-Hant": {
+      "name": "曼谷黃橋禮拜堂",
+      "shortDescription": "曼谷 Bang Rak 區的教會，設有普通話及潮州話崇拜。",
+      "description": "黃橋禮拜堂位於曼谷 Bang Rak 區拉瑪四世路 586 號，屬泰國基督教總會第七區。教會設有普通話及潮州話崇拜，可在[崇拜事工頁](https://sapanluang.org/splc/?page_id=550)查閱中文崇拜週報，並透過[聯絡頁](https://sapanluang.org/splc/?page_id=29)確認聚會安排。"
+    },
+    "en": {
+      "name": "Sapan Luang Church, Bangkok",
+      "shortDescription": "A church in Bangkok’s Bang Rak district with Mandarin and Teochew worship.",
+      "description": "Sapan Luang Church is part of District 7 of the Church of Christ in Thailand. It meets at 586 Rama IV Road in Bang Rak and offers Mandarin and Teochew worship. See the [worship ministry page](https://sapanluang.org/splc/?page_id=550) for Chinese service bulletins and the [contact page](https://sapanluang.org/splc/?page_id=29) to confirm the schedule."
+    }
+  },
+  "bangkok-sathorn-church": {
+    "zh-Hant": {
+      "name": "曼谷沙吞禮拜堂",
+      "shortDescription": "曼谷沙吞路上的教會，設有粵語崇拜、粵語成人主日學及團契。",
+      "description": "沙吞禮拜堂屬泰國基督教總會第七區，位於 274 Sathorn Nuea Road。官網[聚會頁](https://www.sathornchurch.net/services)列有粵語崇拜、粵語成人主日學及團契。可在[教會歷史頁](https://www.sathornchurch.net/history)閱讀教會沿革與信仰告白。"
+    },
+    "en": {
+      "name": "Sathorn Church, Bangkok",
+      "shortDescription": "A Bangkok church with Cantonese worship, adult Sunday school, and fellowship.",
+      "description": "Sathorn Church belongs to District 7 of the Church of Christ in Thailand and meets at 274 Sathorn Nuea Road. Its [services page](https://www.sathornchurch.net/services) lists Cantonese worship and adult Sunday school and fellowship. The [church history page](https://www.sathornchurch.net/history) includes its statement of faith."
+    }
+  },
+  "chiang-mai-christian-fellowship": {
+    "zh-Hant": {
+      "name": "清邁基督徒團契",
+      "shortDescription": "清邁的國際教會，主日崇拜提供普通話翻譯。",
+      "description": "清邁基督徒團契（CCF）是一間國際教會。中文事工頁列明主日上午 10 時崇拜提供中文翻譯，並介紹兒童主日學及青少年團契。聚會資訊及教會背景可在[教會簡介](https://chiangmaifellowship.org/about-us/)查閱。"
+    },
+    "en": {
+      "name": "Chiang Mai Christian Fellowship",
+      "shortDescription": "An international church in Chiang Mai with Mandarin interpretation at Sunday worship.",
+      "description": "Chiang Mai Christian Fellowship (CCF) lists Chinese interpretation at its 10 am Sunday service on its Chinese ministry page. The page also introduces children’s Sunday school and youth fellowship. See the [church overview](https://chiangmaifellowship.org/about-us/) for more about CCF."
+    }
+  },
+  "grace-and-light-finland": {
+    "zh-Hant": {
+      "name": "古道恩光｜芬蘭福音歸正華人教會",
+      "shortDescription": "芬蘭埃斯波的華人改革宗教會，官網提供中文聚會資訊、查經和信仰文章。",
+      "description": "古道恩光是芬蘭福音歸正華人教會（團契）的網站。教會在埃斯波聚會，按長老會傳統開展事工。首頁可查閱教會的信仰告白、主日聚會地點、查經與課程安排。[天路思與言](https://thewaythelight.wordpress.com/articles/)收錄讀經、靈修和信仰文章。參加聚會前可透過官網確認時間。"
+    },
+    "en": {
+      "name": "Grace and Light | Evangelical Reformed Chinese Community",
+      "shortDescription": "A Chinese Reformed church in Espoo, Finland, with Chinese-language service information, Bible studies, and articles.",
+      "description": "Grace and Light is the website of the Evangelical Reformed Chinese Community. The church meets in Espoo and follows the Presbyterian tradition. Its homepage lists its statement of faith, Sunday meeting location, Bible studies, and courses. The [articles section](https://thewaythelight.wordpress.com/articles/) covers Scripture, devotional practice, and Christian faith. Check the website before attending for current meeting times."
+    }
+  },
+  "wang-yi-library": {
+    "zh-Hant": {
+      "name": "王怡文庫",
+      "shortDescription": "收錄王怡牧師的講道、文章、牧函與著作的線上文庫。",
+      "description": "王怡文庫整理並保存王怡牧師的講道、文章、牧函、講座與其他著作。可在中文站瀏覽講道和神學教導，也可前往[英文站](https://wangyilibrary.com/en)查閱英文內容。收錄範圍和網站背景可參閱[關於網站](https://wangyilibrary.com/zh/about/aboutwyrl)。"
+    },
+    "en": {
+      "name": "Wang Yi Library",
+      "shortDescription": "An online archive of Pastor Wang Yi’s sermons, articles, pastoral letters, and books.",
+      "description": "The Wang Yi Library preserves Pastor Wang Yi’s sermons, articles, pastoral letters, lectures, and other writings. Browse sermons and theological teaching on the Chinese site, or visit the [English site](https://wangyilibrary.com/en) for English-language material. The [about page](https://wangyilibrary.com/zh/about/aboutwyrl) describes the scope of the collection."
     }
   }
 }

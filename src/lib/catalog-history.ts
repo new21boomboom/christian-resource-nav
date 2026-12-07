@@ -1,6 +1,6 @@
 import type { SiteCardData } from "./types";
 
-export type CatalogResults = { requestKey: string; sites: SiteCardData[]; total: number; error: string };
+export type CatalogResults = { requestKey: string; sites: SiteCardData[]; total: number; page: number; error: string };
 
 type CatalogVisit = {
   id: number;

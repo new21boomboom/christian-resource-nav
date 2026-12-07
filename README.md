@@ -13,7 +13,7 @@
 - 网站、分类、标签组和标签的增删改查。资源可设置主分类和多个其他分类，并可填写 Google Play、App Store 链接。
 - 分类、标签和网站拖拽排序，网站可跨分类移动。
 - 回收站、推荐/发布状态、Logo上传。
-- 已发布网站每 6 小时自动探测，后台也可单独手动探测。可否直连由管理员填写。
+- 已发布网站每 24 小时自动探测。Cloudflare 版也使用 Globalping 复查大陆官网直连，后台人工确认优先。
 - JSON 导入导出，以及本地文件备份脚本。
 - `/api/v1` 公开版本化 API 和 OpenAPI 说明，为未来 APP 复用。
 
@@ -177,7 +177,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\backup-local.ps1
 
 ## 访问检测说明
 
-Windows 后台探测进程在启动约 30 秒后开始首轮检查，此后每 6 小时检查已发布且前台可见的网站。日志位于 `data/logs/availability-worker.log` 和 `data/logs/availability-worker-error.log`。
+Windows 后台探测进程在启动约 30 秒后开始首轮检查，此后每 24 小时检查已发布且前台可见的网站。日志位于 `data/logs/availability-worker.log` 和 `data/logs/availability-worker-error.log`。
 
 - 收到 HTTP 响应就算探测成功，圆点变绿。连续三次自动探测都未收到 HTTP 响应，圆点变红。
 - 网站管理中的“手动探测”按钮可单独检查一个网站。手动成功会恢复绿色并清零计数，手动失败只显示当次结果。每个网站只保存最新在线状态、探测时间、最近成功时间和连续失败次数。
@@ -234,7 +234,9 @@ npm run workers:build
 npm run workers:dev -- --port 8789
 ```
 
-`wrangler.jsonc` 仅供本地模拟。需要测试登录和留言时，在被 Git 忽略的 `.dev.vars` 中提供 `SESSION_SECRET` 与 32 字节 base64url 格式的 `ADMIN_PASSWORD_PEPPER`，并用 `wrangler d1 execute DB --local` 导入测试管理员。`wrangler.static-staging.jsonc` 绑定隔离的 D1、R2 和探测队列。静态测试站每 6 小时运行一轮，队列中每个任务探测一个网站。探测由 Cloudflare 网络发出，大陆直连状态仍由管理员确认。旧 `wrangler.staging.jsonc` 部署用于 OpenNext 对照，不调度探测。
+`wrangler.jsonc` 仅供本地模拟。需要测试登录和留言时，在被 Git 忽略的 `.dev.vars` 中提供 `SESSION_SECRET` 与 32 字节 base64url 格式的 `ADMIN_PASSWORD_PEPPER`，并用 `wrangler d1 execute DB --local` 导入测试管理员。`wrangler.static-staging.jsonc` 绑定隔离的 D1、R2 和探测队列。正式站每 5 分钟派发到期任务，每个网站的在线和大陆官网直连各每 24 小时检查一次。目录新增的已发布网站从下一次派发起进入首测队列。每批最多 16 个在线检查和 3 个大陆直连检查，后者共用一个四节点对照任务。静态测试站默认暂停探测，专项验收可临时启用相同的 `*/5 * * * *` 调度。旧 `wrangler.staging.jsonc` 部署用于 OpenNext 对照，不调度探测。
+
+正式站主域名是 `gracemap.link`。`aifamily.sbs` 的自定义域名绑定保留在 `wrangler.production.jsonc`，旧链接由单独的 `wrangler.legacy-redirect.jsonc` 路由拦截，保留原路径和查询参数后永久跳转。旧站 `robots.txt` 允许爬虫读取这些跳转，并指向新站点地图。修改跳转 Worker 后用 `npx wrangler deploy -c wrangler.legacy-redirect.jsonc` 发布。
 
 ### 数据迁移
 
@@ -248,7 +250,7 @@ npm run workers:dev -- --port 8789
 
 - `catalog/sites.json` 保存资源、Slug、分类关联、排序、大陆直连和推荐的初始值。上线后，直连和推荐状态以 D1 为准。`catalog/categories.json`、`catalog/tag-groups.json`、`catalog/settings.json` 保存对应的分类、标签和站点设置。
 - 新资源使用从未分配的数字 ID 和新的 Slug。下架设置 `published: false`。改资源链接会清空对应的旧在线探测状态，下次自动探测重新确认。新增图片可随代码放入 `public/site-images/` 或 `public/site-logos/`，并在资源记录中填入相应路径。
-- Worker 的 `/admin` 提供留言审核、大陆直连状态修改、编辑推荐和管理员密码修改。编辑推荐仅列出公开资源，每页最多 20 条，保存只更新该资源的推荐状态。推荐资源使用现有的首页角标和推荐优先排序，不新增独立推荐栏目。直连管理按需加载，每次读取最多 20 条；保存只更新该资源的直连状态和确认时间。首页卡片与详情页使用现有的实时数据请求，不触发探测或静态发布。修改密码需要当前密码，保存后所有旧登录会话失效。访客留言、验证码、IP 限流及审核状态继续保存在 D1。原有上传地址继续从 R2 读取。
+- Worker 的 `/admin` 提供留言审核、连接状态修改、编辑推荐和管理员密码修改。编辑推荐仅列出公开资源，每页最多 20 条，保存只更新该资源的推荐状态。推荐资源使用现有的首页角标和推荐优先排序，不新增独立推荐栏目。连接状态管理按需加载，每次读取最多 20 条。在线和大陆直连各有独立的人工覆盖，切回「自动」后显示最近一次有效自动判定。大陆直连探测以电信、联通、移动及东京的 HTTP(S) 响应为参考。目标官网有 HTTP 响应（包括 403）即视为该节点连通。对照站异常或探测证据不足时保留原判定。首页首次显示最多 24 条，可继续加载；普通目录请求走 45 秒边缘缓存。资源编辑在同一个 D1 写入中使目录缓存版本失效，详情仍直接读取最新数据，不触发探测或静态发布。修改密码需要当前密码，保存后所有旧登录会话失效。访客留言、验证码、IP 限流及审核状态继续保存在 D1。原有上传地址继续从 R2 读取。
 - 以下命令构建静态页面，并在已配置的测试数据库同步同一版本的目录。同步按 Slug 更新资源，保留留言和仍有效的限流记录，并保留链接没有变化的在线状态、后台确认的直连状态和推荐状态。若网址变更，请指定新网址的直连初始值（通常为 `UNTESTED`）。首次部署前先应用 D1 数据库迁移并配置管理员与留言密钥。
 
 ```powershell

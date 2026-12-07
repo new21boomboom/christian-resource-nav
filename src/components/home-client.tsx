@@ -13,7 +13,7 @@ import { SiteCard } from "@/components/site-card";
 import { getCatalogSnapshot, rememberCatalog, subscribeToCatalogHistory, type CatalogResults } from "@/lib/catalog-history";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import { isMainlandFilter, mainlandAccessLabels, mainlandFromLegacy } from "@/lib/site-status";
-import { homeSiteListParams } from "@/lib/site-list-params";
+import { catalogPageSize, homeSiteListParams } from "@/lib/site-list-params";
 import type { Category, SiteSettings, SiteCardData, TagGroup } from "@/lib/types";
 
 
@@ -43,6 +43,8 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
   const closeFiltersRef = useRef<HTMLButtonElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const [fetchedResults, setResults] = useState<CatalogResults>();
+  const [pageFeedback, setPageFeedback] = useState<{ requestKey: string; status: "loading" | "error" }>();
+  const loadNextPage = useRef<(() => Promise<void>) | undefined>(undefined);
   const requestKey = homeSiteListParams(searchParams, locale).toString();
   const snapshot = useSyncExternalStore(subscribeToCatalogHistory, getCatalogSnapshot, getServerSnapshot);
   const restored = snapshot?.results.requestKey === requestKey ? snapshot : undefined;
@@ -50,7 +52,8 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
   const loading = results.requestKey !== requestKey;
   const { sites, total, error } = loading ? { sites: [], total: 0, error: "" } : results;
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const fetchOnMount = refreshOnMount || loading;
+  const nextPage = pageFeedback?.requestKey === requestKey ? pageFeedback.status : undefined;
+  const hasNextPage = !loading && !error && (results.page ?? 1) * catalogPageSize < total;
 
   const selectedCategory = Number(searchParams.get("category")) || 0;
   const selectedTags = useMemo(
@@ -76,32 +79,85 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
     if (refreshOnMount && homeSiteListParams(new URLSearchParams(window.location.search), locale).toString() !== requestKey) return;
 
     const controller = new AbortController();
+    const { signal } = controller;
+    const saved = getCatalogSnapshot()?.results;
+    let current = saved?.requestKey === requestKey ? saved : initialResults.requestKey === requestKey ? initialResults : undefined;
     let pending = false;
-    async function refresh(showError = false, fresh = false) {
-      if (pending) return;
-      pending = true;
-      try {
-        const query = `${requestKey}&view=cards${fresh || refreshOnMount ? "&fresh=1" : ""}`;
-        const result = await getData<SiteCardData[]>(`/api/v1/sites?${query}`, controller.signal);
-        if (!controller.signal.aborted) {
-          setResults({ requestKey, sites: result.data, total: result.meta?.total ?? result.data.length, error: "" });
-        }
-      } catch {
-        if (!controller.signal.aborted && showError) {
-          setResults((previous) => refreshOnMount && (previous?.requestKey === requestKey || initialResults.requestKey === requestKey)
-            ? previous
-            : { requestKey, sites: [], total: 0, error: "读取数据失败" });
-        }
-      } finally {
-        pending = false;
+    let refreshAfterLoad = false;
+    let loadQueued = false;
+    function finish() {
+      pending = false;
+      if (signal.aborted) return;
+      if (refreshAfterLoad) {
+        refreshAfterLoad = false;
+        void refresh(false, true);
+      } else if (loadQueued) {
+        loadQueued = false;
+        void loadNext();
       }
     }
-    if (fetchOnMount) void refresh(true);
-    const unsubscribe = subscribeToHealthChanges(() => void refresh(false, true));
-    const onShow = (event: PageTransitionEvent) => { if (event.persisted && refreshOnMount) void refresh(false, true); };
+    function apply(next: CatalogResults) {
+      current = next;
+      setResults(next);
+    }
+    async function fetchPage(page: number) {
+      const query = `${requestKey}&view=cards${page > 1 ? `&page=${page}` : ""}`;
+      return getData<SiteCardData[]>(`/api/v1/sites?${query}`, signal);
+    }
+    async function refresh(showError = false, changed = false) {
+      if (pending) {
+        refreshAfterLoad ||= changed;
+        return;
+      }
+      pending = true;
+      try {
+        const { data, meta } = await fetchPage(1);
+        const total = meta?.total ?? data.length;
+        const pages = Math.min(current?.page ?? 1, meta?.totalPages ?? 1);
+        const sites = [...data];
+        for (let page = 2; page <= pages; page++) sites.push(...(await fetchPage(page)).data);
+        if (!signal.aborted) apply({ requestKey, sites: [...new Map(sites.map((item) => [item.id, item])).values()], total, page: pages, error: "" });
+      } catch {
+        if (!signal.aborted && showError && !current?.sites.length) {
+          apply({ requestKey, sites: [], total: 0, page: 1, error: "读取数据失败" });
+        }
+      } finally {
+        finish();
+      }
+    }
+    async function loadNext() {
+      if (!current || signal.aborted) return;
+      if (current.page * catalogPageSize >= current.total) { setPageFeedback(undefined); return; }
+      if (pending) { loadQueued = true; return; }
+      pending = true;
+      const feedback = { requestKey, status: "loading" } as const;
+      setPageFeedback(feedback);
+      const page = current.page + 1;
+      try {
+        const { data, meta } = await fetchPage(page);
+        if (!signal.aborted) {
+          const existing = new Set(current.sites.map(({ id }) => id));
+          const sites = [...current.sites, ...data.filter(({ id }) => !existing.has(id))];
+          apply({ requestKey, sites, total: meta?.total ?? current.total, page, error: "" });
+          setPageFeedback(undefined);
+        }
+      } catch {
+        if (!signal.aborted) setPageFeedback({ requestKey, status: "error" });
+      } finally {
+        if (signal.aborted) setPageFeedback((value) => value === feedback ? undefined : value);
+        finish();
+      }
+    }
+    loadNextPage.current = loadNext;
+    // Show the locally restored list without reloading every page after a back navigation.
+    if (!current || (refreshOnMount && current.page === 1)) void refresh(true);
+    const unsubscribe = subscribeToHealthChanges((changed) => void refresh(false, changed), 5 * 60_000);
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted && refreshOnMount && (current?.page ?? 1) === 1) void refresh();
+    };
     window.addEventListener("pageshow", onShow);
-    return () => { controller.abort(); unsubscribe(); window.removeEventListener("pageshow", onShow); };
-  }, [requestKey, fetchOnMount, refreshOnMount, initialResults.requestKey]);
+    return () => { controller.abort(); loadNextPage.current = undefined; unsubscribe(); window.removeEventListener("pageshow", onShow); };
+  }, [requestKey, refreshOnMount, initialResults, locale]);
 
   useLayoutEffect(() => {
     if (restored) window.scrollTo({ top: restored.scrollY, behavior: "instant" });
@@ -285,16 +341,20 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
         <div className="catalog-shell">
           <section className="catalog-content">
             <div className="desktop-filters">{filterPanel}</div>
-            <div className="mobile-filter-bar">
-              <button type="button" onClick={openFilters} aria-haspopup="dialog" aria-controls="mobile-filters" aria-expanded={filtersOpen}><Filter size={17} aria-hidden="true" />{t("筛选")}{hasFilters ? ` · ${t("已选择")}` : ""}</button>
-              <select value={sort} onChange={(event) => replaceParams({ sort: event.target.value })} aria-label={t("排序方式")}>
-                <option value="curated">{t("编辑排序")}</option><option value="newest">{t("最近收录")}</option><option value="checked">{t("最近探测")}</option><option value="name">{t("名称排序")}</option>
-              </select>
-            </div>
-
             <section className="site-list-section">
               <div className="list-toolbar">
-                <div><span>{t("资源库").toUpperCase()}</span><h2>{t(hasFilters ? "筛选结果" : "全部资源")}</h2></div>
+                <h2>{t(hasFilters ? "筛选结果" : "全部资源")}</h2>
+                <button
+                  className="mobile-filter-button"
+                  type="button"
+                  onClick={openFilters}
+                  aria-haspopup="dialog"
+                  aria-controls="mobile-filters"
+                  aria-expanded={filtersOpen}
+                >
+                  <Filter size={14} aria-hidden="true" />
+                  {t("筛选")}{hasFilters ? ` · ${t("已选择")}` : ""}
+                </button>
                 <div className="list-actions"><strong>{total}</strong>{` ${t(locale === "en" && total === 1 ? "个结果（单数）" : "个结果")}`}
                   <select value={sort} onChange={(event) => replaceParams({ sort: event.target.value })} aria-label={t("排序方式")}>
                     <option value="curated">{t("编辑排序")}</option><option value="newest">{t("最近收录")}</option><option value="checked">{t("最近探测")}</option><option value="name">{t("名称排序")}</option>
@@ -310,6 +370,16 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
               ) : (
                 <div className="empty-state"><strong>{t("没有找到匹配资源")}</strong><p>{t("试试减少筛选条件，或换一个关键词。")}</p><button type="button" onClick={() => window.history.replaceState(null, "", pathname)}>{t("清除筛选")}</button></div>
               )}
+              {hasNextPage && (
+                <div className="list-pagination">
+                  <button className="comment-secondary" type="button" aria-disabled={nextPage === "loading"} aria-busy={nextPage === "loading"}
+                    onClick={() => { if (nextPage !== "loading") void loadNextPage.current?.(); }}>
+                    {t(nextPage === "loading" ? "正在加载…" : "加载更多")}
+                  </button>
+                  {nextPage === "error" && <p role="alert">{t("加载失败，请重试。")}</p>}
+                </div>
+              )}
+              <span className="visually-hidden" role="status">{!loading && sites.length > 0 ? `${sites.length} / ${total}` : ""}</span>
             </section>
           </section>
         </div>
@@ -317,7 +387,11 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
 
       <footer className="public-footer">
         <div><BrandMark name={settings.siteName} compact /><p>{verses[locale].love.join(locale === defaultLocale ? "--" : " — ")}</p></div>
-        <div><a href="/api/v1/openapi">{t("开放API")}</a><a href={localePath("/about", locale)}>{t("关于本站")}</a></div>
+        <div>
+          {/* This points to a JSON API, not a client-side page. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/api/v1/openapi">{t("开放API")}</a><a href={localePath("/about", locale)}>{t("关于本站")}</a>
+        </div>
       </footer>
 
       <dialog

@@ -1,5 +1,7 @@
 import "server-only";
 
+import { readAdminPageRows } from "./admin-pagination";
+
 import { ApiError } from "@/lib/api-error";
 import { signCommentValue } from "@/lib/auth";
 import { checkChallenge, invalidChallenge } from "@/lib/comment-challenge";
@@ -105,13 +107,15 @@ export async function submitComment(slug: string, ipDigest: string, input: {
   return { status: "PENDING" as const };
 }
 
-export async function listReviewComments(status: CommentStatus, cursor: number | null): Promise<CommentPage<ReviewComment>> {
-  const rows = await all<CommentRow & { slug: string; name_zh: string }>(sql(`
+export async function listReviewComments(status: CommentStatus, cursor: number | null, requestedPage?: number | "last"): Promise<CommentPage<ReviewComment> & { page: number }> {
+  const selection = sql(`
     SELECT c.id, c.name, c.body, c.status, c.created_at, s.slug, s.name_zh
     FROM resource_comments c JOIN sites s ON s.id = c.site_id
-    WHERE c.status = ? AND c.id < ? ORDER BY c.id DESC LIMIT ?
-  `, status, cursor ?? Number.MAX_SAFE_INTEGER, pageSize + 1));
+    WHERE c.status = ? AND c.id < ?
+  `, status, cursor ?? Number.MAX_SAFE_INTEGER);
+  const { rows, page } = await readAdminPageRows<CommentRow & { slug: string; name_zh: string }>(selection, pageSize, requestedPage, "DESC");
   return {
+    page,
     items: rows.slice(0, pageSize).map((row) => ({
       id: row.id, name: row.name, body: row.body, status: row.status, createdAt: new Date(row.created_at).toISOString(),
       site: { slug: row.slug, name: row.name_zh },

@@ -89,7 +89,7 @@ describe("分类资源编辑排序", () => {
     }
   });
 
-  it("推荐组内中文和中英双语在前，多语言和未标记在中间，纯英文在后", async () => {
+  it("推荐优先，非推荐资源中的中文可直连优先，其余按语言顺序", async () => {
     getDb().exec(`
       INSERT INTO categories (id, name, icon, color) VALUES (3, 'Language category', 'book', '#001');
       INSERT INTO tag_groups (id, name) VALUES (1, '语言');
@@ -100,12 +100,15 @@ describe("分类资源编辑排序", () => {
         (12, 'multilingual-example', 'C', 'https://example.com/multi', 'language sample', 'about', 3, 2, 0),
         (13, 'bilingual-example', 'D', 'https://example.com/bilingual', 'language sample', 'about', 3, 3, 0),
         (14, 'untagged-example', 'E', 'https://example.com/any', 'language sample', 'about', 3, 4, 0),
-        (15, 'featured-english-example', 'F', 'https://example.com/featured-en', 'language sample', 'about', 3, 5, 1);
-      INSERT INTO site_tags (site_id, tag_id) VALUES (10, 2), (11, 1), (11, 2), (12, 2), (12, 4), (13, 3), (15, 2);
+        (15, 'featured-english-example', 'F', 'https://example.com/featured-en', 'language sample', 'about', 3, 5, 1),
+        (16, 'chinese-direct-example', 'G', 'https://example.com/direct-zh', 'language sample', 'about', 3, 6, 0);
+      INSERT INTO site_tags (site_id, tag_id) VALUES (10, 2), (11, 1), (11, 2), (12, 2), (12, 4), (13, 3), (15, 2), (16, 1);
+      UPDATE sites SET mainland_access_status = 'ACCESSIBLE' WHERE id IN (10, 16);
+      UPDATE sites SET mainland_access_status = 'PARTIAL' WHERE id = 11;
     `);
-    const expected = [15, 11, 13, 12, 14, 10];
+    const expected = [15, 16, 11, 13, 12, 14, 10];
     expect((await listSites({ categoryId: 3 })).items.map(({ id }) => id)).toEqual(expected);
     expect((await listSites({ query: "language sample" })).items.map(({ id }) => id)).toEqual(expected);
-    expect((await listSites({ categoryId: 3, sort: "name" })).items.map(({ id }) => id)).toEqual([10, 11, 12, 13, 14, 15]);
+    expect((await listSites({ categoryId: 3, sort: "name" })).items.map(({ id }) => id)).toEqual([10, 11, 12, 13, 14, 15, 16]);
   });
 });

@@ -1,20 +1,23 @@
 import "server-only";
 
 import { ApiError } from "@/lib/api-error";
-import { all, one, sql } from "@/lib/data";
+import { one, sql } from "@/lib/data";
+import { readAdminPageRows } from "./admin-pagination";
 import { visibleMembership } from "@/lib/repositories/catalog";
 import type { FeaturedEntry } from "@/lib/types";
 
 const pageSize = 20;
 type FeaturedRow = Omit<FeaturedEntry, "featured"> & { featured: number };
 
-export async function listFeaturedSites(query: string, after: number) {
-  const rows = await all<FeaturedRow>(sql(`SELECT s.id, s.slug, s.name_zh AS name, s.url, s.featured
+export async function listFeaturedSites(query: string, after: number, requestedPage?: number | "last") {
+  const selection = sql(`SELECT s.id, s.slug, s.name_zh AS name, s.url, s.featured
     FROM sites s JOIN categories c ON c.id = s.category_id
     WHERE s.published = 1 AND s.deleted_at IS NULL AND s.id > ? AND ${visibleMembership}
       AND (? = '' OR instr(lower(s.name_zh), ?) > 0 OR instr(lower(s.name_original), ?) > 0 OR instr(lower(s.url), ?) > 0)
-    ORDER BY s.id LIMIT ?`, after, query, query, query, query, pageSize + 1));
+    `, after, query, query, query, query);
+  const { rows, page } = await readAdminPageRows<FeaturedRow>(selection, pageSize, requestedPage);
   return {
+    page,
     items: rows.slice(0, pageSize).map((row) => ({ ...row, featured: row.featured === 1 })),
     nextAfter: rows.length > pageSize ? rows[pageSize - 1].id : null,
   };

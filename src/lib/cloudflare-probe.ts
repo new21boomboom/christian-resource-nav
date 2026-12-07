@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import ipaddr from "ipaddr.js";
 import { ApiError } from "./api-error";
 import type { CatalogD1 } from "./data";
+import { publicOrigin } from "./public-origin";
 import { checkIntervalMs } from "./health-schedule";
 import { autoScope, nextHealth, parseProbeUrl, probeTimeoutMs, redirects, requestTimeoutMs, requirePublicAddress, type ProbeResult } from "./probe-policy";
 import type { AvailabilityCheck, HealthStatus } from "./types";
@@ -16,7 +17,7 @@ interface ProbeSite {
 
 class TargetNetworkError extends Error {}
 
-async function resolvePublicHost(hostname: string, signal: AbortSignal) {
+export async function resolvePublicHost(hostname: string, signal: AbortSignal) {
   if (ipaddr.isValid(hostname)) {
     requirePublicAddress(hostname);
     return;
@@ -53,9 +54,13 @@ export async function probeFromCloudflare(value: string, blockedHosts: string[])
       // redirect's addresses but cannot pin the address selected by fetch.
       const response = await fetch(url, {
         method, redirect: "manual", signal,
-        headers: { "User-Agent": "AiFamily/1.0 (+https://aifamily.sbs)", ...(method === "GET" ? { Range: "bytes=0-2047" } : {}) },
+        headers: { "User-Agent": `AiFamily/1.0 (+${publicOrigin})`, ...(method === "GET" ? { Range: "bytes=0-2047" } : {}) },
       }).catch((error: unknown) => {
         if (signal.aborted) throw new TargetNetworkError("网络探测超时");
+        // Workerd exposes public origin resets as fetch failures; platform errors still retry.
+        if (error instanceof Error && /Network connection lost|ECONNRESET|ECONNREFUSED|connection refused/i.test(error.message)) {
+          throw new TargetNetworkError("目标连接失败");
+        }
         throw error;
       });
       await response.body?.cancel().catch(() => undefined);
@@ -95,8 +100,8 @@ export async function checkFromCloudflare(db: CatalogD1, siteId: number, blocked
   const now = Date.now();
   if (automatic && (round > now || now - round >= checkIntervalMs)) return null;
   const token = randomUUID();
-  const scope = `id = ? AND deleted_at IS NULL ${automatic ? `AND ${autoScope} AND health_last_auto_round < ?` : ""}`;
-  const scopeValues = automatic ? [siteId, round] : [siteId];
+  const scope = `id = ? AND deleted_at IS NULL ${automatic ? `AND ${autoScope} AND health_last_auto_round <= ?` : ""}`;
+  const scopeValues = automatic ? [siteId, round - checkIntervalMs] : [siteId];
   const siteQuery = `SELECT url, health_status, health_checked_at, health_last_success_at, health_consecutive_failures FROM sites WHERE ${scope}`;
   const [selected, lease] = await db.batch([
     db.prepare(siteQuery).bind(...scopeValues),

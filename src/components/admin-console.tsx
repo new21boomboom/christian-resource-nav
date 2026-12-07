@@ -95,7 +95,7 @@ export function AdminConsole({ initialDashboard, cloudflare }: { initialDashboar
         {notice && <div className="admin-alert success"><span role="status">{notice}</span><button type="button" aria-label="关闭操作提示" onClick={() => setNotice("")}>×</button></div>}
 
         {tab === "comments" && <CommentModeration />}
-        {tab === "sites" && <p className="admin-probe-note">已发布的网站每 6 小时自动探测一次，从{cloudflare ? " Cloudflare 网络" : "当前电脑"}发出请求，收到 HTTP 响应即视为可用。</p>}
+        {tab === "sites" && <p className="admin-probe-note">已发布的网站每 24 小时自动探测一次，从{cloudflare ? " Cloudflare 网络" : "当前电脑"}发出请求，收到 HTTP 响应即视为可用。</p>}
         {tab === "sites" && <SiteBoard
           categories={dashboard.categories}
           sites={dashboard.sites}

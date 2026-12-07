@@ -6,7 +6,7 @@ import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { defaultLocale, localePath } from "@/lib/i18n/locales";
 import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { useEffect, useLayoutEffect, useState } from "react";
-import { ArrowLeft, ArrowUpRight, ExternalLink, ShieldCheck, Smartphone, Tags } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ShieldCheck, Smartphone, Tags } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
@@ -103,7 +103,6 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
         <div className="detail-grid">
           <article className="detail-content">
             <section>
-              <span className="section-kicker">ABOUT THIS RESOURCE</span>
               <h2>{t("资源介绍")}</h2>
               <p>{site.description.split(/\[([^\]\r\n]+)\]\((https?:\/\/[^\s)]+)\)/g).map((part, index, parts) => {
                 if (index % 3 === 0) return part;
@@ -129,7 +128,6 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
                 {site.appStoreUrl && <a href={site.appStoreUrl} target="_blank" rel="noopener noreferrer"><Smartphone size={16} />App Store<ArrowUpRight size={15} /></a>}
               </div>
             </section>}
-            <aside className="external-notice"><ExternalLink /><div><strong>{t("即将访问外部网站")}</strong><p>{t("本站只提供介绍和链接。外部网站的内容、隐私政策和服务条款由相应运营方负责。")}</p></div></aside>
           </article>
           <aside className="detail-sidebar" aria-label={t("资源信息")}>
             <section className="detail-side-card" aria-labelledby="detail-tags-heading">
@@ -154,9 +152,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
                       <i className="mainland-access-dot" data-access={site.mainlandAccessStatus} aria-hidden="true" />
                       {t(mainlandAccessLabels[site.mainlandAccessStatus])}
                     </span>
-                    {site.mainlandAccessCheckedAt
-                      ? <StatusTime value={site.mainlandAccessCheckedAt} />
-                      : <span className="detail-access-meta">{t("管理员标记")}</span>}
+                    {site.mainlandAccessCheckedAt && <StatusTime value={site.mainlandAccessCheckedAt} />}
                   </dd>
                 </div>
               </dl>

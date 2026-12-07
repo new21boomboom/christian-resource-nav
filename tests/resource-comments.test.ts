@@ -52,6 +52,15 @@ async function form(slug: string, ip: string, body: string, timestamp = now) {
 }
 
 describe("资源留言", () => {
+  it("按审核状态从最新一页跳到最旧一页", async () => {
+    getDb().exec(`WITH RECURSIVE ids(id) AS (SELECT 1 UNION ALL SELECT id + 1 FROM ids WHERE id < 42)
+      INSERT INTO resource_comments (id, site_id, name, body, status, created_at)
+      SELECT id, 1, '访客', '测试', CASE WHEN id = 42 THEN 'REJECTED' ELSE 'PENDING' END, id FROM ids`);
+    expect((await listReviewComments("PENDING", null, 1)).items.map(({ id }) => id)).toEqual(Array.from({ length: 20 }, (_, i) => 41 - i));
+    expect(await listReviewComments("PENDING", null, "last")).toMatchObject({ page: 3, items: [{ id: 1 }], nextCursor: null });
+    expect(await listReviewComments("REJECTED", null, "last")).toMatchObject({ page: 1, items: [{ id: 42 }], nextCursor: null });
+  });
+
   it("同一个 IP 在不同资源共享滚动额度，重新连接数据库和拒绝留言后仍保留额度", async () => {
     const ip = "one-address";
     for (const [slug, body] of [["first", "甲"], ["second", "乙"], ["first", "丙"]]) {

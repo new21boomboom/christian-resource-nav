@@ -50,7 +50,10 @@ export async function exportData() {
     sql(`${commentSelect} ORDER BY c.id`),
   ]);
   const catalogTables = Object.fromEntries(exportTables.map((table, index) => [table, results[index].results])) as Record<(typeof exportTables)[number], SqlRow[]>;
-  for (const site of catalogTables.sites) delete site.health_last_auto_round;
+  for (const site of catalogTables.sites) {
+    delete site.health_last_auto_round;
+    delete site.mainland_last_auto_round;
+  }
   return {
     schemaVersion: 1 as const,
     exportedAt: new Date().toISOString(),
@@ -114,6 +117,7 @@ export async function importData(input: unknown) {
     sites: tables.sites.map((row) => ({
       ...row,
       mainland_access_status: row.mainland_access_status ?? mainlandFromLegacy(row.availability_status),
+      mainland_access_manual: row.mainland_access_manual ?? Number((row.mainland_access_status ?? mainlandFromLegacy(row.availability_status)) !== "UNTESTED"),
     })),
     site_extra_categories: tables.site_extra_categories ?? [],
   };

@@ -76,6 +76,17 @@ describe("后台大陆直连状态", () => {
     expect((await GET(new Request(`${endpoint}?after=bad`))).status).toBe(400);
   });
 
+  it("跳到末页沿用搜索条件，上一页回到第一页", async () => {
+    const lastPage = await list("?page=last");
+    expect(lastPage).toMatchObject({ page: 2, nextAfter: null });
+    expect(lastPage.items.map((site: { id: number }) => site.id)).toEqual([21, 22, 23]);
+    expect(await list("?page=2")).toEqual(lastPage);
+    expect(await list("?page=1")).toEqual(await list());
+    expect(await list("?page=last&q=special%20name")).toMatchObject({ page: 1, nextAfter: null, items: [{ name: expect.any(String) }] });
+    expect(await list("?page=last&q=no-such-site")).toMatchObject({ page: 1, nextAfter: null, items: [] });
+    expect((await GET(new Request(endpoint + "?page=0"))).status).toBe(400);
+  });
+
   it("只更新直连字段，详情、卡片和筛选读取同一状态", async () => {
     const expected = { ACCESSIBLE: "DIRECT", PARTIAL: "PARTIAL", INACCESSIBLE: "BLOCKED", UNTESTED: "UNTESTED" } as const;
     for (const [status, legacy] of Object.entries(expected)) {

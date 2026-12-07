@@ -4,11 +4,12 @@ import type { Metadata } from "next";
 import { HomeClient } from "@/components/home-client";
 import { AboutContent } from "@/components/about-client";
 import { SiteDetailClient } from "@/components/site-detail-client";
+import { publicOrigin } from "@/lib/public-origin";
 import { getPublicSettings } from "@/lib/public-settings";
 import { getCategories, getPublicSiteJson, getTagGroups, listSiteCards } from "@/lib/repositories/catalog";
 import { homeSiteListParams, parseSiteListParams } from "@/lib/site-list-params";
 import { catalogReturn, defaultLocale, localeFromSegment, localePath, locales, type Locale } from "./locales";
-import { brandName, publicText } from "./messages";
+import { brandName, catalogDescription, publicText } from "./messages";
 import { resourceName } from "./resource-name";
 import type { SiteDetail } from "@/lib/types";
 
@@ -21,11 +22,13 @@ export async function publicPageMetadata(locale: Locale, path: string, slug?: st
   const name = brandName(settings.siteName, locale);
   const site = slug ? await detail(slug, locale) : null;
   return {
-    title: site ? `${resourceName(site)} · ${name}` : path === "/about" ? `${t("关于本站")} · ${name}` : name,
-    description: site?.shortDescription ?? t("收录圣经、课程、教会、院校、软件与媒体资源的轻量导航。"),
+    title: site ? `${resourceName(site)} · ${name}`
+      : path === "/about" ? `${t("关于本站")} · ${name}`
+      : path === "/" ? `${name}｜${t("基督教资源导航")}` : name,
+    description: site?.shortDescription ?? t(catalogDescription),
     alternates: {
-      canonical: `https://aifamily.sbs${localePath(path, locale)}`,
-      languages: Object.fromEntries([...locales.map((lang) => [lang, `https://aifamily.sbs${localePath(path, lang)}`]), ["x-default", `https://aifamily.sbs${path}`]]),
+      canonical: `${publicOrigin}${localePath(path, locale)}`,
+      languages: Object.fromEntries([...locales.map((lang) => [lang, `${publicOrigin}${localePath(path, lang)}`]), ["x-default", `${publicOrigin}${path}`]]),
     },
   };
 }
@@ -40,7 +43,7 @@ export async function publicHome(search: Search, locale: Locale) {
   ]);
   const requestKey = params.toString();
   return <HomeClient key={requestKey} settings={settings} categories={categories} tagGroups={tagGroups}
-    initialResults={{ requestKey, sites: items, total, error: "" }} />;
+    initialResults={{ requestKey, sites: items, total, page: 1, error: "" }} />;
 }
 
 export async function publicAbout() {

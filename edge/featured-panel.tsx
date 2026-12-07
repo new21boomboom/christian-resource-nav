@@ -37,7 +37,7 @@ function FeaturedRow({ site }: { site: FeaturedEntry }) {
       <small>{site.url}</small>
     </div>
     <div className="admin-site-list-edit">
-      <span className="admin-featured-state">{featured ? "已推荐" : "未推荐"}</span>
+      <span className="admin-featured-state" data-featured={featured}>{featured ? "已推荐" : "未推荐"}</span>
       <button className="comment-secondary" type="button" disabled={busy}
         aria-label={`${featured ? "取消推荐" : "设为推荐"}：${site.name}`} onClick={() => void toggleFeatured()}>
         {busy ? "保存中…" : featured ? "取消推荐" : "设为推荐"}
@@ -50,7 +50,6 @@ function FeaturedRow({ site }: { site: FeaturedEntry }) {
 }
 
 export default function FeaturedPanel() {
-  return <AdminSiteList<FeaturedEntry> endpoint={endpoint} title="编辑推荐" titleId="featured-admin-title"
-    description="推荐资源会在首页卡片显示「推荐」角标，并在默认排序中靠前。只管理已公开的资源。"
+  return <AdminSiteList<FeaturedEntry> endpoint={endpoint}
     renderRow={(site) => <FeaturedRow key={site.id} site={site} />} />;
 }

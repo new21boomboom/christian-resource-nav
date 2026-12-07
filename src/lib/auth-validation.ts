@@ -5,7 +5,6 @@ export const setupSchema = z.object({
   password: z.string().min(10).max(200),
 });
 
-export const loginSchema = z.object({
-  username: z.string().trim().min(1).max(40),
-  password: z.string().min(1).max(200),
-});
+export function isAdminPassword(value: unknown, minLength: number): value is string {
+  return typeof value === "string" && value.length >= minLength && value.length <= 200;
+}

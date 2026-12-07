@@ -28,8 +28,6 @@
       "/en/sites/*",
       "/zh-hant/sites/*",
       "/_detail/*",
-      "/admin",
-      "/admin/*",
       "/api/*"
     ]
   },
@@ -71,7 +69,7 @@
   },
   "triggers": {
     "crons": [
-      "0 */6 * * *"
+      "*/5 * * * *"
     ]
   },
   "routes": [
@@ -79,6 +77,11 @@
       "zone_id": "388ce9123796d6bdd60c2efa4465dcd1",
       "custom_domain": true,
       "pattern": "aifamily.sbs"
+    },
+    {
+      "zone_id": "c2ec70035c664be8b3d0d66717e9d064",
+      "custom_domain": true,
+      "pattern": "gracemap.link"
     }
   ]
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AdminPagination } from "@/components/admin-pagination";
 import { StatusTime } from "@/components/health-indicator";
 import { commentApi } from "@/lib/comment-client";
 import { commentStatuses, type CommentPage, type CommentStatus, type ReviewAction, type ReviewComment } from "@/lib/comment-types";
@@ -19,9 +20,11 @@ export function CommentModeration() {
   );
 }
 
+type ReviewPage = CommentPage<ReviewComment> & { page: number };
+
 function ReviewList({ status }: { status: CommentStatus }) {
   const endpoint = `/api/admin/comments?status=${status}`;
-  const [page, setPage] = useState<CommentPage<ReviewComment> | null>(null);
+  const [page, setPage] = useState<ReviewPage | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -29,7 +32,7 @@ function ReviewList({ status }: { status: CommentStatus }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void commentApi<CommentPage<ReviewComment>>(endpoint, { signal: controller.signal }).then(
+    void commentApi<ReviewPage>(endpoint, { signal: controller.signal }).then(
       setPage, (reason) => { if (!controller.signal.aborted) setError(reason.message); },
     );
     return () => controller.abort();
@@ -50,9 +53,13 @@ function ReviewList({ status }: { status: CommentStatus }) {
     }
   }
 
-  async function load(cursor?: string) {
-    const data = await commentApi<CommentPage<ReviewComment>>(cursor ? `${endpoint}&cursor=${encodeURIComponent(cursor)}` : endpoint);
-    setPage((current) => ({ items: cursor ? [...(current?.items ?? []), ...data.items] : data.items, nextCursor: data.nextCursor }));
+  async function load(target: number | "last" = 1) {
+    const data = await commentApi<ReviewPage>(`${endpoint}&page=${target}`);
+    if (!data.items.length && data.page > 1) {
+      setPage(await commentApi<ReviewPage>(`${endpoint}&page=last`));
+    } else {
+      setPage(data);
+    }
   }
 
   async function review(id: number, action: ReviewAction) {
@@ -63,6 +70,7 @@ function ReviewList({ status }: { status: CommentStatus }) {
     });
     setPage((current) => current && ({ ...current, items: current.items.filter((item) => item.id !== id) }));
     setNotice(action === "approve" ? "留言已公开" : status === "APPROVED" ? "留言已撤下" : "留言已拒绝");
+    await load(page?.page);
   }
 
   return <>
@@ -83,6 +91,7 @@ function ReviewList({ status }: { status: CommentStatus }) {
         </div>}
       </li>)}
     </ul> : null}
-    {page?.nextCursor && <button className="comment-secondary" type="button" disabled={busy} onClick={() => void run(() => load(page.nextCursor!))}>查看更多留言</button>}
+    {page && <AdminPagination label="留言审核分页" page={page.page} hasNext={page.nextCursor !== null} busy={busy}
+      goTo={(target) => void run(() => load(target))} />}
   </>;
 }

@@ -17,6 +17,15 @@ export interface MainlandAccessEntry {
   url: string;
   status: MainlandAccessStatus;
   checkedAt: string | null;
+  manual: number;
+  autoStatus: MainlandAccessStatus | null;
+  autoCheckedAt: string | null;
+  probeSummary: string | null;
+  probeCheckedAt: string | null;
+  autoHealthStatus: HealthStatus;
+  autoHealthCheckedAt: string | null;
+  manualHealthStatus: "UP" | "DOWN" | null;
+  manualHealthCheckedAt: string | null;
 }
 export interface FeaturedEntry {
   id: number;

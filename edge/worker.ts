@@ -37,9 +37,6 @@ async function fetchApp(request: Request, env: Env) {
     headers.set("Content-Language", localized.locale);
     return new Response(method === "HEAD" ? null : response.body, { status: response.status, headers });
   }
-  if (read && /^\/admin(?:\/login)?\/?$/.test(path)) {
-    return asset(env, url, path.replace(/\/$/, "") === "/admin" ? "/_detail/admin" : "/_detail/login");
-  }
   if (path.startsWith("/api/")) return inRequest(request, env, () => dispatchApi(request, path.replace(/\/$/, "")));
   return fail(404, "NOT_FOUND", "\u6ca1\u6709\u627e\u5230\u8fd9\u4e2a\u5730\u5740");
 }

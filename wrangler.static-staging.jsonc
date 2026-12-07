@@ -28,8 +28,6 @@
       "/en/sites/*",
       "/zh-hant/sites/*",
       "/_detail/*",
-      "/admin",
-      "/admin/*",
       "/api/*"
     ]
   },
@@ -70,8 +68,6 @@
     ]
   },
   "triggers": {
-    "crons": [
-      "0 */6 * * *"
-    ]
+    "crons": []
   }
 }

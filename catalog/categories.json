@@ -6,7 +6,7 @@
     "color": "#35b8ca",
     "description": "在线圣经、原文工具、注释与研经资源",
     "enabled": true,
-    "position": 1
+    "position": 0
   },
   {
     "id": 2,
@@ -42,7 +42,7 @@
     "color": "#59b978",
     "description": "圣经APP、桌面软件和在线工具",
     "enabled": true,
-    "position": 0
+    "position": 1
   },
   {
     "id": 6,

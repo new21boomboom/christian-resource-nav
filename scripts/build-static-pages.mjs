@@ -20,7 +20,7 @@ globalThis.__christianNavDb = db;
 try {
   const { renderPage } = await api.ssrLoadModule("/edge/render.tsx");
   const { locales, defaultLocale } = await api.ssrLoadModule("/src/lib/i18n/locales.ts");
-  const { homeSiteListParams } = await api.ssrLoadModule("/src/lib/site-list-params.ts");
+  const { catalogPageSize, homeSiteListParams } = await api.ssrLoadModule("/src/lib/site-list-params.ts");
   const { getSettings, getCategories, getTagGroups, listSiteCards, getPublicSiteJson } = await api.ssrLoadModule("/src/lib/repositories/catalog.ts");
   const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
   for (const locale of locales) {
@@ -28,10 +28,10 @@ try {
     const segment = translated?.toLowerCase();
     const base = segment ? `${segment}/` : "";
     const detailDir = `_detail/${base}`;
-    const list = { sort: "curated", pageSize: 100, locale: translated };
+    const list = { sort: "curated", pageSize: catalogPageSize, locale: translated };
     const { items, total, totalPages } = await listSiteCards(list);
     const requestKey = homeSiteListParams(new URLSearchParams(), locale).toString();
-    const snapshot = { settings, categories, tagGroups, results: { requestKey, sites: items, total, error: "" } };
+    const snapshot = { settings, categories, tagGroups, results: { requestKey, sites: items, total, page: 1, error: "" } };
     const smallSnapshot = { ...snapshot, results: { ...snapshot.results, sites: [] } };
     const entries = [...items];
     for (let page = 2; page <= totalPages; page++) entries.push(...(await listSiteCards({ ...list, page })).items);
@@ -44,7 +44,9 @@ try {
       save(segment ? `${segment}.html` : "index.html", { kind: "home" }, snapshot),
       save(`${base}about.html`, { kind: "about" }),
       save(`${detailDir}fallback.html`, { kind: "detail-fallback" }),
-      ...(!segment ? [save("_detail/admin.html", { kind: "admin" }), save("_detail/login.html", { kind: "login" })] : []),
+      ...(!segment ? [mkdir(new URL("admin/", out), { recursive: true }).then(() => Promise.all([
+        save("admin.html", { kind: "admin" }), save("admin/login.html", { kind: "login" }),
+      ]))] : []),
     ]);
     for (const { slug } of entries) {
       const site = await getPublicSiteJson(slug, translated);
@@ -53,7 +55,7 @@ try {
     }
     console.log(`Rendered ${locale} homepage, about, and ${entries.length} resources.`);
   }
-  const pages = ["/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about"];
+  const pages = ["/admin", "/admin/login", "/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about"];
   await writeFile(new URL("_headers", out), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n${pages.map((path) => `${path}\n  Cache-Control: public, max-age=0, must-revalidate\n`).join("")}`);
 } finally {
   globalThis.__christianNavDb = previousDb;

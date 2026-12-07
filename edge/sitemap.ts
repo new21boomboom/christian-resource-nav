@@ -1,14 +1,13 @@
 import { defaultLocale, localePath, locales } from "@/lib/i18n/locales";
+import { publicOrigin } from "@/lib/public-origin";
 import type { CatalogD1 } from "@/lib/data";
 import { visibleMembership } from "@/lib/repositories/catalog";
 
-const origin = "https://aifamily.sbs";
-
 function pageEntries(path: string) {
-  const variants = locales.map((locale) => ({ locale, url: `${origin}${localePath(path, locale)}` }));
+  const variants = locales.map((locale) => ({ locale, url: `${publicOrigin}${localePath(path, locale)}` }));
   const alternates = variants.map(({ locale, url }) =>
     `<xhtml:link rel="alternate" hreflang="${locale}" href="${url}"/>`);
-  alternates.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${origin}${localePath(path, defaultLocale)}"/>`);
+  alternates.push(`<xhtml:link rel="alternate" hreflang="x-default" href="${publicOrigin}${localePath(path, defaultLocale)}"/>`);
   const links = alternates.join("");
   return variants.map(({ url }) => `<url><loc>${url}</loc>${links}</url>`).join("\n");
 }

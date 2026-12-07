@@ -3,16 +3,20 @@ import ipaddr from "ipaddr.js";
 import { ApiError } from "./api-error";
 import { checkFromCloudflare } from "./cloudflare-probe";
 import type { CatalogD1 } from "./data";
-import { checkIntervalMs } from "./health-schedule";
+import { checkMainland, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
+import { checkIntervalMs, workerDispatchIntervalMs } from "./health-schedule";
+import { publicHostname } from "./public-origin";
 import { autoScope } from "./probe-policy";
 
-interface ProbeJob { siteId: number; round: number }
+type ProbeJob = { siteId: number; round: number; kind: "online" } |
+  { siteId: number; round: number; kind: "mainland"; control: MainlandControl };
 export interface WorkerEnv {
   DB: CatalogD1;
   PROBES: Queue<ProbeJob>;
   AIFAMILY_LOCAL?: string;
   AIFAMILY_READ_ONLY?: string;
   PROBE_BLOCKED_HOSTS?: string;
+  GLOBALPING_TOKEN?: string;
 }
 
 const cacheable = new Set(["/api/v1/settings", "/api/v1/categories", "/api/v1/tag-groups", "/api/v1/sites"]);
@@ -48,12 +52,35 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
         code: "MAINTENANCE", message: "网站正在迁移，暂时无法提交更改，请稍后再试。",
       } }, { status: 503 }), "private, no-store", "no-store");
     }
+    if (url.pathname.startsWith("/api/admin/")) {
+      const response = await fetchApp(sanitizedRequest(request, url, local), env, ctx);
+      return withCacheHeaders(response, "private, no-store", "no-store");
+    }
     const rsc = request.headers.has("rsc") || url.searchParams.has("_rsc");
     const canCache = request.method === "GET" && cacheable.has(url.pathname) && !rsc &&
       !url.searchParams.has("fresh") && !url.searchParams.get("q")?.trim() && url.searchParams.get("sort") !== "checked";
     const browserCache = "public, max-age=0, must-revalidate";
     const cache = (caches as CacheStorage & { default: Cache }).default;
-    const key = canCache && !local ? new Request(url.href) : null;
+    let key: Request | null = null;
+    if (canCache && !local) {
+      const cacheUrl = new URL(url);
+      if (url.pathname !== "/api/v1/sites") {
+        key = new Request(cacheUrl.href);
+      } else {
+        // D1 is the source of truth across edge locations. Old entries expire on their own.
+        try {
+          const result = await env.DB.prepare("SELECT revision FROM catalog_cache_revision WHERE id = 1").all<{ revision: number }>();
+          const revision = result.results[0]?.revision;
+          if (revision !== undefined) {
+            cacheUrl.searchParams.sort();
+            cacheUrl.searchParams.set("_catalog_rev", `v2-${revision}`);
+            key = new Request(cacheUrl.href);
+          }
+        } catch (error) {
+          console.warn("Catalog cache unavailable", String(error));
+        }
+      }
+    }
     if (key) {
       const hit = await cache.match(key);
       if (hit) return withCacheHeaders(hit, browserCache, "no-store");
@@ -74,25 +101,51 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
   return {
     fetch: handleRequest,
     async scheduled(event: ScheduledController, env: Env) {
-      if (env.AIFAMILY_READ_ONLY === "1") return;
-      const round = Math.floor(event.scheduledTime / checkIntervalMs) * checkIntervalMs;
-      const result = await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope} ORDER BY id`).all<{ id: number }>();
-      for (let offset = 0; offset < result.results.length; offset += 100) {
-        await env.PROBES.sendBatch(result.results.slice(offset, offset + 100).map(({ id }) => ({ body: { siteId: id, round } })));
+      if (env.AIFAMILY_READ_ONLY === "1" || Date.now() - event.scheduledTime >= workerDispatchIntervalMs) return;
+      const round = Math.floor(event.scheduledTime / workerDispatchIntervalMs) * workerDispatchIntervalMs;
+      const [slot] = await env.DB.batch([env.DB.prepare(`UPDATE probe_dispatch_slot SET scheduled_at = ?
+        WHERE id = 1 AND scheduled_at < ? RETURNING mainland_retry_at`).bind(round, round)]);
+      const retryAt = slot.results[0]?.mainland_retry_at;
+      if (typeof retryAt !== "number") return;
+
+      const due = async (column: "health_last_auto_round" | "mainland_last_auto_round", max: number) => {
+        const result = await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope} AND ${column} <= ?
+          ORDER BY ${column}, id DESC LIMIT ?`).bind(round - checkIntervalMs, max).all<{ id: number }>();
+        return result.results;
+      };
+      const [online, mainland] = await Promise.all([due("health_last_auto_round", 16), retryAt <= Date.now() ? due("mainland_last_auto_round", 3) : []]);
+      if (online.length) await env.PROBES.sendBatch(online.map(({ id }) => ({ body: { siteId: id, round, kind: "online" } })));
+      if (mainland.length) {
+        try {
+          const control = await startMainlandControl(env.GLOBALPING_TOKEN);
+          await env.PROBES.sendBatch(mainland.map(({ id }) => ({ body: { siteId: id, round, kind: "mainland", control } })));
+        } catch (error) {
+          if (error instanceof GlobalpingRateLimit) await env.DB.batch([deferMainlandProbes(env.DB, error.retryAt)]);
+          console.warn(JSON.stringify({ event: "mainland_dispatch_failed", round, error: String(error) }));
+          return;
+        }
       }
-      console.log(JSON.stringify({ event: "probe_round_queued", round, targets: result.results.length }));
+      if (online.length || mainland.length) console.log(JSON.stringify({ event: "probe_round_queued", round, online: online.length, mainland: mainland.length }));
     },
     async queue(batch: MessageBatch<ProbeJob>, env: Env) {
       if (env.AIFAMILY_READ_ONLY === "1") return;
-      const blocked = ["aifamily.sbs", ...(env.PROBE_BLOCKED_HOSTS ?? "").split(",").filter(Boolean)];
+      const blocked = [publicHostname, "aifamily.sbs", ...(env.PROBE_BLOCKED_HOSTS ?? "").split(",").filter(Boolean)];
       for (const message of batch.messages) {
-        const { siteId, round } = message.body;
-        if (!Number.isSafeInteger(siteId) || siteId < 1 || !Number.isSafeInteger(round) || round % checkIntervalMs !== 0) {
+        const { siteId, round, kind } = message.body;
+        const age = Date.now() - round;
+        if (!Number.isSafeInteger(siteId) || siteId < 1 || !Number.isSafeInteger(round) || round % workerDispatchIntervalMs !== 0 ||
+          age < 0 || age >= checkIntervalMs) {
           message.ack();
           continue;
         }
         try {
-          await checkFromCloudflare(env.DB, siteId, blocked, round);
+          if (kind === "mainland") {
+            if (age < 2 * workerDispatchIntervalMs && message.body.control) {
+              await checkMainland(env.DB, siteId, round, message.body.control, blocked, env.GLOBALPING_TOKEN);
+            }
+          } else {
+            await checkFromCloudflare(env.DB, siteId, blocked, round);
+          }
           message.ack();
         } catch (error) {
           if (error instanceof ApiError && error.code === "SITE_CHANGED") {

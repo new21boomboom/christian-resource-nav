@@ -1,11 +1,12 @@
 import type { Locale } from "./locales";
 
 // Public UI strings, translated independently of the language of linked resources.
+export const catalogDescription = "一站搜索基督教资源，包括圣经与查经工具、赞美诗歌、在线课程、华人教会、神学院、基督教媒体和 App，并查看网站在中国大陆能否直连。";
+
 const copy = {
   "语言切换": ["語言切換", "Site language"],
   "基督教资源导航": ["基督教資源導航", "Christian Resource Guide"],
   "首页": ["首頁", "Home"],
-  "搜索网站、课程、软件或关键词…": ["搜尋網站、課程、軟體或關鍵字…", "Search sites, courses, apps, or keywords…"],
   "搜索资源": ["搜尋資源", "Search resources"],
   "搜索": ["搜尋", "Search"],
   "资源分类": ["資源分類", "Resource categories"],
@@ -34,11 +35,12 @@ const copy = {
   "可否直连": ["可否直連", "Mainland China Access"], "尚未探测": ["尚未探測", "Not Checked"], "在线": ["線上", "Online"], "不可用": ["無法連線", "Offline"], "探测时间": ["探測時間", "Checked at"], "管理员标记": ["管理員標記", "Set by admin"],
   "清除全部筛选": ["清除所有篩選", "Clear all filters"], "查看更多": ["顯示更多", "More filters"], "收起标签": ["收起標籤", "Fewer filters"], "已选择": ["已選擇", "Selected"], "筛选": ["篩選", "Filters"],
   "排序方式": ["排序方式", "Sort by"], "编辑排序": ["編輯排序", "Curated order"], "最近收录": ["最近收錄", "Recently added"], "最近探测": ["最近探測", "Recently checked"], "名称排序": ["名稱排序", "Name"],
-  "资源库": ["資源庫", "Resource library"],
+  "加载更多": ["載入更多", "Load more"], "正在加载…": ["正在載入…", "Loading…"],
+  "加载失败，请重试。": ["載入失敗，請重試。", "Couldn’t load more results. Please try again."],
   "筛选结果": ["篩選結果", "Filtered Resources"], "全部资源": ["所有資源", "All Resources"], "个结果": ["個結果", "results"], "个结果（单数）": ["個結果", "result"],
   "暂时没有读到资源": ["暫時無法讀取資源", "Resources couldn’t load"], "读取数据失败": ["無法讀取資料，請重試。", "Couldn’t load the resources. Please try again."], "没有找到匹配资源": ["找不到符合條件的資源", "No matching resources"], "试试减少筛选条件，或换一个关键词。": ["請試著減少篩選條件，或換一個關鍵字。", "Try fewer filters or a different search term."], "清除筛选": ["清除篩選", "Clear filters"],
   "开放API": ["開放 API", "Public API"], "关于本站": ["關於本站", "About GraceMap"], "关于": ["關於", "About"], "筛选资源": ["篩選資源", "Filter resources"], "关闭筛选": ["關閉篩選", "Close filters"], "移动端导航": ["行動版導覽", "Mobile navigation"], "回到页面顶部": ["回到頁面頂端", "Back to the top of the page"], "回到顶部": ["回到頂端", "Top"],
-  "推荐": ["推薦", "Featured"], "返回导航": ["返回導覽", "Back to directory"], "前往官方网站": ["前往官方網站", "Visit official site"], "资源介绍": ["資源介紹", "About this resource"], "资源配图": ["資源配圖", "Resource preview"], "图片": ["圖片", "Image"], "已缩放": ["已縮放", "Resized"], "下载应用": ["下載應用程式", "Download the app"], "即将访问外部网站": ["即將前往外部網站", "You’re leaving GraceMap"], "本站只提供介绍和链接。外部网站的内容、隐私政策和服务条款由相应运营方负责。": ["本站只提供介紹和連結。外部網站的內容、隱私權政策和服務條款由各該網站的營運者負責。", "We provide descriptions and links only. The linked site’s operator is responsible for its content, privacy policy, and terms."],
+  "推荐": ["推薦", "Featured"], "返回导航": ["返回導覽", "Back to directory"], "前往官方网站": ["前往官方網站", "Visit official site"], "资源介绍": ["資源介紹", "About this resource"], "资源配图": ["資源配圖", "Resource preview"], "图片": ["圖片", "Image"], "已缩放": ["已縮放", "Resized"], "下载应用": ["下載應用程式", "Download the app"],
   "资源信息": ["資源資訊", "Resource information"], "分类与标签": ["分類與標籤", "Categories & tags"], "网站在线状态": ["網站連線狀態", "Website status"], "正在读取资源…": ["正在讀取資源…", "Loading resource…"], "没有找到这个网站": ["找不到這個網站", "Resource not found"], "没有找到这个资源": ["找不到這項資源", "Resource not found"],
   "留言": ["留言", "Comments"], "留言正文": ["留言", "Comment"], "名字": ["名字", "Name"], "人机验证": ["真人驗證", "Verification"], "请输入图中 6 位数字": ["請輸入圖中的 6 位數字", "Enter the 6 digits"], "六位数字验证码": ["六位數字驗證碼", "Six-digit CAPTCHA"], "加载验证码…": ["正在載入驗證碼…", "Loading CAPTCHA…"], "换一张": ["換一張", "New code"], "获取验证码": ["取得驗證碼", "Get code"], "正在提交…": ["正在送出…", "Submitting…"], "提交留言": ["送出留言", "Post comment"], "已公开留言": ["已公開留言", "Published comments"], "还没有公开留言。": ["目前沒有公開留言。", "No published comments yet."], "正在加载留言…": ["正在載入留言…", "Loading comments…"], "留言加载失败。": ["無法載入留言。", "Couldn’t load comments."], "加载中…": ["載入中…", "Loading…"], "重试": ["重試", "Retry"], "查看更多留言": ["顯示更多留言", "Load more comments"],
   "验证码请求过于频繁，请稍后再试": ["驗證碼請求過於頻繁，請稍後再試。", "Too many CAPTCHA requests. Please try again later."],
@@ -54,7 +56,7 @@ const copy = {
   "我们会继续整理和维护链接。愿你在这里找到一点帮助，也愿你把用得上的资源分享给有需要的人。": ["我們會繼續整理和維護連結。願你在這裡找到一點幫助，也願你把用得上的資源分享給有需要的人。", "We’ll keep organizing and maintaining these links. We hope you find something helpful here and share it with someone who might need it."],
   "愿我们彼此扶持": ["願我們彼此扶持", "May we encourage one another"],
   "这些链接来自不同的教会、机构和作者。愿你带着分辨的心阅读，按自己的需要选用，也把领受的鼓励带给身边的人。": ["這些連結來自不同的教會、機構和作者。願你帶著分辨的心閱讀，依自己的需要選用，也把領受的鼓勵帶給身邊的人。", "These links come from different churches, organizations, and authors. Read with discernment, choose what is useful to you, and pass on the encouragement you receive."],
-  "收录圣经、课程、教会、院校、软件与媒体资源的轻量导航。": ["收錄聖經、課程、教會、院校、軟體與媒體資源的簡易導覽。", "A directory of Bible resources, courses, churches, seminaries, apps, and Christian media."],
+  [catalogDescription]: ["一站搜尋基督教資源，包括聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體與 App，並查看網站在中國大陸能否直連。", "Search a Christian resource directory for Bible study tools, worship music, online courses, Chinese-speaking churches, seminaries, Christian media, and apps. See which sites can be reached directly from mainland China."],
 } satisfies Record<string, readonly [string, string]>;
 
 export function publicText(locale: Locale) {
