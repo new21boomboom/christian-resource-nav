@@ -256,6 +256,8 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 .auth-heading { margin: 32px 0 22px; }.auth-heading > span, .admin-topbar span { color: var(--brand); font-size: 10px; font-weight: 800; letter-spacing: .16em; }.auth-heading h1 { margin: 4px 0; font-size: 30px; }.auth-heading p { margin: 0; color: var(--muted); font-size: 13px; }
 .auth-card form { display: grid; gap: 16px; }.auth-card form label > span, .form-grid label > span, .site-form-modal label > span, .settings-panel label > span { display: block; margin-bottom: 7px; color: #68768a; font-size: 12px; font-weight: 600; }.auth-card form label > div { min-height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 15px; display: flex; align-items: center; gap: 10px; }.auth-card form label > div:focus-within { border-color: var(--action); outline: 2px solid var(--action); outline-offset: 2px; }
 .auth-card input { width: 100%; border: 0; outline: 0; background: transparent; }.auth-card form > button { min-height: 50px; border: 0; border-radius: 15px; background: var(--action); color: white; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }.auth-card > a { display: block; margin-top: 19px; color: #8996a5; text-align: center; font-size: 12px; }
+.auth-card-login > .brand-mark { display: flex; flex-direction: column; width: fit-content; max-width: 100%; margin: 0 auto; }
+.auth-card-login .auth-heading { text-align: center; }
 .form-error { margin: 0; padding: 10px 12px; border-radius: 11px; background: #fff0f2; color: #bf4556; font-size: 12px; }
 
 /* Admin shell */

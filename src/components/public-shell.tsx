@@ -9,7 +9,7 @@ export const publicShellMetadata: Metadata = {
   title: defaultSiteName,
   description: catalogDescription,
   icons: {
-    icon: [{ url: "/brand/gracemap-folded-map-favicon.png", type: "image/png", sizes: "64x64" }],
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "64x64" }],
     apple: [{ url: "/brand/gracemap-folded-map-apple-touch-icon.png", type: "image/png", sizes: "180x180" }],
   },
 };

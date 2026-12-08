@@ -80,19 +80,16 @@ export const aboutIntroductions = {
 export const verses = {
   "zh-Hans": {
     light: ["你的话是我脚前的灯，是我路上的光。", "诗篇 119:105（和合本）"],
-    serve: ["各人要照所得的恩赐彼此服事，作　神百般恩赐的好管家。", "彼得前书 4:10（和合本）"],
     encourage: ["所以，你们该彼此劝慰，互相建立，正如你们素常所行的。", "帖撒罗尼迦前书 5:11（和合本）"],
     love: ["亲爱的，我们应当彼此相爱，因为爱是从神那里来的。凡是爱人的，都是从神生的，并且认识神。", "约翰一书 4:7"],
   },
   "zh-Hant": {
     light: ["你的話是我腳前的燈，是我路上的光。", "詩篇 119:105（和合本）"],
-    serve: ["各人要照所得的恩賜彼此服事，作　神百般恩賜的好管家。", "彼得前書 4:10（和合本）"],
     encourage: ["所以，你們該彼此勸慰，互相建立，正如你們素常所行的。", "帖撒羅尼迦前書 5:11（和合本）"],
     love: ["親愛的，我們應當彼此相愛，因為愛是從神那裡來的。凡是愛人的，都是從神生的，並且認識神。", "約翰一書 4:7"],
   },
   en: {
     light: ["Your word is a lamp to my feet, and a light for my path.", "Psalm 119:105 (WEB)"],
-    serve: ["As each has received a gift, employ it in serving one another, as good managers of the grace of God in its various forms.", "1 Peter 4:10 (WEB)"],
     encourage: ["Therefore exhort one another, and build each other up, even as you also do.", "1 Thessalonians 5:11 (WEB)"],
     love: ["Beloved, let’s love one another, for love is of God; and everyone who loves has been born of God and knows God.", "1 John 4:7 (WEB)"],
   },

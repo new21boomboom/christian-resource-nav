@@ -57,7 +57,6 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
           <HeartHandshake aria-hidden="true" />
           <h2>{t("把有帮助的资源分享出去")}</h2>
           <p>{t("我们会继续整理和维护链接。愿你在这里找到一点帮助，也愿你把用得上的资源分享给有需要的人。")}</p>
-          <Scripture reference={scripture.serve[1]}>{scripture.serve[0]}</Scripture>
         </article>
       </section>
       <section className="about-note">

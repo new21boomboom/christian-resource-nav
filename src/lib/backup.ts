@@ -52,6 +52,7 @@ export async function exportData() {
   const catalogTables = Object.fromEntries(exportTables.map((table, index) => [table, results[index].results])) as Record<(typeof exportTables)[number], SqlRow[]>;
   for (const site of catalogTables.sites) {
     delete site.health_last_auto_round;
+    delete site.health_auto_http_status;
     delete site.mainland_last_auto_round;
   }
   return {

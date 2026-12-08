@@ -109,8 +109,11 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
       if (typeof retryAt !== "number") return;
 
       const due = async (column: "health_last_auto_round" | "mainland_last_auto_round", max: number) => {
-        const result = await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope} AND ${column} <= ?
-          ORDER BY ${column}, id DESC LIMIT ?`).bind(round - checkIntervalMs, max).all<{ id: number }>();
+        const cutoff = round - checkIntervalMs;
+        const mainland = column === "mainland_last_auto_round";
+        const onlineControl = mainland ? "AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL" : "";
+        const result = await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope} AND ${column} <= ? ${onlineControl}
+          ORDER BY ${column}, id DESC LIMIT ?`).bind(...(mainland ? [cutoff, cutoff, max] : [cutoff, max])).all<{ id: number }>();
         return result.results;
       };
       const [online, mainland] = await Promise.all([due("health_last_auto_round", 16), retryAt <= Date.now() ? due("mainland_last_auto_round", 3) : []]);

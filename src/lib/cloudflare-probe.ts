@@ -130,9 +130,10 @@ export async function checkFromCloudflare(db: CatalogD1, siteId: number, blocked
     const guard = [...scopeValues, site.url, siteId, token, Date.now()];
     const [saved] = await db.batch([(automatic || success)
       ? db.prepare(`UPDATE sites SET health_status = ?, health_checked_at = ?, health_last_success_at = ?,
-          health_consecutive_failures = ?, health_last_auto_round = COALESCE(?, health_last_auto_round)
+          health_consecutive_failures = ?, health_last_auto_round = COALESCE(?, health_last_auto_round),
+          health_auto_http_status = COALESCE(?, health_auto_http_status)
           WHERE ${leaseGuard}`).bind(health.healthStatus, health.healthCheckedAt, health.healthLastSuccessAt,
-          health.healthConsecutiveFailures, round ?? null, ...guard)
+          health.healthConsecutiveFailures, round ?? null, automatic ? result.httpStatus ?? 0 : null, ...guard)
       : db.prepare(`SELECT 1 FROM sites WHERE ${leaseGuard}`).bind(...guard),
     ]);
     if (!saved.meta.changes && !saved.results.length) throw new ApiError(409, "SITE_CHANGED", "检测期间网站已更新，请重新探测");

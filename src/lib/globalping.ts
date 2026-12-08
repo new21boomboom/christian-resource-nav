@@ -12,7 +12,6 @@ const locations = [
   { magic: "CN+AS4134+eyeball-network", limit: 1 },
   { magic: "CN+AS4837+eyeball-network", limit: 1 },
   { magic: "CN+AS9808+eyeball-network", limit: 1 },
-  { country: "JP", city: "Tokyo", limit: 1 },
 ];
 const networks = new Map([[4134, "电信"], [4837, "联通"], [9808, "移动"]]);
 const measurementId = /^[A-Za-z0-9_-]{8,80}$/;
@@ -62,14 +61,14 @@ async function start(target: URL, token?: string, controlId?: string) {
     headers: { "Content-Type": "application/json", "User-Agent": "GraceMap mainland connectivity" },
     body: JSON.stringify({
       type: "http", target: target.hostname,
-      locations: controlId ? [{ magic: controlId, limit: 4 }] : locations,
+      locations: controlId ? [{ magic: controlId, limit: locations.length }] : locations,
       inProgressUpdates: false,
       measurementOptions: { protocol: target.protocol.replace(":", "").toUpperCase(), request: {
         method: "GET", path: target.pathname, headers: { Range: "bytes=0-2047" }, ...(target.search ? { query: target.search.slice(1) } : {}),
       } },
     }),
   });
-  if (!measurementId.test(id) || probesCount !== 4) throw new GlobalpingError("探针不足，结果待复测");
+  if (!measurementId.test(id) || probesCount !== locations.length) throw new GlobalpingError("探针不足，结果待复测");
   return id;
 }
 
@@ -99,41 +98,45 @@ function healthyControlPage({ result }: ProbeRow) {
 }
 
 export function verifiedControlNodes(control: ProbeRow[]) {
-  const valid = control.length === 4 && control.every(healthyControlPage) &&
-    [...networks.keys()].every((asn) => control.some((row) => row.probe.country === "CN" && row.probe.asn === asn)) &&
-    control.some((row) => row.probe.country === "JP");
+  const valid = control.length === networks.size && control.every(healthyControlPage) &&
+    [...networks.keys()].every((asn) => control.some((row) => row.probe.country === "CN" && row.probe.asn === asn));
   return valid ? control.map(nodeKey) : null;
 }
 
-export function classifyMainland(controlNodes: MainlandControl["nodes"], rows: ProbeRow[]) {
-  if (!controlNodes || rows.length !== 4 || new Set(rows.map(nodeKey)).size !== 4 ||
+export function classifyMainland(controlNodes: MainlandControl["nodes"], rows: ProbeRow[], onlineHttpStatus: number) {
+  if (!controlNodes || rows.length !== networks.size || new Set(rows.map(nodeKey)).size !== networks.size ||
     !rows.every((row) => controlNodes.includes(nodeKey(row)))) {
     return { status: null, summary: "对照探针异常，待复测" };
   }
-  const mainland = rows.filter((row) => row.probe.country === "CN");
-  const passed = mainland.filter(({ result }) => isSuccessfulStatus(result.statusCode ?? null)).length;
-  const failed = mainland.filter(({ result }) => result.status === "failed" && result.statusCode == null &&
+  const passed = rows.filter(({ result }) => isSuccessfulStatus(result.statusCode ?? null)).length;
+  const failed = rows.filter(({ result }) => result.status === "failed" && result.statusCode == null &&
     /timed out|timeout|ECONNRESET|ECONNREFUSED|ENOTFOUND|EAI_AGAIN|no address/i.test(result.rawOutput ?? "")).length;
-  const offshore = rows.find((row) => row.probe.country === "JP")!;
-  const summary = rows.map((row) => {
+  const online = isSuccessfulStatus(onlineHttpStatus);
+  const details = rows.map((row) => {
     const { probe, result } = row;
     const outcome = result.statusCode == null ? "未连通" : `HTTP ${result.statusCode}`;
-    return `${probe.country === "CN" ? networks.get(probe.asn) : "境外对照"} ${probe.city} ${outcome}`;
-  }).join(" · ");
-  const status = !isSuccessfulStatus(offshore.result.statusCode ?? null) ? null : passed === 3 ? "ACCESSIBLE" : passed + failed !== 3 ? null :
-    failed === 3 ? "INACCESSIBLE" : "PARTIAL";
+    return `${networks.get(probe.asn)} ${probe.city} ${outcome}`;
+  });
+  details.push(`本站自动探测（Cloudflare）${online ? `HTTP ${onlineHttpStatus}` : "未连通"}`);
+  const summary = details.join(" · ");
+  const status = !online || passed + failed !== networks.size ? null : passed === networks.size ? "ACCESSIBLE" :
+    failed === networks.size ? "INACCESSIBLE" : "PARTIAL";
   return { status, summary } satisfies { status: MainlandAccessStatus | null; summary: string };
 }
 
 type Attempt = ReturnType<typeof classifyMainland>;
 
 export async function checkMainland(db: CatalogD1, siteId: number, round: number, control: MainlandControl, blocked: string[], token?: string) {
+  // Ignore four-node jobs still in the queue from before the control was switched.
+  if (control.nodes && control.nodes.length !== networks.size) return;
   const [claim] = await db.batch([db.prepare(`UPDATE sites SET mainland_last_auto_round = ?
     WHERE id = ? AND deleted_at IS NULL AND ${autoScope} AND mainland_last_auto_round <= ?
+      AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL
       AND (SELECT mainland_retry_at FROM probe_dispatch_slot WHERE id = 1) <= ?
-    RETURNING url`).bind(round, siteId, round - checkIntervalMs, Date.now())]);
+    RETURNING url, health_auto_http_status`).bind(round, siteId, round - checkIntervalMs, round - checkIntervalMs, Date.now())]);
   const value = claim.results[0]?.url;
-  if (typeof value !== "string") return;
+  const onlineHttpStatus = claim.results[0]?.health_auto_http_status;
+  if (typeof value !== "string" || typeof onlineHttpStatus !== "number") return;
 
   let result: Attempt;
   try {
@@ -141,7 +144,7 @@ export async function checkMainland(db: CatalogD1, siteId: number, round: number
     if (url.port || blocked.includes(hostname) || [...url.searchParams.keys()].some((key) => /auth|token|key|pass|secret|session|signature/i.test(key))) throw new ApiError(400, "UNSUPPORTED_TARGET", "这个地址不适合自动探测");
     if (!control.nodes) throw new GlobalpingError("对照探针异常，待复测");
     await resolvePublicHost(hostname, AbortSignal.timeout(6_000));
-    result = classifyMainland(control.nodes, await finished(await start(url, token, control.id), token));
+    result = classifyMainland(control.nodes, await finished(await start(url, token, control.id), token), onlineHttpStatus);
   } catch (error) {
     if (error instanceof GlobalpingRateLimit) {
       await db.batch([

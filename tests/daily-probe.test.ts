@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import type { MessageBatch, ScheduledController } from "@cloudflare/workers-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { checkFromCloudflare } from "@/lib/cloudflare-probe";
 import type { CatalogD1, SqlValue } from "@/lib/data";
 import { classifyMainland, checkMainland, verifiedControlNodes } from "@/lib/globalping";
 import { checkIntervalMs, workerDispatchIntervalMs } from "@/lib/health-schedule";
@@ -12,11 +13,10 @@ const control = [
   { country: "CN", city: "Xi'an", asn: 4134 },
   { country: "CN", city: "Shanghai", asn: 4837 },
   { country: "CN", city: "Guangzhou", asn: 9808 },
-  { country: "JP", city: "Tokyo", asn: 2516 },
 ].map((probe) => ({ probe, result: { status: "finished", statusCode: 200, rawBody: "<title>Website</title>" } }));
 const failed = { status: "failed", statusCode: null, rawBody: null, rawOutput: "read ECONNRESET" };
 const verified = { id: "control-id-01", nodes: verifiedControlNodes(control) };
-const chinaDown = control.map((row) => row.probe.country === "CN" ? { probe: row.probe, result: failed } : row);
+const chinaDown = control.map((row) => ({ probe: row.probe, result: failed }));
 
 function fixture() {
   const db = new DatabaseSync(":memory:");
@@ -50,12 +50,19 @@ function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "cont
     }
     if (url === "https://api.globalping.io/v1/measurements") {
       const input = JSON.parse(String(init?.body));
-      if (input.target === "example.com") expect(input).toMatchObject({ locations: [{ magic: "control-id-01", limit: 4 }], measurementOptions: { request: { path: "/page", query: "lang=zh" } } });
-      else expect(input.measurementOptions.request.path).toBe("/robots.txt");
+      if (input.target === "example.com") expect(input).toMatchObject({ locations: [{ magic: "control-id-01", limit: 3 }], measurementOptions: { request: { path: "/page", query: "lang=zh" } } });
+      else {
+        expect(input.measurementOptions.request.path).toBe("/robots.txt");
+        expect(input.locations).toEqual([
+          { magic: "CN+AS4134+eyeball-network", limit: 1 },
+          { magic: "CN+AS4837+eyeball-network", limit: 1 },
+          { magic: "CN+AS9808+eyeball-network", limit: 1 },
+        ]);
+      }
       if (limited === (input.target === "example.com" ? "target" : "control")) {
         return new Response(null, { status: 429, headers: { "Retry-After": "3600" } });
       }
-      return Response.json({ id: input.target === "example.com" ? "target-id-01" : "control-id-01", probesCount: 4 });
+      return Response.json({ id: input.target === "example.com" ? "target-id-01" : "control-id-01", probesCount: 3 });
     }
     if (url.endsWith("control-id-01")) return Response.json({ status: "finished", results: control });
     if (url.endsWith("target-id-01")) return Response.json({ status: "finished", results: target });
@@ -69,30 +76,26 @@ function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "cont
 afterEach(() => vi.unstubAllGlobals());
 
 describe("每日官网探测", () => {
-  it("对照正常时判定通畅、部分直连和连接失败，对照异常或缺节点保留原结论", () => {
-    expect(classifyMainland(verified.nodes, control).status).toBe("ACCESSIBLE");
-    expect(classifyMainland(verified.nodes, [control[0], ...chinaDown.slice(1)]).status).toBe("PARTIAL");
-    expect(classifyMainland(verified.nodes, chinaDown).status).toBe("INACCESSIBLE");
-    expect(classifyMainland(verifiedControlNodes(chinaDown), chinaDown).status).toBeNull();
-    expect(classifyMainland(verified.nodes, chinaDown.slice(1)).status).toBeNull();
-    const captcha = { probe: control[3].probe, result: { status: "finished", statusCode: 200, rawBody: "<title>Human Verification</title>" } };
-    expect(verifiedControlNodes([...control.slice(0, 3), captcha])).toBeNull();
-    expect(classifyMainland(verified.nodes, [...chinaDown.slice(0, 3), captcha]).status).toBe("INACCESSIBLE");
-  });
-
-  it("目标站返回 403 也算连通，对照站返回 403 仍视为异常", () => {
-    const deniedTokyo = { probe: control[3].probe, result: { status: "finished", statusCode: 403 } };
-    const deniedMainland = { ...deniedTokyo, probe: control[0].probe };
-    expect(verifiedControlNodes([...control.slice(0, 3), deniedTokyo])).toBeNull();
-    expect(classifyMainland(verified.nodes, [...chinaDown.slice(0, 3), deniedTokyo])).toMatchObject({
+  it("使用本站自动探测的 HTTP 回应判定大陆连通性", () => {
+    expect(classifyMainland(verified.nodes, control, 200).status).toBe("ACCESSIBLE");
+    expect(classifyMainland(verified.nodes, [control[0], ...chinaDown.slice(1)], 200).status).toBe("PARTIAL");
+    expect(classifyMainland(verified.nodes, chinaDown, 403)).toMatchObject({
       status: "INACCESSIBLE",
-      summary: expect.stringContaining("境外对照 Tokyo HTTP 403"),
+      summary: expect.stringContaining("本站自动探测（Cloudflare）HTTP 403"),
     });
-    expect(classifyMainland(verified.nodes, [deniedMainland, ...chinaDown.slice(1)]).status).toBe("PARTIAL");
-    expect(classifyMainland(verified.nodes, [deniedMainland, ...control.slice(1)]).status).toBe("ACCESSIBLE");
+    expect(classifyMainland(verified.nodes, chinaDown, 0)).toMatchObject({
+      status: null,
+      summary: expect.stringContaining("本站自动探测（Cloudflare）未连通"),
+    });
+    expect(classifyMainland(verified.nodes, chinaDown.slice(1), 200).status).toBeNull();
+    const denied = { probe: control[0].probe, result: { status: "finished", statusCode: 403 } };
+    expect(verifiedControlNodes([denied, ...control.slice(1)])).toBeNull();
+    expect(classifyMainland(verified.nodes, [denied, ...chinaDown.slice(1)], 200).status).toBe("PARTIAL");
+    const captcha = { probe: control[0].probe, result: { status: "finished", statusCode: 200, rawBody: "<title>Human Verification</title>" } };
+    expect(verifiedControlNodes([captcha, ...control.slice(1)])).toBeNull();
   });
 
-  it("新增资源派发两种首测，重复派发或 24 小时内不多测", async () => {
+  it("首测先记录本站在线结果，下一批使用该结果且不再发起目标 HTTP 请求", async () => {
     const { db, d1 } = fixture();
     try {
       const fetch = stubApi(control, undefined, "test-token");
@@ -100,19 +103,44 @@ describe("每日官网探测", () => {
       const env = { DB: d1, GLOBALPING_TOKEN: "test-token", PROBES: { sendBatch: async (jobs: typeof pending) => pending.push(...jobs) } } as unknown as WorkerEnv;
       const worker = createWorker(async () => new Response(null));
       const event = (scheduledTime: number) => ({ scheduledTime }) as ScheduledController;
-      await worker.scheduled(event(now), env);
-      await worker.scheduled(event(now), env);
-      expect(pending.map((job) => job.body)).toEqual([{ siteId: 1, round: now, kind: "online" }, { siteId: 1, round: now, kind: "mainland", control: verified }]);
       const ack = vi.fn(), retry = vi.fn();
-      await worker.queue({ messages: pending.splice(0).map(({ body }) => ({ body, ack, retry })) } as unknown as Parameters<typeof worker.queue>[0] & MessageBatch, env);
+      const consume = () => worker.queue({ messages: pending.splice(0).map(({ body }) => ({ body, ack, retry })) } as unknown as Parameters<typeof worker.queue>[0] & MessageBatch, env);
+      await worker.scheduled(event(now), env);
+      await worker.scheduled(event(now), env);
+      expect(pending.map((job) => job.body)).toEqual([{ siteId: 1, round: now, kind: "online" }]);
+      await consume();
+      expect(db.prepare("SELECT health_status, health_auto_http_status FROM sites").get()).toMatchObject({ health_status: "UP", health_auto_http_status: 403 });
+      const targetCalls = () => fetch.mock.calls.filter(([url]) => String(url).startsWith("https://example.com/"));
+      const onlineCalls = targetCalls().length;
+      const round = now + workerDispatchIntervalMs;
+      vi.useFakeTimers();
+      vi.setSystemTime(round);
+      await worker.scheduled(event(round), env);
+      expect(pending.map(({ body }) => body)).toEqual([{ siteId: 1, round, kind: "mainland", control: verified }]);
+      await consume();
       expect(ack).toHaveBeenCalledTimes(2);
       expect(retry).not.toHaveBeenCalled();
-      expect(fetch.mock.calls.filter(([url]) => String(url).endsWith("/control-id-01"))).toHaveLength(1);
-      expect(db.prepare("SELECT health_status, mainland_access_status FROM sites").get()).toMatchObject({ health_status: "UP", mainland_access_status: "ACCESSIBLE" });
-      await worker.scheduled(event(now + workerDispatchIntervalMs), env);
+      expect(targetCalls()).toHaveLength(onlineCalls);
+      expect(db.prepare("SELECT mainland_access_status FROM sites").get()).toMatchObject({ mainland_access_status: "ACCESSIBLE" });
+      await worker.scheduled(event(round + workerDispatchIntervalMs), env);
       expect(pending).toHaveLength(0);
       await worker.scheduled(event(now + checkIntervalMs), env);
-      expect(pending).toHaveLength(2);
+      expect(pending.map(({ body }) => body)).toEqual([{ siteId: 1, round: now + checkIntervalMs, kind: "online" }]);
+    } finally { vi.useRealTimers(); db.close(); }
+  });
+
+  it("手动在线探测和过期自动结果均不能替代近期的自动探测", async () => {
+    const { db, d1 } = fixture();
+    try {
+      const fetch = stubApi(chinaDown);
+      await checkFromCloudflare(d1, 1, []);
+      expect(db.prepare("SELECT health_status, health_auto_http_status FROM sites").get()).toMatchObject({ health_status: "UP", health_auto_http_status: null });
+      const calls = fetch.mock.calls.length;
+      await checkMainland(d1, 1, now, verified, []);
+      db.prepare("UPDATE sites SET health_auto_http_status = 200, health_last_auto_round = ?").run(now - checkIntervalMs);
+      await checkMainland(d1, 1, now, verified, []);
+      expect(fetch).toHaveBeenCalledTimes(calls);
+      expect(db.prepare("SELECT mainland_access_status, mainland_last_auto_round FROM sites").get()).toMatchObject({ mainland_access_status: "UNTESTED", mainland_last_auto_round: 0 });
     } finally { db.close(); }
   });
 
@@ -121,6 +149,7 @@ describe("每日官网探测", () => {
     vi.useFakeTimers();
     vi.setSystemTime(now);
     try {
+      db.prepare("UPDATE sites SET health_auto_http_status = 403, health_last_auto_round = ?").run(now);
       const fetch = stubApi(control, limited);
       const worker = createWorker(async () => new Response(null));
       const pending: { body: unknown }[] = [];
@@ -135,10 +164,9 @@ describe("每日官网探测", () => {
       vi.setSystemTime(now + workerDispatchIntervalMs);
       await scheduled(Date.now());
       expect(fetch).toHaveBeenCalledTimes(calls);
-      expect(pending.map(({ body }) => body)).toEqual([{ siteId: 1, round: Date.now(), kind: "online" }]);
+      expect(pending).toHaveLength(0);
       vi.setSystemTime(now + 3_600_000);
       stubApi(control);
-      pending.length = 0;
       await scheduled(Date.now());
       expect(pending.map(({ body }) => body)).toContainEqual({ siteId: 1, round: Date.now(), kind: "mainland", control: verified });
       await checkMainland(d1, 1, Date.now(), verified, []);
@@ -153,6 +181,7 @@ describe("每日官网探测", () => {
     const { db, d1 } = fixture();
     try {
       if (manual) db.exec("UPDATE sites SET mainland_access_status = 'ACCESSIBLE', availability_status = 'DIRECT', mainland_access_manual = 1");
+      db.prepare("UPDATE sites SET health_auto_http_status = 403, health_last_auto_round = ?").run(now);
       const fetch = stubApi(chinaDown);
       await checkMainland(d1, 1, now, verified, []);
       const calls = fetch.mock.calls.length;

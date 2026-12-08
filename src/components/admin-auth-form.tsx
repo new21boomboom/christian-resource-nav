@@ -39,7 +39,7 @@ export function AdminAuthForm({ mode, siteName, moderationOnly = false, password
 
   return (
     <main className={moderationOnly ? "auth-page workspace-auth" : "auth-page"}>
-      <div className="auth-card">
+      <div className={setup ? "auth-card" : "auth-card auth-card-login"}>
         <BrandMark name={siteName} />
         <div className="auth-heading"><h1>{setup ? "创建管理员" : "登录管理后台"}</h1>{setup && <p>请创建一个本地管理员账号。</p>}</div>
         {passwordChanged && <p className="comment-notice" role="status">密码已修改，请用新密码登录。</p>}

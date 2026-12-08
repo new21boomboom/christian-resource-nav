@@ -1642,5 +1642,41 @@
       "shortDescription": "An online archive of Pastor Wang Yi’s sermons, articles, pastoral letters, and books.",
       "description": "The Wang Yi Library preserves Pastor Wang Yi’s sermons, articles, pastoral letters, lectures, and other writings. Browse sermons and theological teaching on the Chinese site, or visit the [English site](https://wangyilibrary.com/en) for English-language material. The [about page](https://wangyilibrary.com/zh/about/aboutwyrl) describes the scope of the collection."
     }
+  },
+  "bbn-radio": {
+    "zh-Hant": {
+      "name": "BBN 聖經廣播網",
+      "shortDescription": "免費收聽中文基督教廣播，提供聖經教導、靈修、詩歌和節目重播。",
+      "description": "聖經廣播網（BBN）是由聽眾支持的基督教廣播事工。中文網站提供[廣播直播](https://bbn1.bbnradio.org/schinese/%E7%8E%B0%E5%9C%A8%E6%94%B6%E5%90%AC/)和節目重播，內容包括聖經教導、靈修、聖樂和兒童節目。也可以透過官方 App 收聽直播及點播節目，或前往[英文站](https://bbn1.bbnradio.org/english/)。事工的信仰背景可參閱[信仰告白](https://bbn1.bbnradio.org/schinese/%E5%85%B3%E4%BA%8E%E5%9C%A3%E7%BB%8F%E5%B9%BF%E6%92%AD%E7%BD%91/%E4%BF%A1%E4%BB%B0%E5%91%8A%E7%99%BD/)。"
+    },
+    "en": {
+      "name": "BBN Bible Broadcasting Network",
+      "shortDescription": "Free Christian radio in Chinese, with Bible teaching, devotionals, sacred music, and program replays.",
+      "description": "Bible Broadcasting Network (BBN) is a listener-supported Christian radio ministry. Its Chinese site offers [live radio](https://bbn1.bbnradio.org/schinese/%E7%8E%B0%E5%9C%A8%E6%94%B6%E5%90%AC/) and program replays, including Bible teaching, devotionals, sacred music, and children’s programs. Listen live or on demand through the official app, or visit the [English website](https://bbn1.bbnradio.org/english/). BBN outlines its beliefs in its [doctrinal statement](https://bbn1.bbnradio.org/schinese/%E5%85%B3%E4%BA%8E%E5%9C%A3%E7%BB%8F%E5%B9%BF%E6%92%AD%E7%BD%91/%E4%BF%A1%E4%BB%B0%E5%91%8A%E7%99%BD/)."
+    }
+  },
+  "tgc-chinese": {
+    "zh-Hant": {
+      "name": "福音聯盟中文站",
+      "shortDescription": "提供簡體和繁體的基督教文章、問答、書評與影片。",
+      "description": "福音聯盟（The Gospel Coalition，TGC）的中文網站，收錄聖經、神學、教會生活與信仰實踐相關的文章、問答、書評和影片。可切換到[正體中文站](https://tc.tgcchinese.org/)。機構的信仰立場見[奠基文件](https://www.tgcchinese.org/about/foundation-documents)，轉載和使用資源的條件見[內容許可授權](https://www.tgcchinese.org/permissions)。"
+    },
+    "en": {
+      "name": "The Gospel Coalition Chinese",
+      "shortDescription": "Christian articles, Q&As, book reviews, and videos in Simplified and Traditional Chinese.",
+      "description": "The Gospel Coalition’s Chinese site publishes articles, Q&As, book reviews, and videos about Scripture, theology, church life, and Christian practice. A [Traditional Chinese edition](https://tc.tgcchinese.org/) is also available. See the [foundation documents](https://www.tgcchinese.org/about/foundation-documents) for its beliefs and the [permissions page](https://www.tgcchinese.org/permissions) for reuse terms."
+    }
+  },
+  "cocm-uk": {
+    "zh-Hant": {
+      "name": "基督教華僑佈道會",
+      "shortDescription": "英國華人宣教機構，提供教會資訊、普通話與粵語事工、營會和培訓。",
+      "description": "基督教華僑佈道會（COCM）是在英國註冊的基督教慈善機構，服務英國及歐洲的華人群體。官網可查閱華人教會資訊、普通話和粵語事工、營會及培訓。可參閱[機構使命](https://www.cocm.org.uk/sc-4)和[信仰宣言](https://www.cocm.org.uk/sc-1)，也可前往[英文站](https://www.cocm.org.uk/)。"
+    },
+    "en": {
+      "name": "Chinese Overseas Christian Mission",
+      "shortDescription": "A UK Christian mission with Chinese church information, Mandarin and Cantonese ministries, camps, and training.",
+      "description": "Chinese Overseas Christian Mission (COCM) is a UK-registered Christian charity serving Chinese communities in the UK and Europe. Its website lists Chinese churches, Mandarin and Cantonese ministries, camps, and training. See its [mission page](https://www.cocm.org.uk/sc-4) and [statement of faith](https://www.cocm.org.uk/sc-1), or visit its [English website](https://www.cocm.org.uk/)."
+    }
   }
 }
