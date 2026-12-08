@@ -1,8 +1,14 @@
-# 基督资源导航
+# 爱之家 · 基督教资源导航
 
 **在线演示**：[恩典导航 · gracemap.link](https://gracemap.link/)
 
-一个运行在 Windows 本地或家庭局域网中的基督教资源导航。它只整理外部网站、APP和软件，不托管课程、文章、音视频或安装包。
+本仓库是「爱之家」的 Next.js + SQLite 自托管版，提供 Windows 本机和家庭局域网启动脚本。在线演示「恩典导航」运行在 Cloudflare Workers 上，资源数量、界面和后台功能会随线上版本更新。
+
+![爱之家本机首页截图](docs/aifamily-homepage.webp)
+
+*截图来自 Windows 本机运行的爱之家。*
+
+本站整理外部网站、APP 和软件的链接，供访客前往原站查看资源。
 
 ## 已实现功能
 
@@ -15,13 +21,13 @@
 - 网站、分类、标签组和标签的增删改查。资源可设置主分类和多个其他分类，并可填写 Google Play、App Store 链接。
 - 分类、标签和网站拖拽排序，网站可跨分类移动。
 - 回收站、推荐/发布状态、Logo上传。
-- 已发布网站每小时自动探测，后台也可单独手动探测。大陆访问状态由管理员填写。
+- 启用本地后台探测进程后，每小时检查已发布且可见的网站。管理后台也可以手动探测单个网站，大陆直连状态由管理员填写。
 - JSON 导入导出，以及本地文件备份脚本。
 - `/api/v1` 公开版本化 API 和 OpenAPI 说明，为未来 APP 复用。
 
 ## 环境要求
 
-- Windows 11
+- Windows 11（使用下文的 PowerShell 脚本）
 - Node.js 24.15 或更高版本
 - npm
 
@@ -29,11 +35,14 @@
 
 ## 最简单的启动方法
 
-在 PowerShell 中进入项目目录：
+首次使用时，在 PowerShell 中克隆并进入项目目录。
 
 ```powershell
+git clone https://github.com/new21boomboom/christian-resource-nav.git
 cd christian-resource-nav
 ```
+
+启动脚本会在首次运行时安装依赖并初始化本地数据库。
 
 仅本机访问：
 
@@ -104,14 +113,16 @@ powershell -ExecutionPolicy Bypass -File .\scripts\uninstall-autostart.ps1 -Stop
 开发模式支持热更新：
 
 ```powershell
-npm run dev
+npm ci
+npm run db:init
+npm run dev -- -H 127.0.0.1
 ```
 
 生产构建：
 
 ```powershell
 npm run build
-npm start
+npm start -- -H 127.0.0.1
 ```
 
 本地生产模式也可以直接运行：
@@ -140,7 +151,7 @@ npm run db:init
 
 ## 备份
 
-建议先停止网站，再执行：
+建议先停止网站及后台探测进程，再执行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\backup-local.ps1
@@ -160,7 +171,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\backup-local.ps1
 网站列表支持参数：
 
 - `q`：关键词
-- `category`：主分类 ID
+- `category`：分类 ID，匹配主分类和附加分类
 - `tag`：标签 ID，多个可用逗号或重复参数
 - `mainlandAccess`：`ACCESSIBLE`、`INACCESSIBLE`、`UNTESTED` 或 `OTHER`。旧 `availability` 参数仍可使用。
 - `sort`：`curated`、`newest`、`checked`、`name`
@@ -204,7 +215,7 @@ npx playwright install chromium
 3. 让 iOS、Android 或跨平台 APP 直接复用同一 API。
 4. 公网部署时增加 HTTPS、反向代理、持续备份和更严格的后台访问策略。
 
-第一版本身不包含原生 APP、公开用户账号、论坛、评论或收藏。
+本仓库提供公开目录和单管理员后台。
 
 ## 开源许可证
 
