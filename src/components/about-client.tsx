@@ -43,7 +43,6 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
           <HeartHandshake aria-hidden="true" />
           <h2>把有帮助的资源分享出去</h2>
           <p>我们会继续整理和维护链接。愿你在这里找到一点帮助，也愿你把用得上的资源分享给有需要的人。</p>
-          <Scripture reference="彼得前书 4:10">各人要照所得的恩赐彼此服事，作　神百般恩赐的好管家。</Scripture>
         </article>
       </section>
       <section className="about-note">
