@@ -1,5 +1,7 @@
 # 基督资源导航
 
+**在线演示**：[恩典导航 · gracemap.link](https://gracemap.link/)
+
 一个运行在 Windows 本地或家庭局域网中的基督教资源导航。它只整理外部网站、APP和软件，不托管课程、文章、音视频或安装包。
 
 ## 已实现功能
@@ -30,7 +32,7 @@
 在 PowerShell 中进入项目目录：
 
 ```powershell
-cd C:\Users\Administrator\Documents\Codex\christian-resource-nav
+cd christian-resource-nav
 ```
 
 仅本机访问：
@@ -203,3 +205,7 @@ npx playwright install chromium
 4. 公网部署时增加 HTTPS、反向代理、持续备份和更严格的后台访问策略。
 
 第一版本身不包含原生 APP、公开用户账号、论坛、评论或收藏。
+
+## 开源许可证
+
+项目源码采用 MIT 许可证，详见 [LICENSE](LICENSE)。第三方网站标志、图片等素材的权利归各自权利人所有。
