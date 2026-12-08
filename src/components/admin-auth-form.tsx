@@ -39,17 +39,21 @@ export function AdminAuthForm({ mode, siteName }: { mode: "login" | "setup"; sit
 
   return (
     <main className="auth-page">
-      <div className="auth-card">
+      <div className={setup ? "auth-card" : "auth-card auth-card--login"}>
         <BrandMark name={siteName} />
-        <div className="auth-heading"><span>{setup ? "FIRST SETUP" : "ADMIN LOGIN"}</span><h1>{setup ? "创建管理员" : "欢迎回来"}</h1><p>{setup ? "首次启动只需创建一个本地管理员账号。" : "登录后管理网站、标签与排序。"}</p></div>
+        <div className="auth-heading">
+          {setup && <span>FIRST SETUP</span>}
+          <h1>{setup ? "创建管理员" : "登录管理后台"}</h1>
+          {setup && <p>首次启动只需创建一个本地管理员账号。</p>}
+        </div>
         <form onSubmit={submit}>
           <label><span>用户名</span><div><UserRound size={18} /><input value={username} onChange={(event) => setUsername(event.target.value)} required minLength={setup ? 3 : 1} autoComplete="username" /></div></label>
           <label><span>密码</span><div><KeyRound size={18} /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={setup ? 10 : 1} autoComplete={setup ? "new-password" : "current-password"} /></div></label>
           {setup && <label><span>再次输入密码</span><div><KeyRound size={18} /><input type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} required minLength={10} autoComplete="new-password" /></div></label>}
           {error && <p className="form-error">{error}</p>}
-          <button type="submit" disabled={busy}>{busy && <LoaderCircle className="spin" size={18} />}{setup ? "创建并进入后台" : "登录管理后台"}</button>
+          <button type="submit" disabled={busy}>{busy && <LoaderCircle className="spin" size={18} />}{setup ? "创建并进入后台" : "登录"}</button>
         </form>
-        <Link href="/">← 返回公开首页</Link>
+        <Link href="/">← 返回首页</Link>
       </div>
     </main>
   );

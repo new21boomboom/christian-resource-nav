@@ -234,13 +234,6 @@ export function HomeClient({ settings, categories, tagGroups, initialResults }: 
         <div className="catalog-shell">
           <section className="catalog-content">
             <div className="desktop-filters">{filterPanel}</div>
-            <div className="mobile-filter-bar">
-              <button type="button" onClick={() => setFiltersOpen(true)}><Filter size={17} />筛选{hasFilters ? " · 已选择" : ""}</button>
-              <select value={sort} onChange={(event) => replaceParams({ sort: event.target.value })} aria-label="排序方式">
-                <option value="curated">编辑排序</option><option value="newest">最近收录</option><option value="checked">最近探测</option><option value="name">名称排序</option>
-              </select>
-            </div>
-
             {featured.length > 0 && (
               <section className="featured-section">
                 <div className="section-title"><div><span>Editor&apos;s Picks</span><h2>编辑推荐</h2></div><Sparkles /></div>
@@ -256,6 +249,17 @@ export function HomeClient({ settings, categories, tagGroups, initialResults }: 
                     <option value="curated">编辑排序</option><option value="newest">最近收录</option><option value="checked">最近探测</option><option value="name">名称排序</option>
                   </select>
                 </div>
+                <button
+                  className="mobile-filter-button"
+                  type="button"
+                  onClick={() => setFiltersOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-controls="mobile-filters"
+                  aria-expanded={filtersOpen}
+                >
+                  <Filter size={14} aria-hidden="true" />
+                  筛选{hasFilters ? " · 已选择" : ""}
+                </button>
               </div>
               {loading ? (
                 <div className="card-grid loading-grid" aria-hidden="true">{Array.from({ length: 6 }).map((_, index) => <div className="skeleton" key={index} />)}</div>
@@ -276,7 +280,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults }: 
         <div><a href="/api/v1/openapi">开放API</a><a href="/about">关于本站</a></div>
       </footer>
 
-      {filtersOpen && <div className="filter-drawer"><button className="drawer-backdrop" onClick={() => setFiltersOpen(false)} aria-label="关闭筛选" />{filterPanel}</div>}
+      {filtersOpen && <div className="filter-drawer" id="mobile-filters" role="dialog" aria-label="筛选资源"><button className="drawer-backdrop" onClick={() => setFiltersOpen(false)} aria-label="关闭筛选" />{filterPanel}</div>}
       <BottomNav onSearch={focusSearch} onCategories={() => setFiltersOpen(true)} />
     </div>
   );
