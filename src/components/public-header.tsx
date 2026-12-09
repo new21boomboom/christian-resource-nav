@@ -8,6 +8,8 @@ import { BrandMark } from "@/components/brand-mark";
 import { CategoryIcon } from "@/components/category-icon";
 import type { Category } from "@/lib/types";
 
+const rainbowCategoryColors = ["#ef6472", "#f39a45", "#dfb936", "#50b97b", "#45a7d5", "#6575d8", "#a263c7"] as const;
+
 export function PublicHeader({
   name,
   initialSearchValue,
@@ -58,14 +60,14 @@ export function PublicHeader({
       </div>
       <nav className="header-categories" aria-label={t("资源分类")}>
         <div className="header-category-scroll">
-          {categories.map((category) => (
+          {categories.map((category, index) => (
             <button
               type="button"
               key={category.id}
               className={selectedCategory === category.id ? "header-category active" : "header-category"}
               onClick={() => onCategory(category.id)}
               aria-pressed={selectedCategory === category.id}
-              style={{ "--category-color": category.color } as React.CSSProperties}
+              style={{ "--category-color": rainbowCategoryColors[index % rainbowCategoryColors.length] } as React.CSSProperties}
             >
               <span><CategoryIcon name={category.icon} size={17} /></span>
               <strong>{t(category.name)}</strong>

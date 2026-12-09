@@ -91,14 +91,12 @@ function nodeKey({ probe }: ProbeRow) {
   return `${probe.country}:${probe.asn}:${probe.city}`;
 }
 
-function healthyControlPage({ result }: ProbeRow) {
-  return result.status === "finished" && result.statusCode != null && result.statusCode >= 200 && result.statusCode < 300 &&
-    !!result.rawBody?.trim() && !/^cf-mitigated:\s*challenge/im.test(result.rawHeaders ?? "") &&
-    !/<title[^>]*>[^<]*(human verification|just a moment|access denied|attention required|captcha|verify you are human|人机验证|人機驗證|访问受限)/i.test(result.rawBody);
+function controlHasHttpResponse({ result }: ProbeRow) {
+  return result.status === "finished" && result.statusCode != null;
 }
 
 export function verifiedControlNodes(control: ProbeRow[]) {
-  const valid = control.length === networks.size && control.every(healthyControlPage) &&
+  const valid = control.length === networks.size && control.every(controlHasHttpResponse) &&
     [...networks.keys()].every((asn) => control.some((row) => row.probe.country === "CN" && row.probe.asn === asn));
   return valid ? control.map(nodeKey) : null;
 }

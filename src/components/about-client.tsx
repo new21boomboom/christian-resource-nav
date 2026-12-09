@@ -50,8 +50,8 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
         </article>
         <article>
           <ExternalLink aria-hidden="true" />
-          <h2>{t("到资源方的网站继续")}</h2>
-          <p>{t("点进详情页，可以先读一读介绍，再前往资源方的网站。课程、文章、音视频和软件下载均由各资源方提供。")}</p>
+          <h2>{t("前往兄弟网站")}</h2>
+          <p>{t("你可以先在详情页读一读介绍，再点链接到兄弟网站继续浏览。课程、文章、音视频和软件下载都可以在兄弟网站找到。")}</p>
         </article>
         <article>
           <HeartHandshake aria-hidden="true" />

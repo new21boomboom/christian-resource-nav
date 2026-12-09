@@ -311,14 +311,18 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
     where.push("s.deleted_at IS NULL");
   }
   if (options.query?.trim()) {
-    where.push(`(
-      s.name_zh LIKE ? OR COALESCE(s.name_original, '') LIKE ? OR
-      s.short_description LIKE ? OR s.description LIKE ? OR s.url LIKE ?
-      ${localized ? "OR l.display_name LIKE ? OR l.short_description LIKE ? OR l.description LIKE ?" : ""}
-    )`);
-    const like = `%${options.query.trim()}%`;
-    params.push(like, like, like, like, like);
-    if (localized) params.push(like, like, like);
+    const terms = [...new Set(options.query.trim().split(/\s+/).filter(Boolean))].slice(0, 8);
+    const searchableFields = [
+      "s.name_zh", "COALESCE(s.name_original, '')", "s.short_description", "s.description", "s.url",
+      ...(localized ? ["l.display_name", "l.short_description", "l.description"] : []),
+    ];
+    // Every word must match somewhere in the resource text. This also lets
+    // searches such as "h land" match names written as "H.Land".
+    where.push(`(${terms.map(() => `(${searchableFields.map((field) => `${field} LIKE ?`).join(" OR ")})`).join(" AND ")})`);
+    for (const term of terms) {
+      const like = `%${term.slice(0, 80)}%`;
+      params.push(...searchableFields.map(() => like));
+    }
   }
   if (options.categoryId) {
     where.push(`EXISTS (SELECT 1 FROM categories fc WHERE fc.id = ? ${publicOnly ? "AND fc.enabled = 1" : ""}

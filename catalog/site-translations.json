@@ -1678,5 +1678,113 @@
       "shortDescription": "A UK Christian mission with Chinese church information, Mandarin and Cantonese ministries, camps, and training.",
       "description": "Chinese Overseas Christian Mission (COCM) is a UK-registered Christian charity serving Chinese communities in the UK and Europe. Its website lists Chinese churches, Mandarin and Cantonese ministries, camps, and training. See its [mission page](https://www.cocm.org.uk/sc-4) and [statement of faith](https://www.cocm.org.uk/sc-1), or visit its [English website](https://www.cocm.org.uk/)."
     }
+  },
+  "h-land-church-search": {
+    "zh-Hant": {
+      "name": "H.Land 教會與機構查詢",
+      "shortDescription": "可按關鍵字查詢教會和基督教機構，並在「教會」和「組織」之間篩選。",
+      "description": "H.Land 的黃頁提供教會與機構查詢。你可以輸入名稱或地區關鍵字，再按「教會」或「組織」縮小範圍。本站收錄此查詢工具。到訪前請向堂會確認信仰告白、聚會時間及地點。"
+    },
+    "en": {
+      "name": "H.Land Church and Organization Directory",
+      "shortDescription": "Search for churches and Christian organizations by keyword or listing type.",
+      "description": "Use H.Land’s directory to search by name or location and filter by church or organization. Before visiting, confirm the church’s statement of faith, service times, and location with the congregation."
+    }
+  },
+  "omf-taiwan": {
+    "zh-Hant": {
+      "name": "中華基督教內地會",
+      "shortDescription": "海外基督使團在台灣的中文官網，可查閱東亞宣教、事工資訊與刊物。",
+      "description": "中華基督教內地會是海外基督使團（OMF International）在台灣的事工。官網以繁體中文介紹東亞各地的宣教事工，提供宣教故事、禱告資訊及會刊。可參閱[機構介紹與信仰聲明](https://omf.org/tw/about-us/)，也可前往[國際英文站](https://omf.org/)。"
+    },
+    "en": {
+      "name": "OMF Taiwan",
+      "shortDescription": "OMF’s Taiwan website shares East Asian mission updates, prayer resources, and publications in Traditional Chinese.",
+      "description": "OMF Taiwan is the Taiwan ministry of OMF International. Its website introduces mission work across East Asia and offers mission stories, prayer updates, and publications in Traditional Chinese. See its [about page and statement of faith](https://omf.org/tw/about-us/) or visit the [international English website](https://omf.org/)."
+    }
+  },
+  "beloved-new-creation": {
+    "zh-Hant": {
+      "name": "新造的寶貝",
+      "shortDescription": "繁體中文聖經學習網站，提供圖解聖經、聖經地圖、歷史背景和靈修材料。",
+      "description": "新造的寶貝（Beloved New Creation）是一個繁體中文的聖經學習網站。可從圖解聖經入手，結合經文、地圖與歷史背景閱讀，也可瀏覽靈修、禱告和聖經英語學習材料。"
+    },
+    "en": {
+      "name": "Beloved New Creation",
+      "shortDescription": "A Traditional Chinese Bible learning site with illustrated overviews, maps, historical context, and devotionals.",
+      "description": "Beloved New Creation offers illustrated Bible overviews alongside Scripture, maps, and historical context. It also offers devotionals, prayer resources, and Bible-based English learning materials."
+    }
+  },
+  "hsin-yi-friendship-presbyterian-church": {
+    "zh-Hant": {
+      "name": "台北信友堂",
+      "shortDescription": "台北長老會教會，提供聚會、團契、裝備課程、講道與教會消息。",
+      "description": "台北信友堂官網提供主日崇拜、團契生活、裝備課程、講道影音及教會消息。教會公開說明其福音派長老會立場，並陳述對三一神、耶穌基督道成肉身、受死與復活的信仰。可參閱[認識信友堂與信仰說明](https://www.hfpchurch.org.tw/%e9%97%9c%e6%96%bc%e4%bf%a1%e5%8f%8b%e5%a0%82/)。"
+    },
+    "en": {
+      "name": "Hsin-Yi Friendship Presbyterian Church in Taipei",
+      "shortDescription": "A Taipei Presbyterian church with worship, fellowship, classes, sermons, and church updates.",
+      "description": "The church website offers worship information, fellowship groups, training classes, sermons, and news. It describes its position as evangelical Presbyterian and states its beliefs concerning the triune God, Christ’s incarnation, death, and resurrection. See its [introduction and statement of faith](https://www.hfpchurch.org.tw/%e9%97%9c%e6%96%bc%e4%bf%a1%e5%8f%8b%e5%a0%82/)."
+    }
+  },
+  "yisila-expository-preaching": {
+    "zh-Hant": {
+      "name": "以斯拉釋經講道網",
+      "shortDescription": "按聖經卷冊和主題整理釋經講道、查經與講道訓練資料。",
+      "description": "以斯拉釋經講道網設有聖經卷冊索引、講章典藏、查經資料、釋經與講道方法、教會歷史及信徒見證等欄目。部分內容註明講員或作者，原文版權與轉載範圍請以各內容頁面說明為準。"
+    },
+    "en": {
+      "name": "Yisila Expository Preaching",
+      "shortDescription": "An index of Bible-based sermons, study resources, and preaching materials organized by book and topic.",
+      "description": "Yisila organizes Bible-book indexes, sermon archives, study resources, expository and preaching methods, church history, and testimonies. Individual pages identify authors or speakers where provided; consult each page for copyright and reuse terms."
+    }
+  },
+  "jingjie-christian-media": {
+    "zh-Hant": {
+      "name": "境界",
+      "shortDescription": "華語基督教媒體，提供信仰見證、人物訪談、時評、音訊與原創內容。",
+      "description": "《境界》持續發布華語文章、人物訪談、見證、信仰反思、家庭與社會議題內容，並提供播客、音訊及影片欄目。網站頁面標註內容版權；轉載或使用請遵循原站說明。"
+    },
+    "en": {
+      "name": "Jingjie Christian Media",
+      "shortDescription": "Chinese-language Christian media featuring testimonies, interviews, commentary, audio, and original articles.",
+      "description": "Jingjie publishes Chinese-language articles, interviews, testimonies, faith reflections, and family and social topics, along with podcast, audio, and video programs. Copyright notices appear on the website; follow the original site’s terms for reuse."
+    }
+  },
+  "hear-and-see-audio-publisher": {
+    "zh-Hant": {
+      "name": "聽見",
+      "shortDescription": "基督教有聲出版社，以普通話、粵語和閩南語分享生命故事與福音音訊。",
+      "description": "《聽見》基督教有聲出版社自述於2004年成立，是非營利福音機構，提供真實故事、網路電台和原創詩歌等音訊內容。其[信仰宣言](https://hearandsee.org/about/)涵蓋三一神、耶穌基督道成肉身、受死與復活等核心信仰。網站註明出版內容受版權保護，下載限個人聆聽或團契使用。"
+    },
+    "en": {
+      "name": "Hear and See",
+      "shortDescription": "A Christian audio publisher sharing life stories and gospel programs in Mandarin, Cantonese, and Taiwanese Hokkien.",
+      "description": "Hear and See describes itself as a nonprofit Christian audio publisher founded in 2004. It offers real-life stories, online radio, and original poetry. Its [statement of faith](https://hearandsee.org/about/) affirms the triune God and Christ’s incarnation, death, and resurrection. The site reserves copyright and limits downloads to personal or fellowship use."
+    }
+  },
+  "institute-advanced-studies-chinese-christianity": {
+    "zh-Hant": {
+      "name": "中華基督教高等研究院",
+      "shortDescription": "推動華語神學研究與教育，連結學術、神學院和教會牧養。",
+      "description": "中華基督教高等研究院關注華語神學研究和神學教育，官網介紹其學術平台、師資與教會服事目標，並發布研究中心、獎學金及相關活動資訊。可查看[研究院介紹](https://www.iasccglobal.org/about-us/)及各項目詳情。"
+    },
+    "en": {
+      "name": "Institute for Advanced Studies in Chinese Christianity",
+      "shortDescription": "Advancing Chinese-language theological research and education in connection with churches and seminaries.",
+      "description": "The Institute for Advanced Studies in Chinese Christianity presents its academic platform, theological education goals, research centers, scholarships, and related updates. See the [institute overview](https://www.iasccglobal.org/about-us/) for its stated vision and work."
+    }
+  },
+  "new-tibetan-bible": {
+    "zh-Hant": {
+      "name": "藏文聖經新譯本",
+      "shortDescription": "現代藏文聖經譯本，提供衛藏語、安多語和康巴語朗讀及手機應用。",
+      "description": "藏文聖經新譯本（New Tibetan Bible，NTB）以現代藏文翻譯，官網提供衛藏語、安多語和康巴語朗讀，以及 EPUB、PDF 和 Android 下載。也可前往 [iOS App Store](https://apps.apple.com/us/app/new-tibetan-bible/id1515160881)、[Google Play](https://play.google.com/store/apps/details?id=com.tibetanapp&hl=en_US) 或 [英文官網](https://new-tibetan-bible.com/)。官網介紹該譯本由藏族譯者翻譯，經過多次修訂、社區測試，並對照聖經原文審閱；電子版可在[下載頁](https://zho.new-tibetan-bible.com/free-downloads/)取得。"
+    },
+    "en": {
+      "name": "New Tibetan Bible",
+      "shortDescription": "A modern Tibetan Bible translation with audio in three Tibetan varieties and mobile apps.",
+      "description": "The New Tibetan Bible (NTB) is a modern literary Tibetan translation. Its Chinese portal offers audio in Central Tibetan, Amdo, and Kham, plus EPUB, PDF, and Android downloads. Get the [iOS app](https://apps.apple.com/us/app/new-tibetan-bible/id1515160881), [Google Play app](https://play.google.com/store/apps/details?id=com.tibetanapp&hl=en_US), or visit the [English website](https://new-tibetan-bible.com/). The site says Tibetan translators prepared the text through multiple revisions, community testing, and review against the biblical source languages. The [download page](https://zho.new-tibetan-bible.com/free-downloads/) provides digital editions."
+    }
   }
 }

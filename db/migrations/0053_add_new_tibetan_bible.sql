@@ -1,0 +1,14 @@
+-- Add the New Tibetan Bible, reviewed from its Chinese and English official sites.
+INSERT INTO sites (id, slug, name_zh, name_original, url, short_description, description, logo_path, image_path, category_id, google_play_url, app_store_url, position, created_at, updated_at)
+SELECT '153', 'new-tibetan-bible', '藏文圣经新译本', 'New Tibetan Bible (NTB)', 'https://zho.new-tibetan-bible.com/', '现代藏文圣经译本，提供卫藏语、安多语和康巴语朗读及手机应用。', '藏文圣经新译本（New Tibetan Bible，NTB）以现代藏文翻译，官网提供卫藏语、安多语和康巴语朗读，以及 EPUB、PDF 和 Android 下载。也可前往 [iOS App Store](https://apps.apple.com/us/app/new-tibetan-bible/id1515160881)、[Google Play](https://play.google.com/store/apps/details?id=com.tibetanapp&hl=en_US) 或 [英文官网](https://new-tibetan-bible.com/)。官网介绍该译本由藏族译者翻译，经过多次修订、社区测试，并对照圣经原文审阅；电子版可在[下载页](https://zho.new-tibetan-bible.com/free-downloads/)获取。', '/site-logos/new-tibetan-bible.png', '/site-images/new-tibetan-bible-cover.jpg', c.id, 'https://play.google.com/store/apps/details?id=com.tibetanapp&hl=en_US', 'https://apps.apple.com/us/app/new-tibetan-bible/id1515160881', 14, '2026-12-10 00:00:00', '2026-12-10 00:00:00' FROM categories c WHERE c.id = 1
+ON CONFLICT (slug) DO NOTHING;
+
+INSERT OR IGNORE INTO site_extra_categories (site_id, category_id)
+SELECT id, 5 FROM sites WHERE slug = 'new-tibetan-bible';
+
+INSERT OR IGNORE INTO site_tags (site_id, tag_id)
+SELECT sites.id, tags.id FROM sites CROSS JOIN tags WHERE sites.slug = 'new-tibetan-bible' AND tags.id IN (1, 3, 5, 11, 12, 14, 16, 17, 21);
+
+INSERT INTO site_translations (slug, locale, display_name, short_description, description) VALUES
+('new-tibetan-bible', 'zh-Hant', '藏文聖經新譯本', '現代藏文聖經譯本，提供衛藏語、安多語和康巴語朗讀及手機應用。', '藏文聖經新譯本（New Tibetan Bible，NTB）以現代藏文翻譯，官網提供衛藏語、安多語和康巴語朗讀，以及 EPUB、PDF 和 Android 下載。也可前往 [iOS App Store](https://apps.apple.com/us/app/new-tibetan-bible/id1515160881)、[Google Play](https://play.google.com/store/apps/details?id=com.tibetanapp&hl=en_US) 或 [英文官網](https://new-tibetan-bible.com/)。官網介紹該譯本由藏族譯者翻譯，經過多次修訂、社區測試，並對照聖經原文審閱；電子版可在[下載頁](https://zho.new-tibetan-bible.com/free-downloads/)取得。'),
+('new-tibetan-bible', 'en', 'New Tibetan Bible', 'A modern Tibetan Bible translation with audio in three Tibetan varieties and mobile apps.', 'The New Tibetan Bible (NTB) is a modern literary Tibetan translation. Its Chinese portal offers audio in Central Tibetan, Amdo, and Kham, plus EPUB, PDF, and Android downloads. Get the [iOS app](https://apps.apple.com/us/app/new-tibetan-bible/id1515160881), [Google Play app](https://play.google.com/store/apps/details?id=com.tibetanapp&hl=en_US), or visit the [English website](https://new-tibetan-bible.com/). The site says Tibetan translators prepared the text through multiple revisions, community testing, and review against the biblical source languages. The [download page](https://zho.new-tibetan-bible.com/free-downloads/) provides digital editions.');
