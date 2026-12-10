@@ -9,7 +9,9 @@ import { AdminAuthForm } from "@/components/admin-auth-form";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { catalogReturn, defaultLocale, localePath, splitLocalePath, type Locale } from "@/lib/i18n/locales";
 import { brandName, publicText } from "@/lib/i18n/messages";
-import { resourceName } from "@/lib/i18n/resource-name";
+import { resourcePageTitle } from "@/lib/i18n/resource-name";
+import { categoryPagePath } from "@/lib/category-pages";
+import { CategoryDirectory, CategoryPage } from "./category-page";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import type { SiteDetail } from "@/lib/types";
 import type { InitialPage } from "./types";
@@ -73,16 +75,20 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
     };
   }, [isDetail, page.kind, locale]);
 
-  useEffect(() => { if (isDetail && site) document.title = `${resourceName(site)} · ${brandName(settings.siteName, locale)}`; }, [isDetail, site, settings.siteName, locale]);
+  useEffect(() => { if (isDetail && site) document.title = resourcePageTitle(site, brandName(settings.siteName, locale)); }, [isDetail, site, settings.siteName, locale]);
 
   if (page.kind === "admin") {
     const loading = <main className="detail-state" aria-busy="true" />;
     return browser ? <Suspense fallback={loading}><AdminPage siteName={settings.siteName} /></Suspense> : loading;
   }
-  if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} refreshOnMount />;
+  if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} refreshOnMount
+    categoryDirectory={<CategoryDirectory categories={categories} locale={locale} />} />;
+  if (page.kind === "category") return <CategoryPage category={page.category} categories={categories} sites={page.sites}
+    settings={settings} locale={locale} navigate={router.push} />;
   if (page.kind === "about") return <AboutContent settings={settings} />;
   if (page.kind === "login") return <AdminAuthForm mode="login" siteName={settings.siteName} moderationOnly passwordChanged={search.get("passwordChanged") === "1"} />;
-  if (site && !error) return <SiteDetailClient initialSite={site} categories={categories} returnTo={returnTo} settings={settings} refreshInClient={false} />;
+  if (site && !error) return <SiteDetailClient initialSite={site} categories={categories} returnTo={returnTo} settings={settings} refreshInClient={false}
+    categoryHref={(id) => categories.some((category) => category.id === id) ? categoryPagePath(id, locale) : null} />;
   return <div className="detail-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={0}
       onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}

@@ -18,12 +18,13 @@ import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import { mainlandAccessLabels } from "@/lib/site-status";
 import type { Category, SiteDetail, SiteSettings } from "@/lib/types";
 
-export function SiteDetailClient({ initialSite, categories, returnTo, settings, refreshInClient = true }: {
+export function SiteDetailClient({ initialSite, categories, returnTo, settings, refreshInClient = true, categoryHref }: {
   initialSite: SiteDetail;
   categories: Category[];
   returnTo: string;
   settings: SiteSettings;
   refreshInClient?: boolean;
+  categoryHref?: (id: number) => string | null;
 }) {
   const locale = useLocale();
   const t = usePublicText();
@@ -32,6 +33,8 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
   const site = updatedSite?.updatedAt === initialSite.updatedAt ? updatedSite : initialSite;
   const { slug } = initialSite;
   const name = resourceName(site);
+  const primaryCategoryHref = categoryHref?.(site.category.id);
+  const categoryLabel = <><CategoryIcon name={site.category.icon} size={17} />{t(site.category.name)}</>;
   const original = secondaryName(site);
 
   useLayoutEffect(markCatalogDetail, [slug]);
@@ -86,7 +89,9 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
             {site.logoPath ? <img src={site.logoPath} alt="" /> : <span>{name.slice(0, 1)}</span>}
           </div>
           <div className="detail-heading">
-            <span className="detail-category"><CategoryIcon name={site.category.icon} size={17} />{t(site.category.name)}</span>
+            {primaryCategoryHref
+              ? <Link className="detail-category" href={primaryCategoryHref}>{categoryLabel}</Link>
+              : <span className="detail-category">{categoryLabel}</span>}
             <h1>{name}</h1>
             {original && <h2>{original}</h2>}
             <p>{site.shortDescription}</p>
@@ -134,9 +139,12 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
               <h2 id="detail-tags-heading" className="detail-side-card-title">
                 <Tags size={18} aria-hidden="true" />{t("分类与标签")}</h2>
               <div className="detail-tags">
-                {site.categories.map((category) => (
-                  <span key={category.id} style={{ borderColor: category.color, color: category.color }}>{t(category.name)}</span>
-                ))}
+                {site.categories.map((category) => {
+                  const href = categoryHref?.(category.id);
+                  const style = { borderColor: category.color, color: category.color };
+                  return href ? <Link key={category.id} href={href} style={style}>{t(category.name)}</Link>
+                    : <span key={category.id} style={style}>{t(category.name)}</span>;
+                })}
                 {site.tags.map((tag) => <span key={tag.id}>{t(tag.name)}</span>)}
               </div>
             </section>

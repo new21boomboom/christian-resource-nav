@@ -1,0 +1,9 @@
+-- Add Evangelical Focus, an English-language European evangelical news and opinion site.
+INSERT INTO sites (id, slug, name_zh, name_original, url, short_description, description, logo_path, image_path, category_id, position, availability_status, mainland_access_status, featured, published, created_at, updated_at)
+SELECT 163, 'evangelical-focus', 'Evangelical Focus', 'Evangelical Focus', 'https://evangelicalfocus.com/', '面向欧洲的英文基督教新闻与评论，关注教会和社会议题。', 'Evangelical Focus 是 Areópago Protestante 旗下的欧洲英文新闻项目，提供欧洲时事新闻与评论，旨在连接福音派教会与社会。官网介绍其参考委员会由西班牙福音派联盟董事会组成，为项目管理提供建议。', '/site-logos/evangelical-focus.png', '/site-images/evangelical-focus.webp', c.id, 23, 'UNTESTED', 'UNTESTED', 0, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+FROM categories c WHERE c.id = 6 AND NOT EXISTS (SELECT 1 FROM sites WHERE slug = 'evangelical-focus');
+INSERT OR IGNORE INTO site_tags (site_id, tag_id) SELECT sites.id, tags.id FROM sites JOIN tags ON tags.id IN (3, 9, 12, 16, 17) WHERE sites.slug = 'evangelical-focus';
+INSERT INTO site_translations (slug, locale, display_name, short_description, description) VALUES
+('evangelical-focus', 'zh-Hant', 'Evangelical Focus', '面向歐洲的英文基督教新聞與評論，關注教會和社會議題。', 'Evangelical Focus 是 Areópago Protestante 旗下的歐洲英文新聞項目，提供歐洲時事新聞與評論，旨在連結福音派教會與社會。官網介紹其參考委員會由西班牙福音派聯盟董事會組成，為項目管理提供建議。'),
+('evangelical-focus', 'en', 'Evangelical Focus', 'English-language Christian news and opinion on European church and society.', 'Evangelical Focus is Areópago Protestante’s English-language news project for Europe. It covers current affairs, churches, and society, aiming to build bridges between evangelical churches and the wider public. Its About page says the Spanish Evangelical Alliance’s board serves as the project’s reference committee.')
+ON CONFLICT (slug, locale) DO UPDATE SET display_name=excluded.display_name, short_description=excluded.short_description, description=excluded.description;

@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n/locales";
-import type { Category, SiteDetail, SiteSettings, TagGroup } from "@/lib/types";
+import type { Category, SiteCardData, SiteDetail, SiteSettings, TagGroup } from "@/lib/types";
 import type { CatalogResults } from "@/lib/catalog-history";
 
 export interface Snapshot {
@@ -9,6 +9,7 @@ export interface Snapshot {
   results: CatalogResults;
 }
 
-export type Page = { kind: "home" | "about" | "login" | "detail-fallback" | "admin" } | { kind: "detail"; site: SiteDetail };
+export type Page = { kind: "home" | "about" | "login" | "detail-fallback" | "admin" } | { kind: "detail"; site: SiteDetail }
+  | { kind: "category"; category: Category; sites: SiteCardData[] };
 
 export type InitialPage = { snapshot: Snapshot; page: Page; locale: Locale };

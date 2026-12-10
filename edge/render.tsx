@@ -2,7 +2,8 @@ import { renderToString } from "react-dom/server";
 import { publicOrigin } from "@/lib/public-origin";
 import { defaultLocale, localePath, locales } from "@/lib/i18n/locales";
 import { brandName, catalogDescription, publicText } from "@/lib/i18n/messages";
-import { resourceName } from "@/lib/i18n/resource-name";
+import { resourcePageTitle } from "@/lib/i18n/resource-name";
+import { categoryPagePath, categoryPageTitle } from "@/lib/category-pages";
 import { PageView } from "./page";
 import type { InitialPage } from "./types";
 
@@ -13,14 +14,14 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
   const { locale, page, snapshot } = initial;
   const name = brandName(snapshot.settings.siteName, locale);
   const t = publicText(locale);
-  const title = page.kind === "detail" ? `${resourceName(page.site)} · ${name}`
+  const title = page.kind === "detail" ? resourcePageTitle(page.site, name)
+    : page.kind === "category" ? `${categoryPageTitle(page.category.id, locale) ?? t(page.category.name)}｜${name}`
     : page.kind === "about" ? `${t("关于本站")} · ${name}`
     : page.kind === "admin" || page.kind === "login" ? `管理后台 · ${name}`
     : page.kind === "home" ? `${name}｜${t("基督教资源导航")}` : name;
-  const description = initial.page.kind === "detail"
-    ? initial.page.site.shortDescription
-    : t(catalogDescription);
-  const path = page.kind === "home" ? "/" : page.kind === "about" ? "/about" : page.kind === "detail" ? `/sites/${page.site.slug}` : null;
+  const description = page.kind === "detail" ? page.site.shortDescription
+    : page.kind === "category" ? t(page.category.description) : t(catalogDescription);
+  const path = page.kind === "home" ? "/" : page.kind === "about" ? "/about" : page.kind === "detail" ? `/sites/${page.site.slug}` : page.kind === "category" ? categoryPagePath(page.category.id) : null;
   const alternates = path ? [
     `<link rel="canonical" href="${publicOrigin}${escape(localePath(path, locale))}">`,
     ...locales.map((lang) => `<link rel="alternate" hreflang="${lang}" href="${publicOrigin}${escape(localePath(path, lang))}">`),

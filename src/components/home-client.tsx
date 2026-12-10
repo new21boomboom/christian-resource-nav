@@ -27,12 +27,13 @@ async function getData<T>(url: string, signal: AbortSignal): Promise<{ data: T; 
 const getServerSnapshot = () => undefined;
 const mainlandFilterOptions = ["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "OTHER"] as const;
 
-export function HomeClient({ settings, categories, tagGroups, initialResults, refreshOnMount = false }: {
+export function HomeClient({ settings, categories, tagGroups, initialResults, refreshOnMount = false, categoryDirectory }: {
   settings: SiteSettings;
   categories: Category[];
   tagGroups: TagGroup[];
   initialResults: CatalogResults;
   refreshOnMount?: boolean;
+  categoryDirectory?: React.ReactNode;
 }) {
   const locale = useLocale();
   const t = usePublicText();
@@ -392,6 +393,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/api/v1/openapi">{t("开放API")}</a><a href={localePath("/about", locale)}>{t("关于本站")}</a>
         </div>
+        {categoryDirectory}
       </footer>
 
       <dialog

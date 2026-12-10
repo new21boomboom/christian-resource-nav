@@ -18,11 +18,13 @@ const db = await buildCatalogDatabase();
 const previousDb = globalThis.__christianNavDb;
 globalThis.__christianNavDb = db;
 try {
+  const { categoryPagePath } = await api.ssrLoadModule("/src/lib/category-pages.ts");
   const { renderPage } = await api.ssrLoadModule("/edge/render.tsx");
   const { locales, defaultLocale } = await api.ssrLoadModule("/src/lib/i18n/locales.ts");
   const { catalogPageSize, homeSiteListParams } = await api.ssrLoadModule("/src/lib/site-list-params.ts");
   const { getSettings, getCategories, getTagGroups, listSiteCards, getPublicSiteJson } = await api.ssrLoadModule("/src/lib/repositories/catalog.ts");
   const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
+  const categoryPaths = [];
   for (const locale of locales) {
     const translated = locale === defaultLocale ? undefined : locale;
     const segment = translated?.toLowerCase();
@@ -48,6 +50,19 @@ try {
         save("admin.html", { kind: "admin" }), save("admin/login.html", { kind: "login" }),
       ]))] : []),
     ]);
+    await mkdir(new URL(`${base}categories/`, out), { recursive: true });
+    for (const category of categories) {
+      const path = categoryPagePath(category.id, locale);
+      if (!path) continue;
+      const options = { ...list, categoryId: category.id };
+      const firstPage = await listSiteCards(options);
+      const sites = [...firstPage.items];
+      for (let page = 2; page <= firstPage.totalPages; page++) {
+        sites.push(...(await listSiteCards({ ...options, page })).items);
+      }
+      await save(`${path.slice(1)}.html`, { kind: "category", category, sites });
+      categoryPaths.push(path);
+    }
     for (const { slug } of entries) {
       const site = await getPublicSiteJson(slug, translated);
       if (!site) throw new Error(`Missing visible resource ${slug}`);
@@ -55,7 +70,7 @@ try {
     }
     console.log(`Rendered ${locale} homepage, about, and ${entries.length} resources.`);
   }
-  const pages = ["/admin", "/admin/login", "/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about"];
+  const pages = ["/admin", "/admin/login", "/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about", ...categoryPaths];
   await writeFile(new URL("_headers", out), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n${pages.map((path) => `${path}\n  Cache-Control: public, max-age=0, must-revalidate\n`).join("")}`);
 } finally {
   globalThis.__christianNavDb = previousDb;

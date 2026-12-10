@@ -9,13 +9,14 @@ import { mainlandAccessLabels } from "@/lib/site-status";
 import type { SiteCardData } from "@/lib/types";
 
 
-export function SiteCard({ site, returnTo = "/", eagerLogo = false, onOpen }: { site: SiteCardData; returnTo?: string; eagerLogo?: boolean; onOpen?: (href: string) => void }) {
+export function SiteCard({ site, returnTo, showStatus = true, eagerLogo = false, onOpen }: { site: SiteCardData; returnTo?: string; showStatus?: boolean; eagerLogo?: boolean; onOpen?: (href: string) => void }) {
   const locale = useLocale();
   const t = usePublicText();
   const name = resourceName(site);
   const original = secondaryName(site);
   const categoryColor = site.categories[0]?.color ?? "#087185";
-  const href = `${localePath(`/sites/${site.slug}`, locale)}?from=${encodeURIComponent(returnTo)}`;
+  const path = localePath(`/sites/${site.slug}`, locale);
+  const href = returnTo ? `${path}?from=${encodeURIComponent(returnTo)}` : path;
   return (
     <Link href={href} prefetch={false} onNavigate={() => onOpen?.(href)} className="site-card">
       {site.featured && <span className="featured-ribbon"><Sparkles size={13} />{t("推荐")}</span>}
@@ -34,7 +35,7 @@ export function SiteCard({ site, returnTo = "/", eagerLogo = false, onOpen }: { 
         {site.categories.map((category) => <span key={category.id} className="mini-tag category-tag" style={{ color: category.color }}>{t(category.name)}</span>)}
         {site.tags.slice(0, 4).map((tag) => <span className="mini-tag" key={tag.id}>{t(tag.name)}</span>)}
       </div>
-      <footer className="site-card-footer">
+      {showStatus && <footer className="site-card-footer">
         <HealthIndicator site={site} compact />
         <span className="mainland-access-label">
           {site.mainlandAccessStatus !== "UNTESTED" && (
@@ -42,7 +43,7 @@ export function SiteCard({ site, returnTo = "/", eagerLogo = false, onOpen }: { 
           )}
           {t(mainlandAccessLabels[site.mainlandAccessStatus])}
         </span>
-      </footer>
+      </footer>}
     </Link>
   );
 }

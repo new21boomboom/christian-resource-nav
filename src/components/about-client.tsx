@@ -41,27 +41,27 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
         <article>
           <SearchCheck aria-hidden="true" />
           <h2>{t("找到需要的资源")}</h2>
-          <p>{t("你可以按分类和语言慢慢浏览，也可以直接搜索。想查一段经文、为小组找一门课程，或找一首熟悉的诗歌，都可以从这里开始。")}</p>
+          <p>{t("按分类浏览，或搜索经文、课程和诗歌。")}</p>
         </article>
         <article>
           <ShieldCheck aria-hidden="true" />
           <h2>{t("出发前看一眼")}</h2>
-          <p>{t("资源卡片标有最近一次探测的结果和时间，并单独标注可否直连。探测反映当时的网络，实际体验会因你所在的地方和网络而异。")}</p>
+          <p>{t("查看网站在线状态和大陆直连标注；实际访问情况因网络而异。")}</p>
         </article>
         <article>
           <ExternalLink aria-hidden="true" />
           <h2>{t("前往兄弟网站")}</h2>
-          <p>{t("你可以先在详情页读一读介绍，再点链接到兄弟网站继续浏览。课程、文章、音视频和软件下载都可以在兄弟网站找到。")}</p>
+          <p>{t("先看资源介绍，再前往兄弟网站浏览课程、文章或下载内容。")}</p>
         </article>
         <article>
           <HeartHandshake aria-hidden="true" />
           <h2>{t("把有帮助的资源分享出去")}</h2>
-          <p>{t("我们会继续整理和维护链接。愿你在这里找到一点帮助，也愿你把用得上的资源分享给有需要的人。")}</p>
+          <p>{t("我们持续整理链接，愿你找到所需，也把有帮助的资源分享出去。")}</p>
         </article>
       </section>
       <section className="about-note">
         <h2>{t("愿我们彼此扶持")}</h2>
-        <p>{t("这些链接来自不同的教会、机构和作者。愿你带着分辨的心阅读，按自己的需要选用，也把领受的鼓励带给身边的人。")}</p>
+        <p>{t("前方的道路依旧艰难险阻，我们没有为战损的弟兄过多的停留，也没有忘记为他们祷告。“我差你们去，如同羊进入狼群，所以你们要灵巧像蛇，驯良像鸽子。”——马太福音 10:16")}</p>
         <Scripture reference={scripture.encourage[1]}>{scripture.encourage[0]}</Scripture>
       </section>
     </main>

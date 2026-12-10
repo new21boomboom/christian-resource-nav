@@ -2,12 +2,12 @@
   "youversion-bible": {
     "zh-Hant": {
       "name": "聖經",
-      "shortDescription": "支援多語言譯本、讀經計劃和有聲聖經的綜合平臺。",
+      "shortDescription": "YouVersion 的網頁版與聖經 App 提供中文等多語譯本、讀經計畫及有聲聖經。",
       "description": "YouVersion 提供網頁版和移動端聖經閱讀，包含中文在內的多種語言譯本、讀經計劃、書籤與音訊功能。大陸使用者僅可透過網頁訪問。"
     },
     "en": {
       "name": "YouVersion Bible",
-      "shortDescription": "Multilingual Bible reading, audio, and reading plans.",
+      "shortDescription": "Read and listen to the Bible in Chinese and other languages on YouVersion’s website or app, with reading plans.",
       "description": "Read the Bible on the web or in the app with translations in many languages, including Chinese. YouVersion also offers audio, bookmarks, and reading plans."
     }
   },
@@ -134,12 +134,12 @@
   "logos-bible-software": {
     "zh-Hant": {
       "name": "Logos 聖經軟體",
-      "shortDescription": "整合聖經、原文工具、註釋書和神學圖書的研經平臺。",
+      "shortDescription": "Logos 提供中文研經資源、聖經原文工具與註釋，可在網頁、電腦與手機上使用。",
       "description": "Logos 提供網頁、桌面與移動端研經工具，可購買和管理大量電子神學圖書，部分基礎功能免費。"
     },
     "en": {
       "name": "Logos Bible Study Platform",
-      "shortDescription": "Bible software with original-language tools, commentaries, and books.",
+      "shortDescription": "Study the Bible on web, desktop, or mobile with Logos, using Chinese resources, original-language tools, and commentaries.",
       "description": "Logos offers web, desktop, and mobile study tools. You can buy and manage a theological library, and basic features are free."
     }
   },
@@ -182,13 +182,13 @@
   "christianity-today": {
     "zh-Hant": {
       "name": "今日基督教",
-      "shortDescription": "報道全球教會、文化、信仰與公共議題的英文媒體。",
-      "description": "Christianity Today 提供新聞、評論、專題、播客和教會資源，部分文章需要訂閱。"
+      "shortDescription": "以簡體中文報道全球教會、文化、信仰與公共議題。",
+      "description": "《今日基督教》簡體中文網站提供基督教新聞、評論與專題內容。"
     },
     "en": {
-      "name": "Christianity Today",
-      "shortDescription": "English-language coverage of churches, culture, and public life.",
-      "description": "Find news, commentary, features, podcasts, and church resources. Some articles require a subscription."
+      "name": "Christianity Today 简体中文",
+      "shortDescription": "Simplified Chinese coverage of global church, culture, faith, and public issues.",
+      "description": "The Simplified Chinese edition of Christianity Today publishes Christian news, commentary, and features."
     }
   },
   "christian-post": {
@@ -231,12 +231,12 @@
     "zh-Hant": {
       "name": "讚美之泉",
       "shortDescription": "華語敬拜音樂事工，提供詩歌目錄、專輯與敬拜活動資訊。",
-      "description": "讚美之泉官方站點可瀏覽其華語敬拜作品、專輯、音樂事工與活動。配套應用的下載入口來自事工官網。\n\n[讚美之泉兒童事工](https://children.sop.org/svca)，可檢視兒童敬拜詩歌、專輯和活動。"
+      "description": "讚美之泉官方站點可瀏覽其華語敬拜作品、專輯、音樂事工與活動。配套應用的下載入口來自事工官網。\n\n[讚美之泉兒童事工](https://children.sop.org/svca)，可檢視兒童敬拜詩歌、專輯和活動。可觀看公開的詩歌影片；歌譜、部分單曲和伴唱音軌在商城銷售。"
     },
     "en": {
       "name": "Stream of Praise",
       "shortDescription": "Chinese worship music, albums, and resources from Stream of Praise.",
-      "description": "Browse worship songs, recordings, albums, and ministry resources, including [Stream of Praise Children’s Ministry](https://children.sop.org/svca)."
+      "description": "Browse worship songs, recordings, albums, and ministry resources, including [Stream of Praise Children’s Ministry](https://children.sop.org/svca). Public song videos are available to watch; the store sells sheet music, selected tracks, and accompaniment recordings."
     }
   },
   "heavenly-melody": {
@@ -255,36 +255,36 @@
     "zh-Hant": {
       "name": "Hymnary 詩歌檔案",
       "shortDescription": "可按歌詞、曲調、作者和詩歌集查詢聖詩。",
-      "description": "Hymnary 整理不同版本的詩歌集、歌詞和曲調資料，可據此追查一首詩歌的來源和收錄版本。"
+      "description": "Hymnary 整理不同版本的詩歌集、歌詞和曲調資料，可據此追查一首詩歌的來源和收錄版本。可免費檢索聖詩，部分條目提供 PDF 樂譜或音訊；可換調的 FlexScore 樂譜和 Hymnary Pro 訂閱收費。"
     },
     "en": {
       "name": "Hymnary.org",
       "shortDescription": "Find hymns by lyrics, tune, author, or hymnal.",
-      "description": "Hymnary brings together hymn texts, tunes, and editions of hymnals. Use it to trace a song’s origin and publication history."
+      "description": "Hymnary brings together hymn texts, tunes, and editions of hymnals. Use it to trace a song’s origin and publication history. The hymn index is free to search and some entries include PDF scores or audio. Transposable FlexScores and Hymnary Pro subscriptions are paid."
     }
   },
   "getty-music": {
     "zh-Hant": {
       "name": "Getty Music 聖詩",
       "shortDescription": "Getty Music 的當代聖詩、專輯及會眾歌唱資源。",
-      "description": "在官網瀏覽 Getty Music 的歌曲、錄音和活動。部分作品另有樂譜與教會敬拜素材。"
+      "description": "在官網瀏覽 Getty Music 的歌曲、錄音和活動。部分作品另有樂譜與教會敬拜素材。可觀看官方公開的聖詩影片，樂譜和專輯可在商城購買。"
     },
     "en": {
       "name": "Getty Music",
       "shortDescription": "Contemporary hymns and resources for congregational singing.",
-      "description": "Explore Getty Music’s songs, recordings, and events. Sheet music and church worship materials accompany selected works."
+      "description": "Explore Getty Music’s songs, recordings, and events. Sheet music and church worship materials accompany selected works. Public hymn videos are available to watch, and sheet music and albums can be purchased from the store."
     }
   },
   "sovereign-grace-music": {
     "zh-Hant": {
       "name": "Sovereign Grace Music",
       "shortDescription": "可按專輯或歌曲查詢基督教敬拜音樂與相關資料。",
-      "description": "Sovereign Grace Music 彙集其創作的敬拜詩歌。歌曲頁可用於查閱歌詞、錄音和可獲得的譜例。"
+      "description": "Sovereign Grace Music 彙集其創作的敬拜詩歌。歌曲頁可用於查閱歌詞、錄音和可獲得的譜例。官網歌曲頁的樂譜可免費下載，部分錄音可另行購買。"
     },
     "en": {
       "name": "Sovereign Grace Music",
       "shortDescription": "Find worship music and materials by song or album.",
-      "description": "Browse original worship songs, with lyrics, recordings, and sheet music where available."
+      "description": "Browse original worship songs, with lyrics, recordings, and sheet music where available. Sheet music is free to download from song pages, and some recordings are available to purchase."
     }
   },
   "bible-hub": {
@@ -374,12 +374,12 @@
   "wedevote-bible": {
     "zh-Hant": {
       "name": "微讀聖經",
-      "shortDescription": "華語聖經閱讀應用，提供讀經計劃和有聲內容。",
+      "shortDescription": "微讀聖經是華語讀經 App，提供中文聖經譯本、讀經計畫與音訊。",
       "description": "微讀聖經的官方應用入口。可用譯本、讀經計劃和音訊內容可在產品官網或應用商店檢視。\n\n中國大陸使用者無法直接造訪微讀聖經官網。\n\n大陸可用安卓APP官方下載地址 v7.8.2：[安卓安裝包](https://d.abideapp.com/apk/wdbiblehd_website_7_8_2.apk)"
     },
     "en": {
       "name": "WeDevote Bible",
-      "shortDescription": "A Chinese Bible app with reading plans and audio.",
+      "shortDescription": "WeDevote is a Chinese Bible app with Chinese translations, reading plans, and Bible audio.",
       "description": "Check the product site or app store for translations, plans, and audio.\n\nUsers in mainland China cannot access the WeDevote Bible website directly.\n\nOfficial Android download for mainland China (v7.8.2): [Android installer](https://d.abideapp.com/apk/wdbiblehd_website_7_8_2.apk)."
     }
   },
@@ -711,12 +711,12 @@
     "zh-Hant": {
       "name": "新心音樂",
       "shortDescription": "新心音樂事工的官方頁面，彙集敬拜詩歌和專輯。",
-      "description": "官網提供專輯、音樂影片和串流平臺入口，也設有敬拜相關的培訓及資料欄目。"
+      "description": "官網提供專輯、音樂影片和串流平臺入口，也設有敬拜相關的培訓及資料欄目。網站提供可下載的歌詞投影資料，也出售詩歌本和專輯。"
     },
     "en": {
       "name": "New Heart Music Ministries",
       "shortDescription": "The official worship music site of New Heart Music Ministries.",
-      "description": "Browse albums, music videos, streaming links, and training resources for worship."
+      "description": "Browse albums, music videos, streaming links, and training resources for worship. Downloadable lyric slides are available, and the ministry sells songbooks and albums."
     }
   },
   "aizanmei": {
@@ -1785,6 +1785,138 @@
       "name": "New Tibetan Bible",
       "shortDescription": "A modern Tibetan Bible translation with audio in three Tibetan varieties and mobile apps.",
       "description": "The New Tibetan Bible (NTB) is a modern literary Tibetan translation. Its Chinese portal offers audio in Central Tibetan, Amdo, and Kham, plus EPUB, PDF, and Android downloads. Get the [iOS app](https://apps.apple.com/us/app/new-tibetan-bible/id1515160881), [Google Play app](https://play.google.com/store/apps/details?id=com.tibetanapp&hl=en_US), or visit the [English website](https://new-tibetan-bible.com/). The site says Tibetan translators prepared the text through multiple revisions, community testing, and review against the biblical source languages. The [download page](https://zho.new-tibetan-bible.com/free-downloads/) provides digital editions."
+    }
+  },
+  "xueshengshi": {
+    "zh-Hant": {
+      "name": "學聖詩",
+      "shortDescription": "華語四聲部聖詩練唱網站，提供分聲部示範、伴奏、五線譜和簡譜。",
+      "description": "「學聖詩」由幾位基督徒錄製四聲部合唱與各單聲部的演唱，方便教會詩班和個人跟唱練習。可從[聖詩目錄](https://www.xueshengshi.com/?cat=1)選歌，查閱四聲部五線譜、簡譜及部分聖詩的背景和靈修資料。配圖取自站內的[《親近，更親近》](https://www.xueshengshi.com/?p=20187)樂譜。"
+    },
+    "en": {
+      "name": "Xue Sheng Shi",
+      "shortDescription": "A Chinese-language hymn practice site with four-part recordings, accompaniment, and sheet music.",
+      "description": "Christian volunteers recorded hymns in four-part harmony and as individual vocal parts for choir and personal practice. Browse the [hymn index](https://www.xueshengshi.com/?cat=1) for staff notation, numbered notation, and background or devotional notes on selected hymns. The illustration is an excerpt from [Nearer, Still Nearer](https://www.xueshengshi.com/?p=20187)."
+    }
+  },
+  "meige": {
+    "zh-Hant": {
+      "name": "美歌網",
+      "shortDescription": "華語讚美詩歌試聽網站，可按專輯、歌手和詩歌分類瀏覽。",
+      "description": "美歌網彙集華語敬拜歌曲和聖詩，可按歌手或詩集瀏覽，也可在[專輯頁](http://www.jdjgq.com/album/)找歌試聽。網站說明，音樂來自網路蒐集和使用者上傳。配圖取自站內的[《佳美合唱專輯》](http://www.jdjgq.com/album/2000.htm)。"
+    },
+    "en": {
+      "name": "Meige Hymns",
+      "shortDescription": "A Chinese-language site for listening to hymns and worship music by album, artist, or collection.",
+      "description": "Browse Chinese hymns and worship songs by artist or collection, or listen from the [album directory](http://www.jdjgq.com/album/). The site says it collects music from the web and user uploads. The illustration is from the [Jiamei Choir album](http://www.jdjgq.com/album/2000.htm)."
+    }
+  },
+  "godgepu": {
+    "zh-Hant": {
+      "name": "基督教歌譜大全",
+      "shortDescription": "華語讚美詩歌樂譜庫，可查找簡譜、五線譜、和弦譜與歌詞。",
+      "description": "基督教歌譜大全整理華語聖詩和敬拜歌曲的樂譜，可按歌名搜尋，也可按詩集或作者瀏覽。網站設有使用者投稿入口，曲目頁提供不同形式的樂譜。配圖取自站內的[《當聖誕的鐘聲響起》](http://www.godgepu.cn/geren/67041.html)。"
+    },
+    "en": {
+      "name": "GodGepu Christian Sheet Music",
+      "shortDescription": "A Chinese-language worship music library with numbered notation, staff notation, chord charts, and lyrics.",
+      "description": "Search for hymns by title or browse by hymnal or songwriter. The site accepts user submissions and offers scores in several formats. The illustration is from [When the Christmas Bells Ring](http://www.godgepu.cn/geren/67041.html)."
+    }
+  },
+  "praisecharts": {
+    "zh-Hant": {
+      "name": "PraiseCharts 敬拜樂譜",
+      "shortDescription": "英文敬拜音樂平台，提供和弦譜、主旋律譜、樂團配器與多軌伴奏。",
+      "description": "PraiseCharts 是由 Ryan Dahl 創立的加拿大敬拜音樂出版平台，面向教會敬拜團隊、詩班和樂手。可按曲目查找[和弦譜](https://www.praisecharts.com/products/chord-charts)、[主旋律譜](https://www.praisecharts.com/products/lead-sheets)、[樂團配器](https://www.praisecharts.com/products/orchestrations)及[多軌伴奏](https://www.praisecharts.com/products/multi-tracks)。樂譜及音軌可按需購買。官網另有[免費樂譜精選](https://www.praisecharts.com/song-lists/download-free-christian-sheet-music)，可下載部分和弦譜、主旋律譜和鋼琴人聲譜。"
+    },
+    "en": {
+      "name": "PraiseCharts",
+      "shortDescription": "Worship sheet music, chord charts, orchestrations, and multitracks for church music teams.",
+      "description": "Founded by Ryan Dahl, this Canadian worship music publisher serves church worship teams, choirs, and musicians. Search for a song to find [chord charts](https://www.praisecharts.com/products/chord-charts), [lead sheets](https://www.praisecharts.com/products/lead-sheets), [orchestrations](https://www.praisecharts.com/products/orchestrations), and [multitracks](https://www.praisecharts.com/products/multi-tracks) available for purchase. The [free sheet music collection](https://www.praisecharts.com/song-lists/download-free-christian-sheet-music) offers selected chord charts, lead sheets, and piano-vocal scores at no cost."
+    }
+  },
+  "resound-worship": {
+    "zh-Hant": {
+      "name": "Resound Worship",
+      "shortDescription": "英國原創敬拜詩歌，提供免費主旋律譜與和弦譜，部分合唱譜和伴奏收費。",
+      "description": "Resound Worship 是英國敬拜歌曲創作團體，為教會會眾和敬拜團隊創作英文詩歌。歌曲頁提供免費主旋律譜和和弦譜，部分鋼琴譜、合唱編曲和伴奏音軌可另行購買。配圖為[《Doxecology》](https://www.resoundworship.org/projects/doxecology)計畫封面。"
+    },
+    "en": {
+      "name": "Resound Worship",
+      "shortDescription": "Original British worship songs with free lead sheets and chord charts.",
+      "description": "This British songwriting collective writes worship songs for congregations. Song pages offer free lead sheets and chord charts, with selected piano and choir arrangements and backing tracks for purchase. The illustration is from the [Doxecology project](https://www.resoundworship.org/projects/doxecology)."
+    }
+  },
+  "worshipcommons": {
+    "zh-Hant": {
+      "name": "WorshipCommons",
+      "shortDescription": "免費的英文敬拜曲庫，提供歌詞、可換調和弦譜及投影資料。",
+      "description": "ChurchApps 的 WorshipCommons 收錄公版聖詩與作者授權分享的敬拜歌曲，可查看歌詞、為和弦譜換調並匯出投影資料，部分曲目提供音訊。各首歌適用的條件可能不同，使用前可查看曲目頁和[授權說明](https://support.churchapps.org/docs/worship-commons/licenses-and-rights/)。"
+    },
+    "en": {
+      "name": "WorshipCommons",
+      "shortDescription": "A free worship song library with lyrics, transposable chord charts, and slides.",
+      "description": "ChurchApps' WorshipCommons features public-domain hymns and writer-shared worship songs. View lyrics, transpose chord charts, export slides, and listen to audio when available. Check each song page and the [licensing guide](https://support.churchapps.org/docs/worship-commons/licenses-and-rights/) for its terms."
+    }
+  },
+  "shigeben": {
+    "zh-Hant": {
+      "name": "詩歌本",
+      "shortDescription": "以歌譜為主的中文聖詩工具，收錄多地詩歌本，提供手機和電腦版本。",
+      "description": "詩歌本以歌譜為主、歌曲為輔，面向教會聚會和詩歌敬拜，已收錄多地詩歌本。官網下載頁提供 Android、HarmonyOS、iPhone/iPad、Windows 和 macOS 等版本；網站說明 iOS 版未上架中國大陸 App Store，並列出可用的安裝方式。請按裝置選擇版本並留意頁面說明。前往[詩歌本官方下載頁](https://appsky.icu/#/hymn)。"
+    },
+    "en": {
+      "name": "Shigeben Hymnbook",
+      "shortDescription": "A Chinese hymnbook tool with sheet music collections and mobile and desktop versions.",
+      "description": "Shigeben is a Chinese-language hymnbook and worship-song tool built around sheet music for church gatherings. Its download page lists Android, HarmonyOS, iPhone/iPad, Windows, and macOS versions. The site notes that the iOS app is not listed on the mainland China App Store and provides installation guidance. Choose the version for your device and follow the official instructions on the [download page](https://appsky.icu/#/hymn)."
+    }
+  },
+  "gospel-herald": {
+    "zh-Hant": {
+      "name": "基督日報",
+      "shortDescription": "面向華人讀者的基督教新聞媒體，報道教會、信仰與社會議題。",
+      "description": "基督日報是面向華人及全球基督教讀者的新聞媒體，提供教會新聞、信仰觀點和專題報道。官網介紹另有國際英文版，英文版可從其網站導覽訪問。"
+    },
+    "en": {
+      "name": "Gospel Herald",
+      "shortDescription": "Chinese Christian news covering churches, faith, and public issues.",
+      "description": "Gospel Herald serves Chinese-speaking Christian readers with church news, commentary, and features. Its website also identifies an international English edition, accessible through the site navigation."
+    }
+  },
+  "vine-media": {
+    "zh-Hant": {
+      "name": "葡萄樹傳媒",
+      "shortDescription": "香港基督教非牟利媒體，提供聖經入門、文章、節目與影音內容。",
+      "description": "葡萄樹傳媒自述為香港註冊的基督教非牟利機構，提供聖經入門、每日讀經、信仰文章、節目與影音內容。其網站也刊載關於聖靈恩賜、醫治及末世等特定靈恩取向主題，讀者可按自身教會傳統辨讀。"
+    },
+    "en": {
+      "name": "Vine Media",
+      "shortDescription": "A Hong Kong Christian nonprofit offering Bible introductions, articles, programs, and videos.",
+      "description": "Vine Media describes itself as a registered Hong Kong Christian nonprofit. Its site offers Bible introductions, daily readings, faith articles, programs, and videos, including content on charismatic topics such as spiritual gifts, healing, and end-times themes."
+    }
+  },
+  "evangelical-focus": {
+    "zh-Hant": {
+      "name": "Evangelical Focus",
+      "shortDescription": "面向歐洲的英文基督教新聞與評論，關注教會和社會議題。",
+      "description": "Evangelical Focus 是 Areópago Protestante 旗下的歐洲英文新聞項目，提供歐洲時事新聞與評論，旨在連結福音派教會與社會。官網介紹其參考委員會由西班牙福音派聯盟董事會組成，為項目管理提供建議。"
+    },
+    "en": {
+      "name": "Evangelical Focus",
+      "shortDescription": "English-language Christian news and opinion on European church and society.",
+      "description": "Evangelical Focus is Areópago Protestante’s English-language news project for Europe. It covers current affairs, churches, and society, aiming to build bridges between evangelical churches and the wider public. Its About page says the Spanish Evangelical Alliance’s board serves as the project’s reference committee."
+    }
+  },
+  "ortv": {
+    "zh-Hant": {
+      "name": "救世傳播協會（ORTV）",
+      "shortDescription": "台灣基督教非牟利媒體機構，提供廣播、影音、詩歌與信仰節目。",
+      "description": "基督教救世傳播協會（ORTV）自述於 1960 年在台北成立，是非牟利基督教媒體機構，以廣播、電視及網路內容向華人傳揚福音。官網提供節目、影音、詩歌與相關事工資訊，並設有英文頁面。"
+    },
+    "en": {
+      "name": "Overseas Radio and Television (ORTV) Inc.",
+      "shortDescription": "A Taiwanese Christian nonprofit offering broadcasts, videos, music, and faith programs.",
+      "description": "Overseas Radio and Television (ORTV) describes itself as a Christian nonprofit founded in Taipei in 1960. It uses radio, television, and online media to share Christian programming with Chinese-speaking audiences. Its website features programs, videos, music, ministry information, and English-language pages."
     }
   }
 }
