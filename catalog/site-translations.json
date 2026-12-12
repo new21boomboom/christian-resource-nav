@@ -1918,5 +1918,185 @@
       "shortDescription": "A Taiwanese Christian nonprofit offering broadcasts, videos, music, and faith programs.",
       "description": "Overseas Radio and Television (ORTV) describes itself as a Christian nonprofit founded in Taipei in 1960. It uses radio, television, and online media to share Christian programming with Chinese-speaking audiences. Its website features programs, videos, music, ministry information, and English-language pages."
     }
+  },
+  "hong-kong-baptist-theological-seminary": {
+    "zh-Hant": {
+      "name": "香港浸信會神學院",
+      "shortDescription": "創立於 1951 年，植根於浸信會傳統。",
+      "description": "創立於 1951 年，植根於浸信會傳統。官網提供神學學位、信徒神學教育、遙距課程和招生資訊。"
+    },
+    "en": {
+      "name": "Hong Kong Baptist Theological Seminary",
+      "shortDescription": "Baptist theological education and distance learning in Hong Kong.",
+      "description": "Founded in 1951, this Baptist seminary offers theological degrees, lay education and distance learning."
+    }
+  },
+  "evangel-seminary-hong-kong": {
+    "zh-Hant": {
+      "name": "播道神學院",
+      "shortDescription": "香港播道會傳統的神學院，重視釋經講道與牧養訓練。",
+      "description": "香港播道會傳統的神學院，重視釋經講道與牧養訓練。官網提供課程和招生資訊。"
+    },
+    "en": {
+      "name": "Evangel Seminary",
+      "shortDescription": "A Hong Kong seminary emphasizing preaching and pastoral training.",
+      "description": "A Hong Kong seminary in the Evangelical Free Church tradition, emphasizing expository preaching and pastoral training."
+    }
+  },
+  "christian-ministry-institute-hong-kong": {
+    "zh-Hant": {
+      "name": "牧職神學院",
+      "shortDescription": "1995 年成立的香港華語神學院，提供神學與教會事奉訓練。",
+      "description": "1995 年成立的香港華語神學院，提供神學與教會事奉訓練。官網公開信仰立場，涵蓋三位一體、基督代贖及復活。"
+    },
+    "en": {
+      "name": "Christian Ministry Institute",
+      "shortDescription": "Chinese-language theological education and ministry training in Hong Kong.",
+      "description": "Founded in Hong Kong in 1995, the institute offers theological education and ministry training for Chinese-speaking churches."
+    }
+  },
+  "ecclesia-theological-seminary": {
+    "zh-Hant": {
+      "name": "神召神學院",
+      "shortDescription": "位於香港屯門，屬神召會背景的五旬宗神學院。",
+      "description": "位於香港屯門，屬神召會背景的五旬宗神學院。官網介紹道學碩士等課程、招生及五旬宗研究中心。"
+    },
+    "en": {
+      "name": "Ecclesia Theological Seminary",
+      "shortDescription": "Pentecostal theological education in Tuen Mun, Hong Kong.",
+      "description": "A Pentecostal seminary in Tuen Mun, Hong Kong, affiliated with the Assemblies of God. Its website covers divinity programs, admissions and Pentecostal research."
+    }
+  },
+  "chinese-family-ministry": {
+    "zh-Hant": {
+      "name": "華人家庭事工",
+      "shortDescription": "提供華語聖經輔導線上課程、輔導工具及婚姻家庭資源。",
+      "description": "華人家庭事工（CFM）自 2018 年開展線上聖經輔導培訓，官網介紹了獲授權翻譯的聖經輔導課程，以及團隊自製的華語課程。讀者也可查閱婚姻家庭文章和輔導工具。"
+    },
+    "en": {
+      "name": "Chinese Family Ministry (CFM)",
+      "shortDescription": "Chinese-language biblical counseling courses, counseling tools, and marriage and family resources.",
+      "description": "Chinese Family Ministry (CFM) has offered online biblical counseling training since 2018. Its website describes courses translated with permission alongside its own Chinese-language courses, and offers counseling tools and articles on marriage and family."
+    }
+  },
+  "china-reformed-theological-seminary": {
+    "zh-Hant": {
+      "name": "改革宗神學院",
+      "shortDescription": "在臺北研習聖經、改革宗神學與教會牧養。",
+      "description": "學院以改革宗信條為教學基礎，提供道學碩士、神學碩士等課程。可在官網查看各學期的開課計畫、密集課程與遠距修課安排。"
+    },
+    "en": {
+      "name": "China Reformed Theological Seminary (CRTS)",
+      "shortDescription": "Reformed theology, biblical studies and ministry training in Taipei.",
+      "description": "CRTS teaches from the Reformed confessions. Explore its Master of Divinity and Master of Theology programs, course schedules, intensive classes and distance study options."
+    }
+  },
+  "china-evangelical-seminary": {
+    "zh-Hant": {
+      "name": "中華福音神學院",
+      "shortDescription": "臺灣福音派神學院，提供華語碩博士課程和延伸教育。",
+      "description": "中華福音神學院簡稱華神。官網列出各學科的課程與招生要求，也可查閱華神期刊、牧刊和神學延伸教育資訊。"
+    },
+    "en": {
+      "name": "China Evangelical Seminary (CES)",
+      "shortDescription": "Graduate programs and extension studies at an evangelical seminary in Taiwan.",
+      "description": "China Evangelical Seminary publishes program and admissions information for its graduate and extension courses. The website also links to its theological and pastoral journals."
+    }
+  },
+  "dallas-theological-seminary": {
+    "zh-Hant": {
+      "name": "達拉斯神學院",
+      "shortDescription": "達拉斯神學院中文課程、學位申請與免費線上學習入口。",
+      "description": "中文課程頁面列出學位要求、修課方式和入學申請資訊。想先了解課程內容的讀者，可以從[達拉斯神學院免費中文課程](https://xuexi.dts.edu/)開始。"
+    },
+    "en": {
+      "name": "Dallas Theological Seminary (DTS)",
+      "shortDescription": "Chinese-language degree programs and free online courses from DTS.",
+      "description": "The Chinese programs page explains degree requirements, study formats and admissions. You can also explore [free Chinese courses from DTS](https://xuexi.dts.edu/)."
+    }
+  },
+  "logos-evangelical-seminary": {
+    "zh-Hant": {
+      "name": "正道福音神學院",
+      "shortDescription": "美國華語神學院，提供實體、網路與混合式神學教育。",
+      "description": "正道福音神學院為華人教會培養牧者與事奉同工。官網介紹學位課程、網路校園及招生資訊，方便在職學員了解不同修課方式。"
+    },
+    "en": {
+      "name": "Logos Evangelical Seminary (LES)",
+      "shortDescription": "Chinese-language seminary programs on campus, online and in hybrid formats.",
+      "description": "Logos Evangelical Seminary prepares pastors and ministry workers for Chinese-speaking churches. Its website introduces degree options, the online campus and admissions."
+    }
+  },
+  "midwestern-baptist-theological-seminary": {
+    "zh-Hant": {
+      "name": "美中西浸信會神學院",
+      "shortDescription": "美國美南浸信會背景的神學院，開設普通話線上學位課程。",
+      "description": "美中西浸信會神學院位於美國密蘇里州堪薩斯城。華語項目頁面介紹中文授課的學位、課程安排與申請要求。"
+    },
+    "en": {
+      "name": "Midwestern Baptist Theological Seminary (MBTS)",
+      "shortDescription": "Online Mandarin programs at a Southern Baptist seminary in the United States.",
+      "description": "Based in Kansas City, Missouri, Midwestern offers theological education in Mandarin. Its Mandarin Studies page covers degrees, course arrangements and application requirements."
+    }
+  },
+  "canadian-chinese-school-of-theology-toronto": {
+    "zh-Hant": {
+      "name": "加拿大華人神學院多倫多校",
+      "shortDescription": "多倫多華語神學教育，以普通話授課為主，部分課程使用粵語。",
+      "description": "加神多倫多校提供道學碩士、神學研究碩士及基督教研究文憑等課程。可在[天道大學課程頁](https://www.tyndale.ca/seminary/programs/canadian-chinese-school-theology-toronto-ccstt-programs)查閱合作項目的授課語言和學位說明。"
+    },
+    "en": {
+      "name": "Canadian Chinese School of Theology Toronto (CCSTT)",
+      "shortDescription": "Mandarin and Cantonese theological education in Toronto.",
+      "description": "CCSTT offers graduate programs and a diploma in Christian studies. [Tyndale University](https://www.tyndale.ca/seminary/programs/canadian-chinese-school-theology-toronto-ccstt-programs) describes the partnership and the teaching languages, primarily Mandarin with some Cantonese courses."
+    }
+  },
+  "chinese-theological-college-australia": {
+    "zh-Hant": {
+      "name": "澳洲華人教牧神學院",
+      "shortDescription": "澳洲跨宗派華語神學院，提供教牧訓練和普通話網路課程。",
+      "description": "學院以華福會的信仰宣言為依據，認信使徒信經。官網提供課程介紹、入學條件和中文網路學習說明，學員可了解講義、錄播和討論安排。"
+    },
+    "en": {
+      "name": "Chinese Theological College Australia (CTCA)",
+      "shortDescription": "Interdenominational ministry training and Mandarin online study in Australia.",
+      "description": "CTCA affirms the Apostles’ Creed. Its website outlines theological programs, entry requirements and online study with Chinese notes, recorded lectures and discussions."
+    }
+  },
+  "baptist-theological-seminary-singapore": {
+    "zh-Hant": {
+      "name": "新加坡浸信會神學院",
+      "shortDescription": "新加坡浸信會聯會屬下的神學院，提供華語與英語神學教育。",
+      "description": "學院為教會培養牧者及事奉同工。簡體中文官網介紹課程、申請條件、校園生活，並分別列出新加坡本地及國際學生的入學須知。"
+    },
+    "en": {
+      "name": "Baptist Theological Seminary, Singapore (BTS)",
+      "shortDescription": "Chinese and English programs at Singapore’s Baptist Theological Seminary.",
+      "description": "Affiliated with the Singapore Baptist Convention, BTS trains pastors and ministry workers. Its Chinese website covers study options, campus life and admissions for local and international students."
+    }
+  },
+  "malaysia-baptist-theological-seminary": {
+    "zh-Hant": {
+      "name": "馬來西亞浸信會神學院",
+      "shortDescription": "馬來西亞浸信會神學院的中文神學遠距課程入口。",
+      "description": "中文遠距課程頁面介紹如何在所在地修讀神學。官網還提供宣教培訓、校內課程、學費及申請資訊，並公布學院採納的信仰宣言。"
+    },
+    "en": {
+      "name": "Malaysia Baptist Theological Seminary (MBTS)",
+      "shortDescription": "Chinese distance education at Malaysia Baptist Theological Seminary.",
+      "description": "The Chinese distance learning page explains options for studying theology from home. The seminary also publishes information on mission training, campus programs, fees, admissions and its statement of faith."
+    }
+  },
+  "seminari-theoloji-malaysia": {
+    "zh-Hant": {
+      "name": "馬來西亞神學院",
+      "shortDescription": "馬來西亞跨宗派神學院，提供中文神學延伸課程與線上講座。",
+      "description": "學院中文官網匯集校內課程、研究生課程和神學延伸教育資訊。讀者可查閱中文課程表、入學須知、線上講座及講師出版物。"
+    },
+    "en": {
+      "name": "Seminari Theoloji Malaysia (STM)",
+      "shortDescription": "Chinese extension courses and online lectures from Seminari Theoloji Malaysia.",
+      "description": "The Chinese site covers on-campus study, postgraduate programs and theological education by extension. It also lists Chinese course schedules, application procedures, online lectures and faculty publications."
+    }
   }
 }

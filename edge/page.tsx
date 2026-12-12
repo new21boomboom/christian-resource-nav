@@ -11,7 +11,7 @@ import { catalogReturn, defaultLocale, localePath, splitLocalePath, type Locale 
 import { brandName, publicText } from "@/lib/i18n/messages";
 import { resourcePageTitle } from "@/lib/i18n/resource-name";
 import { categoryPagePath } from "@/lib/category-pages";
-import { CategoryDirectory, CategoryPage } from "./category-page";
+import { CategoryPage } from "./category-page";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import type { SiteDetail } from "@/lib/types";
 import type { InitialPage } from "./types";
@@ -82,7 +82,7 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
     return browser ? <Suspense fallback={loading}><AdminPage siteName={settings.siteName} /></Suspense> : loading;
   }
   if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} refreshOnMount
-    categoryDirectory={<CategoryDirectory categories={categories} locale={locale} />} />;
+    categoryHref={(id) => categoryPagePath(id, locale)} />;
   if (page.kind === "category") return <CategoryPage category={page.category} categories={categories} sites={page.sites}
     settings={settings} locale={locale} navigate={router.push} />;
   if (page.kind === "about") return <AboutContent settings={settings} />;

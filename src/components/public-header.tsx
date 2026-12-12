@@ -18,6 +18,7 @@ export function PublicHeader({
   categories,
   selectedCategory,
   onCategory,
+  categoryHref,
 }: {
   name: string;
   initialSearchValue: string;
@@ -26,6 +27,7 @@ export function PublicHeader({
   categories: Category[];
   selectedCategory: number;
   onCategory: (categoryId: number) => void;
+  categoryHref?: (categoryId: number) => string | null;
 }) {
   const t = usePublicText();
   const [searchValue, setSearchValue] = useState(initialSearchValue);
@@ -60,20 +62,27 @@ export function PublicHeader({
       </div>
       <nav className="header-categories" aria-label={t("资源分类")}>
         <div className="header-category-scroll">
-          {categories.map((category, index) => (
-            <button
-              type="button"
-              key={category.id}
-              className={selectedCategory === category.id ? "header-category active" : "header-category"}
-              onClick={() => onCategory(category.id)}
-              aria-pressed={selectedCategory === category.id}
-              style={{ "--category-color": rainbowCategoryColors[index % rainbowCategoryColors.length] } as React.CSSProperties}
-            >
+          {categories.map((category, index) => {
+            const selected = selectedCategory === category.id;
+            const href = categoryHref?.(category.id);
+            const appearance = {
+              className: selected ? "header-category active" : "header-category",
+              style: { "--category-color": rainbowCategoryColors[index % rainbowCategoryColors.length] } as React.CSSProperties,
+            };
+            const content = <>
               <span><CategoryIcon name={category.icon} size={17} /></span>
               <strong>{t(category.name)}</strong>
               <small>{category.siteCount || 0}</small>
-            </button>
-          ))}
+            </>;
+            if (href) return <a key={category.id} href={href} {...appearance} aria-current={selected ? "true" : undefined}
+              onClick={(event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                onCategory(category.id);
+              }}>{content}</a>;
+            return <button key={category.id} type="button" {...appearance}
+              onClick={() => onCategory(category.id)} aria-pressed={selected}>{content}</button>;
+          })}
         </div>
       </nav>
     </header>
