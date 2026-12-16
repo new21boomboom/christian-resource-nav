@@ -236,7 +236,7 @@ npm run workers:dev -- --port 8789
 
 `wrangler.jsonc` 仅供本地模拟。需要测试登录和留言时，在被 Git 忽略的 `.dev.vars` 中提供 `SESSION_SECRET` 与 32 字节 base64url 格式的 `ADMIN_PASSWORD_PEPPER`，并用 `wrangler d1 execute DB --local` 导入测试管理员。`wrangler.static-staging.jsonc` 绑定隔离的 D1、R2 和探测队列。正式站每 5 分钟派发到期任务，每个网站的在线和大陆官网直连各每 24 小时检查一次。目录新增的已发布网站从下一次派发起进入首测队列。每批最多 16 个在线检查和 3 个大陆直连检查，后者共用一个大陆三节点对照任务，并复用每个网站 24 小时内的 Cloudflare 自动在线探测结果。静态测试站默认暂停探测，专项验收可临时启用相同的 `*/5 * * * *` 调度。旧 `wrangler.staging.jsonc` 部署用于 OpenNext 对照，不调度探测。
 
-正式站主域名是 `gracemap.link`。`aifamily.sbs` 的自定义域名绑定保留在 `wrangler.production.jsonc`，旧链接由单独的 `wrangler.legacy-redirect.jsonc` 路由拦截，保留原路径和查询参数后永久跳转。旧站 `robots.txt` 允许爬虫读取这些跳转，并指向新站点地图。修改跳转 Worker 后用 `npx wrangler deploy -c wrangler.legacy-redirect.jsonc` 发布。
+正式站主域名是 `gracemap.link`。`aifamily.sbs` 的自定义域名绑定保留在 `wrangler.production.jsonc`，旧链接由单独的 `wrangler.legacy-redirect.jsonc` 路由拦截，保留原路径和查询参数后永久跳转。同一跳转 Worker 还处理 `http://gracemap.link/*`，保留路径与查询并永久跳转到 HTTPS。主域名 HTTPS 请求不经过该跳转 Worker。旧站 `robots.txt` 允许爬虫读取这些跳转，并指向新站点地图。修改跳转 Worker 后用 `npx wrangler deploy -c wrangler.legacy-redirect.jsonc` 发布。
 
 ### 数据迁移
 

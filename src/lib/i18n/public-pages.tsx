@@ -1,8 +1,11 @@
+import { SuggestPage } from "@/components/suggest-page";
 import "server-only";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { HomeClient } from "@/components/home-client";
 import { AboutContent } from "@/components/about-client";
+import { FaithStatementContent } from "@/components/faith-statement-content";
+import { faithStatements } from "./faith-statement";
 import { SiteDetailClient } from "@/components/site-detail-client";
 import { publicOrigin } from "@/lib/public-origin";
 import { getPublicSettings } from "@/lib/public-settings";
@@ -23,9 +26,11 @@ export async function publicPageMetadata(locale: Locale, path: string, slug?: st
   const site = slug ? await detail(slug, locale) : null;
   return {
     title: site ? `${resourceName(site)} · ${name}`
+      : path === "/faith-statement" ? `${t("信仰声明")} · ${name}`
+      : path === "/submit" ? `${t("投稿")} · ${name}`
       : path === "/about" ? `${t("关于本站")} · ${name}`
       : path === "/" ? `${name}｜${t("基督教资源导航")}` : name,
-    description: site?.shortDescription ?? t(catalogDescription),
+    description: site?.shortDescription ?? (path === "/faith-statement" ? faithStatements[locale].introduction : t(catalogDescription)),
     alternates: {
       canonical: `${publicOrigin}${localePath(path, locale)}`,
       languages: Object.fromEntries([...locales.map((lang) => [lang, `${publicOrigin}${localePath(path, lang)}`]), ["x-default", `${publicOrigin}${path}`]]),
@@ -48,6 +53,14 @@ export async function publicHome(search: Search, locale: Locale) {
 
 export async function publicAbout() {
   return <AboutContent settings={await getPublicSettings()} />;
+}
+
+export async function publicSubmission() {
+  return <SuggestPage siteName={(await getPublicSettings()).siteName} />;
+}
+
+export async function publicFaithStatement() {
+  return <FaithStatementContent siteName={(await getPublicSettings()).siteName} />;
 }
 
 async function detail(slug: string, locale: Locale): Promise<SiteDetail | null> {

@@ -9,7 +9,7 @@ export interface Snapshot {
   results: CatalogResults;
 }
 
-export type Page = { kind: "home" | "about" | "login" | "detail-fallback" | "admin" } | { kind: "detail"; site: SiteDetail }
+export type Page = { kind: "home" | "about" | "faith-statement" | "submit" | "login" | "detail-fallback" | "admin" } | { kind: "detail"; site: SiteDetail }
   | { kind: "category"; category: Category; sites: SiteCardData[] };
 
 export type InitialPage = { snapshot: Snapshot; page: Page; locale: Locale };

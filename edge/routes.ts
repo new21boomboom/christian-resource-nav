@@ -1,3 +1,7 @@
+import * as AdminSuggestion from "@/app/api/admin/suggestions/[id]/route";
+import * as AdminSuggestions from "@/app/api/admin/suggestions/route";
+import * as SuggestionChallenge from "@/app/api/v1/suggestions/challenge/route";
+import * as Suggestions from "@/app/api/v1/suggestions/route";
 import { fail } from "@/lib/api";
 import * as AdminAuthLogin from "@/app/api/admin/auth/login/route";
 import * as AdminAuthLogout from "@/app/api/admin/auth/logout/route";
@@ -30,6 +34,10 @@ function route<P extends string>(path: P, handlers: object) {
 }
 
 const routes = [
+  route("/api/admin/suggestions/:id", AdminSuggestion),
+  route("/api/admin/suggestions", AdminSuggestions),
+  route("/api/v1/suggestions/challenge", SuggestionChallenge),
+  route("/api/v1/suggestions", Suggestions),
   route("/api/admin/auth/login", AdminAuthLogin),
   route("/api/admin/auth/logout", AdminAuthLogout),
   route("/api/admin/auth/password", AdminAuthPassword),

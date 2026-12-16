@@ -22,7 +22,7 @@
 .workspace-admin-brand > span { display: none; }
 .workspace-admin-brand .brand-icon { width: 36px; height: 36px; flex: 0 0 36px; }
 .workspace-admin-brand .brand-copy strong { font-size: 21px; white-space: nowrap; }
-.workspace-admin-nav { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.workspace-admin-nav { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .workspace-admin-nav button, .workspace-admin-account > * {
   display: flex;
   align-items: center;

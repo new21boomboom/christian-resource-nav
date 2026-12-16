@@ -45,6 +45,8 @@ try {
     await Promise.all([
       save(segment ? `${segment}.html` : "index.html", { kind: "home" }, snapshot),
       save(`${base}about.html`, { kind: "about" }),
+      save(`${base}submit.html`, { kind: "submit" }),
+      save(`${base}faith-statement.html`, { kind: "faith-statement" }),
       save(`${detailDir}fallback.html`, { kind: "detail-fallback" }),
       ...(!segment ? [mkdir(new URL("admin/", out), { recursive: true }).then(() => Promise.all([
         save("admin.html", { kind: "admin" }), save("admin/login.html", { kind: "login" }),
@@ -70,7 +72,7 @@ try {
     }
     console.log(`Rendered ${locale} homepage, about, and ${entries.length} resources.`);
   }
-  const pages = ["/admin", "/admin/login", "/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about", ...categoryPaths];
+  const pages = ["/admin", "/admin/login", "/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about", "/faith-statement", "/en/faith-statement", "/zh-hant/faith-statement", "/submit", "/en/submit", "/zh-hant/submit", ...categoryPaths];
   await writeFile(new URL("_headers", out), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n${pages.map((path) => `${path}\n  Cache-Control: public, max-age=0, must-revalidate\n`).join("")}`);
 } finally {
   globalThis.__christianNavDb = previousDb;

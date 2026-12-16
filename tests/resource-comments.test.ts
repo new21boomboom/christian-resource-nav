@@ -1,3 +1,4 @@
+import { scope, submitSuggestion, suggestionVisitor, listSuggestions, reviewSuggestion } from "@/lib/repositories/suggestions";
 import { createHmac } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -133,5 +134,37 @@ describe("资源留言", () => {
     expect((await listPublicComments("first", null)).items).toHaveLength(0);
     await importData({ ...backup, tables: { ...backup.tables, resource_comments: comments } });
     expect((await listPublicComments("first", null)).items).toMatchObject([{ id, body: "保留内容" }]);
+  });
+});
+
+
+describe("资源投稿", () => {
+  function ip() { return suggestionVisitor("visitor"); }
+  async function suggestion(id: number, time = now) {
+    return { ...await form(scope, ip(), "推荐理由", time), items: [{name:"资源",body:"推荐理由",url:`https://example.org/${id}`}] };
+  }
+  it("批量提交只计一次，重复网址跳过，独立审核与每小时三批限流", async () => {
+    await reserveChallenge(null, ip(), now);
+    const input = await suggestion(1);
+    input.items = Array.from({length:12}, (_,i)=>({...input.items[0],url:`https://example.org/${i}`}));
+    input.items.push(input.items[0]);
+    await expect(submitSuggestion("other",input,now)).rejects.toMatchObject({code:"INVALID_CHALLENGE"});
+    await expect(submitSuggestion(ip(),input,now)).resolves.toMatchObject({accepted:12,skipped:1});
+    await expect(submitSuggestion(ip(),input,now)).rejects.toMatchObject({code:"INVALID_CHALLENGE"});
+    await expect(submitSuggestion(ip(),await suggestion(1),now)).rejects.toMatchObject({code:"DUPLICATE_SUGGESTION"});
+    const jobs = await Promise.all(Array.from({length:8},(_,i)=>suggestion(i+20)));
+    const results = await Promise.allSettled(jobs.map(item=>submitSuggestion(ip(),item,now)));
+    expect(results.filter(x=>x.status === "fulfilled")).toHaveLength(2);
+    reopenDatabase();
+    await expect(submitSuggestion(ip(),await suggestion(50),now)).rejects.toMatchObject({status:429,details:{retryAfter:3600}});
+    await expect(submitSuggestion(ip(),await suggestion(50,now+hour-1),now+hour-1)).rejects.toMatchObject({status:429,details:{retryAfter:1}});
+    await submitComment("first","visitor",await form("first","visitor","hello"),now);
+    const queue = await listSuggestions("PENDING");
+    expect(queue.items).toHaveLength(14);
+    await reviewSuggestion(queue.items[0].id,"approve");
+    await reviewSuggestion(queue.items[1].id,"reject");
+    expect((await listSuggestions("APPROVED")).items).toHaveLength(1);
+    expect((await listPublicComments("first",null)).items).toHaveLength(0);
+    await submitSuggestion(ip(),await suggestion(50,now+hour),now+hour);
   });
 });

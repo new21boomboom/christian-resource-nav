@@ -3,22 +3,25 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useLocale, usePublicText } from "@/lib/i18n/context";
-import { defaultLocale, localePath } from "@/lib/i18n/locales";
+import { catalogReturn, defaultLocale, localePath } from "@/lib/i18n/locales";
 import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowUpRight, ShieldCheck, Smartphone, Tags } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
+import { ResourceLogo } from "@/components/resource-logo";
 import { PublicHeader } from "@/components/public-header";
 import { SiteComments } from "@/components/site-comments";
 import { HealthIndicator, StatusTime } from "@/components/health-indicator";
-import { canReturnToCatalog, markCatalogDetail } from "@/lib/catalog-history";
+import { canReturnToCatalog, detailCatalogPath, markCatalogDetail, subscribeToCatalogHistory } from "@/lib/catalog-history";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import { mainlandAccessLabels } from "@/lib/site-status";
 import type { Category, SiteDetail, SiteSettings } from "@/lib/types";
 
-export function SiteDetailClient({ initialSite, categories, returnTo, settings, refreshInClient = true, categoryHref }: {
+const noReturnPath = () => null;
+
+export function SiteDetailClient({ initialSite, categories, returnTo: fallback, settings, refreshInClient = true, categoryHref }: {
   initialSite: SiteDetail;
   categories: Category[];
   returnTo: string;
@@ -28,6 +31,8 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
 }) {
   const locale = useLocale();
   const t = usePublicText();
+  const remembered = useSyncExternalStore(subscribeToCatalogHistory, detailCatalogPath, noReturnPath);
+  const returnTo = remembered ? catalogReturn(remembered, locale) : fallback;
   const router = useRouter();
   const [updatedSite, setUpdatedSite] = useState<SiteDetail>();
   const site = updatedSite?.updatedAt === initialSite.updatedAt ? updatedSite : initialSite;
@@ -85,9 +90,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo, settings, 
           }}><ArrowLeft size={17} />{t("返回导航")}</Link>
         </div>
         <section className="detail-hero" style={{ "--category-color": site.category.color } as React.CSSProperties}>
-          <div className="detail-logo" style={{ color: site.category.color, background: `${site.category.color}18` }}>
-            {site.logoPath ? <img src={site.logoPath} alt="" /> : <span>{name.slice(0, 1)}</span>}
-          </div>
+          <ResourceLogo className="detail-logo" name={name} path={site.logoPath} eager />
           <div className="detail-heading">
             {primaryCategoryHref
               ? <Link className="detail-category" href={primaryCategoryHref}>{categoryLabel}</Link>

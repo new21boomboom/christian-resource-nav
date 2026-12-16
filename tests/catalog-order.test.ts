@@ -89,6 +89,41 @@ describe("分类资源编辑排序", () => {
     }
   });
 
+  it("教会与机构和神学院校按地区排序，默认保留推荐优先", async () => {
+    const db = getDb();
+    db.exec(`
+      INSERT OR IGNORE INTO categories (id, name, icon, color) VALUES (3, 'Organizations', 'book', '#001'), (4, 'Seminaries', 'book', '#001');
+      INSERT INTO tag_groups (id, name) VALUES (202, '所在地区');
+      INSERT INTO tags (id, group_id, name) VALUES
+        (201, 202, '中国大陆'), (202, 202, '港澳台'), (203, 202, '亚洲其他'),
+        (204, 202, '欧洲'), (205, 202, '北美'), (206, 202, '国际');
+      INSERT INTO sites (id, slug, name_zh, url, short_description, description, category_id, position, featured) VALUES
+        (201, 'far', 'A', 'https://example.com/far', 'regional sample', 'about', 3, 0, 0),
+        (202, 'europe', 'B', 'https://example.com/europe', 'regional sample', 'about', 3, 1, 0),
+        (203, 'asia', 'C', 'https://example.com/asia', 'regional sample', 'about', 3, 2, 0),
+        (204, 'near', 'D', 'https://example.com/near', 'regional sample', 'about', 4, 3, 0),
+        (205, 'mainland', 'E', 'https://example.com/mainland', 'regional sample', 'about', 3, 4, 0),
+        (206, 'featured-far', 'F', 'https://example.com/featured-far', 'regional sample', 'about', 3, 5, 1),
+        (207, 'international', 'G', 'https://example.com/international', 'regional sample', 'about', 3, 6, 0),
+        (208, 'unknown', 'H', 'https://example.com/unknown', 'regional sample', 'about', 3, 7, 0);
+      INSERT INTO site_tags (site_id, tag_id) VALUES
+        (201, 205), (202, 204), (203, 203), (204, 202), (204, 205), (205, 201), (206, 205), (207, 206);
+      INSERT INTO site_extra_categories (site_id, category_id) VALUES
+        (204, 3), (201, 4), (202, 4), (203, 4), (205, 4), (206, 4), (207, 4), (208, 4);
+    `);
+    try {
+      for (const categoryId of [3, 4]) {
+        const options = { categoryId, query: "regional sample", pageSize: 4 };
+        expect((await listSiteCards(options)).items.map(({ id }) => id)).toEqual([206, 205, 204, 203]);
+        expect((await listSiteCards({ ...options, page: 2 })).items.map(({ id }) => id)).toEqual([202, 201, 207, 208]);
+      }
+      expect((await listSites({ categoryId: 3, query: "regional sample", sort: "name" })).items.map(({ id }) => id))
+        .toEqual([201, 202, 203, 204, 205, 206, 207, 208]);
+    } finally {
+      db.exec("DELETE FROM sites WHERE id BETWEEN 201 AND 208; DELETE FROM tags WHERE group_id = 202; DELETE FROM tag_groups WHERE id = 202; DELETE FROM categories WHERE id IN (3, 4);");
+    }
+  });
+
   it("推荐优先，非推荐资源中的中文可直连优先，其余按语言顺序", async () => {
     getDb().exec(`
       INSERT INTO categories (id, name, icon, color) VALUES (3, 'Language category', 'book', '#001');

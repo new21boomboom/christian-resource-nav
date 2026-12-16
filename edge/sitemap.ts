@@ -27,7 +27,7 @@ export async function sitemapResponse(db: CatalogD1, method: string) {
     return path ? [path] : [];
   });
   // Encoded slugs and the fixed page paths contain no XML delimiter characters.
-  const paths = ["/", "/about", ...categoryPaths, ...sites.map(({ slug }) => `/sites/${encodeURIComponent(slug)}`)];
+  const paths = ["/", "/about", "/faith-statement", ...categoryPaths, ...sites.map(({ slug }) => `/sites/${encodeURIComponent(slug)}`)];
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',

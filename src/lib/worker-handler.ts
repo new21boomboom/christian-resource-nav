@@ -46,7 +46,7 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
     const local = env.AIFAMILY_LOCAL === "1";
     const write = !["GET", "HEAD", "OPTIONS"].includes(request.method);
     const auth = /^\/api\/admin\/auth\/(?:login|logout)$/.test(url.pathname);
-    const challenge = /^\/api\/v1\/sites\/[^/]+\/comments\/challenge\/?$/.test(url.pathname);
+    const challenge = /^\/api\/v1\/(?:sites\/[^/]+\/comments|suggestions)\/challenge\/?$/.test(url.pathname);
     if (env.AIFAMILY_READ_ONLY === "1" && ((write && !auth) || challenge)) {
       return withCacheHeaders(Response.json({ ok: false, error: {
         code: "MAINTENANCE", message: "网站正在迁移，暂时无法提交更改，请稍后再试。",

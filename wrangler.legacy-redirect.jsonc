@@ -9,6 +9,10 @@
     {
       "zone_id": "388ce9123796d6bdd60c2efa4465dcd1",
       "pattern": "aifamily.sbs/*"
+    },
+    {
+      "zone_id": "c2ec70035c664be8b3d0d66717e9d064",
+      "pattern": "http://gracemap.link/*"
     }
   ]
 }

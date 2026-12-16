@@ -1,9 +1,24 @@
 import type { Locale } from "./locales";
 
 // Public UI strings, translated independently of the language of linked resources.
-export const catalogDescription = "一站搜索基督教资源，包括圣经与查经工具、赞美诗歌、在线课程、华人教会、神学院、基督教媒体和 App，并查看网站在中国大陆能否直连。";
+export const catalogIntro = "恩典导航是一个侧重中文的基督教资源导航网站，收录圣经与查经工具、赞美诗歌、在线课程、华人教会、神学院、基督教媒体和应用。";
+export const catalogDescription = `${catalogIntro}可按语言、地区和大陆直连情况筛选。`;
 
 const copy = {
+  "每个 IP 每小时最多提交 3 批。每批可推荐多个网站，只需验证一次。": ["每個 IP 每小時最多提交 3 批。每批可推薦多個網站，只需驗證一次。", "Each IP address can submit up to 3 batches per hour. Each batch can include multiple websites with one verification."],
+  "网站 {n}": ["網站 {n}", "Website {n}"], "移除": ["移除", "Remove"], "再添加一个网站": ["再新增一個網站", "Add another website"],
+  "提交过于频繁，请在 {n} 秒后重试": ["提交過於頻繁，請在 {n} 秒後重試", "Too many requests. Try again in {n} seconds."],
+  "已收到 {n} 个网站，感谢你的推荐！": ["已收到 {n} 個網站，感謝你的推薦！", "Thank you! Websites received: {n}."],
+  "已跳过 {n} 个重复网址。": ["已跳過 {n} 個重複網址。", "Duplicate URLs skipped: {n}."],
+  "内容过长，请分批提交": ["內容過長，請分批提交", "This submission is too large. Please split it into smaller batches."],
+  "投稿": ["投稿", "Submit a resource"],
+  "推荐资源": ["推薦資源", "Suggest a resource"],
+  "资源名称": ["資源名稱", "Name"], "官网地址": ["官網地址", "Website"], "推荐理由": ["推薦理由", "Why this resource?"],
+  "这个资源适合谁？有什么值得推荐的地方？": ["這個資源適合誰？有什麼值得推薦的地方？", "Who is it for, and what makes it useful?"],
+  "提交投稿": ["提交投稿", "Send suggestion"], "请填写完整的投稿信息": ["請填寫完整的投稿資訊", "Please complete all fields."],
+  "该网址正在审核中，请勿重复投稿": ["該網址正在審核中，請勿重複投稿", "This website is already awaiting review."],
+  "请检查网址和投稿信息": ["請檢查網址和投稿資訊", "Check the website address and form fields."],
+  "投稿失败，请稍后再试": ["投稿失敗，請稍後再試", "Could not submit. Please try again later."],
   "语言切换": ["語言切換", "Site language"],
   "基督教资源导航": ["基督教資源導航", "Christian Resource Guide"],
   "首页": ["首頁", "Home"],
@@ -39,7 +54,7 @@ const copy = {
   "加载失败，请重试。": ["載入失敗，請重試。", "Couldn’t load more results. Please try again."],
   "筛选结果": ["篩選結果", "Filtered Resources"], "全部资源": ["所有資源", "All Resources"], "个结果": ["個結果", "results"], "个结果（单数）": ["個結果", "result"],
   "暂时没有读到资源": ["暫時無法讀取資源", "Resources couldn’t load"], "读取数据失败": ["無法讀取資料，請重試。", "Couldn’t load the resources. Please try again."], "没有找到匹配资源": ["找不到符合條件的資源", "No matching resources"], "试试减少筛选条件，或换一个关键词。": ["請試著減少篩選條件，或換一個關鍵字。", "Try fewer filters or a different search term."], "清除筛选": ["清除篩選", "Clear filters"],
-  "开放API": ["開放 API", "Public API"], "关于本站": ["關於本站", "About GraceMap"], "关于": ["關於", "About"], "筛选资源": ["篩選資源", "Filter resources"], "关闭筛选": ["關閉篩選", "Close filters"], "移动端导航": ["行動版導覽", "Mobile navigation"], "回到页面顶部": ["回到頁面頂端", "Back to the top of the page"], "回到顶部": ["回到頂端", "Top"],
+  "信仰声明": ["信仰聲明", "Statement of Faith"], "关于本站": ["關於本站", "About GraceMap"], "关于": ["關於", "About"], "筛选资源": ["篩選資源", "Filter resources"], "关闭筛选": ["關閉篩選", "Close filters"], "移动端导航": ["行動版導覽", "Mobile navigation"], "回到页面顶部": ["回到頁面頂端", "Back to the top of the page"], "回到顶部": ["回到頂端", "Top"],
   "推荐": ["推薦", "Featured"], "返回导航": ["返回導覽", "Back to directory"], "前往官方网站": ["前往官方網站", "Visit official site"], "资源介绍": ["資源介紹", "About this resource"], "资源配图": ["資源配圖", "Resource preview"], "图片": ["圖片", "Image"], "已缩放": ["已縮放", "Resized"], "下载应用": ["下載應用程式", "Download the app"],
   "资源信息": ["資源資訊", "Resource information"], "分类与标签": ["分類與標籤", "Categories & tags"], "网站在线状态": ["網站連線狀態", "Website status"], "正在读取资源…": ["正在讀取資源…", "Loading resource…"], "没有找到这个网站": ["找不到這個網站", "Resource not found"], "没有找到这个资源": ["找不到這項資源", "Resource not found"],
   "留言": ["留言", "Comments"], "留言正文": ["留言", "Comment"], "名字": ["名字", "Name"], "人机验证": ["真人驗證", "Verification"], "请输入图中 6 位数字": ["請輸入圖中的 6 位數字", "Enter the 6 digits"], "六位数字验证码": ["六位數字驗證碼", "Six-digit CAPTCHA"], "加载验证码…": ["正在載入驗證碼…", "Loading CAPTCHA…"], "换一张": ["換一張", "New code"], "获取验证码": ["取得驗證碼", "Get code"], "正在提交…": ["正在送出…", "Submitting…"], "提交留言": ["送出留言", "Post comment"], "已公开留言": ["已公開留言", "Published comments"], "还没有公开留言。": ["目前沒有公開留言。", "No published comments yet."], "正在加载留言…": ["正在載入留言…", "Loading comments…"], "留言加载失败。": ["無法載入留言。", "Couldn’t load comments."], "加载中…": ["載入中…", "Loading…"], "重试": ["重試", "Retry"], "查看更多留言": ["顯示更多留言", "Load more comments"],
@@ -56,7 +71,8 @@ const copy = {
   "我们持续整理链接，愿你找到所需，也把有帮助的资源分享出去。": ["我們持續整理連結，願你找到所需，也把有幫助的資源分享出去。", "We keep these links organized. May you find what you need and share helpful resources with others."],
   "愿我们彼此扶持": ["願我們彼此扶持", "May we encourage one another"],
   "前方的道路依旧艰难险阻，我们没有为战损的弟兄过多的停留，也没有忘记为他们祷告。“我差你们去，如同羊进入狼群，所以你们要灵巧像蛇，驯良像鸽子。”——马太福音 10:16": ["前方的道路依舊艱難險阻，我們沒有為戰損的弟兄過多的停留，也沒有忘記為他們禱告。『我差你們去，如同羊進入狼群，所以你們要靈巧像蛇，馴良像鴿子。』——馬太福音 10:16", "The road ahead remains difficult and perilous. We have not lingered too long over our wounded brothers, and we have not forgotten to pray for them. “Behold, I send you out as sheep among wolves. Therefore be wise as serpents, and harmless as doves.” — Matthew 10:16"],
-  [catalogDescription]: ["一站搜尋基督教資源，包括聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體與 App，並查看網站在中國大陸能否直連。", "Search a Christian resource directory for Bible study tools, worship music, online courses, Chinese-speaking churches, seminaries, Christian media, and apps. See which sites can be reached directly from mainland China."],
+  [catalogIntro]: ["恩典導航是一個側重中文的基督教資源導航網站，收錄聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體和應用程式。", "GraceMap is a Christian resource directory focused on Chinese-language resources, including Bible study tools, worship music, online courses, Chinese-speaking churches, seminaries, Christian media, and apps."],
+  [catalogDescription]: ["恩典導航是一個側重中文的基督教資源導航網站，收錄聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體和應用程式。可按語言、地區和中國大陸直連情況篩選。", "GraceMap is a Christian resource directory focused on Chinese-language resources, including Bible study tools, worship music, courses, churches, seminaries, Christian media, and apps. Filter by language, region, or mainland China access."],
 } satisfies Record<string, readonly [string, string]>;
 
 export function publicText(locale: Locale) {
@@ -73,24 +89,21 @@ export function brandName(name: string, locale: Locale) {
 }
 
 export const aboutIntroductions = {
-  "zh-Hant": "歡迎來到恩典導航。我們把散落在各處的基督教資源整理在一起。無論你想讀經、找一門課、認識教會和神學院，還是想聽一首詩歌、找個合用的聖經 App，都可以從這裡慢慢找起。",
-  en: "Welcome to GraceMap. We bring Christian resources from across the web together in one place. Whether you’re looking for a Bible passage, a course, a church or seminary, a worship song, or a Bible app, this is a place to start.",
+  "zh-Hant": "歡迎來到恩典導航。我們把散落在各處的中文基督教資源整理在一起。無論你想讀經、找一門課、認識教會和神學院，還是想聽一首詩歌、找個合用的聖經 App，都可以從這裡慢慢找起。",
+  en: "Welcome to GraceMap. We bring Chinese-language Christian resources from across the web together in one place. Whether you’re looking for a Bible passage, a course, a church or seminary, a worship song, or a Bible app, this is a place to start.",
 };
 
 export const verses = {
   "zh-Hans": {
     light: ["你的话是我脚前的灯，是我路上的光。", "诗篇 119:105（和合本）"],
     encourage: ["所以，你们该彼此劝慰，互相建立，正如你们素常所行的。", "帖撒罗尼迦前书 5:11（和合本）"],
-    love: ["亲爱的，我们应当彼此相爱，因为爱是从神那里来的。凡是爱人的，都是从神生的，并且认识神。", "约翰一书 4:7"],
   },
   "zh-Hant": {
     light: ["你的話是我腳前的燈，是我路上的光。", "詩篇 119:105（和合本）"],
     encourage: ["所以，你們該彼此勸慰，互相建立，正如你們素常所行的。", "帖撒羅尼迦前書 5:11（和合本）"],
-    love: ["親愛的，我們應當彼此相愛，因為愛是從神那裡來的。凡是愛人的，都是從神生的，並且認識神。", "約翰一書 4:7"],
   },
   en: {
     light: ["Your word is a lamp to my feet, and a light for my path.", "Psalm 119:105 (WEB)"],
     encourage: ["Therefore exhort one another, and build each other up, even as you also do.", "1 Thessalonians 5:11 (WEB)"],
-    love: ["Beloved, let’s love one another, for love is of God; and everyone who loves has been born of God and knows God.", "1 John 4:7 (WEB)"],
   },
 } as const;

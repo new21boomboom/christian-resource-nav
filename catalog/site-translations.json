@@ -2098,5 +2098,701 @@
       "shortDescription": "Chinese extension courses and online lectures from Seminari Theoloji Malaysia.",
       "description": "The Chinese site covers on-campus study, postgraduate programs and theological education by extension. It also lists Chinese course schedules, application procedures, online lectures and faculty publications."
     }
+  },
+  "river-of-life-christian-church": {
+    "zh-Hant": {
+      "name": "矽谷生命河靈糧堂",
+      "shortDescription": "美國加州聖克拉拉的華語教會，提供主日影音、小組查經材料和裝備課程。",
+      "description": "矽谷生命河靈糧堂位於美國加州聖克拉拉。官網匯集華語主日影音、小組查經材料、兒童教材和裝備課程，可查閱教會的[信仰宣言](https://rolcc.net/rolcc2/about/ourbelief/)。"
+    },
+    "en": {
+      "name": "River of Life Christian Church",
+      "shortDescription": "A Chinese-speaking church in Santa Clara, California, with Sunday messages, small-group Bible studies and training courses.",
+      "description": "River of Life Christian Church is based in Santa Clara, California. Its website offers Chinese-language Sunday messages, small-group Bible study materials, children’s resources and training courses. See its [statement of faith](https://rolcc.net/rolcc2/about/ourbelief/)."
+    }
+  },
+  "logoszoes": {
+    "zh-Hant": {
+      "name": "生命之道",
+      "shortDescription": "楊全榮牧師的華語釋經講道網站，按聖經經卷整理講道、文字稿和讀經計畫。",
+      "description": "生命之道彙集楊全榮牧師的華語釋經講道與文字信息。讀者可按聖經經卷查閱內容，也可瀏覽讀經計畫和網站的[信仰告白](https://logoszoes.org/our-belief/)。"
+    },
+    "en": {
+      "name": "Logos Zoes",
+      "shortDescription": "Chinese-language expository sermons, transcripts and Bible reading plans.",
+      "description": "Logos Zoes collects Pastor Yang Quanrong’s Chinese-language expository sermons and written messages. Browse by book of the Bible, explore reading plans or read the site’s [statement of faith](https://logoszoes.org/our-belief/)."
+    }
+  },
+  "chinese-christian-mission-hong-kong": {
+    "zh-Hant": {
+      "name": "香港中信",
+      "shortDescription": "中國信徒佈道會香港分會，提供《中信》月刊、《傳書》季刊及華語福音與栽培資源。",
+      "description": "香港中信是中國信徒佈道會香港分會。官網可查閱《中信》月刊、《傳書》季刊、福音小冊和宣教資訊，也可了解機構的[信仰立場](https://www.ccmhk.org.hk/content/view?id=54)。"
+    },
+    "en": {
+      "name": "Chinese Christian Mission (Hong Kong)",
+      "shortDescription": "Chinese-language magazines, evangelism materials and discipleship resources from CCM Hong Kong.",
+      "description": "The Hong Kong branch of Chinese Christian Mission provides its monthly and quarterly magazines, gospel booklets and missions updates. See its [statement of faith](https://www.ccmhk.org.hk/content/view?id=54)."
+    }
+  },
+  "febc-hong-kong": {
+    "zh-Hant": {
+      "name": "香港遠東廣播",
+      "shortDescription": "香港遠東廣播公司的官網，提供廣播宣教資訊、靈修文章與代禱資料。",
+      "description": "香港遠東廣播公司的官網，提供廣播宣教資訊、靈修文章與代禱資料。官網也提供機構刊物，以及良友電台和良友聖經學院入口。"
+    },
+    "en": {
+      "name": "FEBC Hong Kong",
+      "shortDescription": "The official site of FEBC Hong Kong offers ministry updates, devotionals and prayer resources.",
+      "description": "The official site of FEBC Hong Kong offers ministry updates, devotionals and prayer resources. It also features publications and links to Radio Liangyou and Liangyou Theological Seminary."
+    }
+  },
+  "liangyou-theological-seminary": {
+    "zh-Hant": {
+      "name": "良友聖經學院",
+      "shortDescription": "提供啟航、普及本科、普及進深和延伸課程的華語聖經學習平台。",
+      "description": "提供啟航、普及本科、普及進深和延伸課程的華語聖經學習平台。可從學院官網查閱課程與入學安排，收聽教學節目並下載學習資料。"
+    },
+    "en": {
+      "name": "Liangyou Theological Seminary",
+      "shortDescription": "Chinese-language Bible and theology courses, with introductory, advanced and extension options.",
+      "description": "Chinese-language Bible and theology courses, with introductory, advanced and extension options. Browse courses and admission information, listen to lessons and download study materials."
+    }
+  },
+  "haomuren": {
+    "zh-Hant": {
+      "name": "好牧人網站",
+      "shortDescription": "按聖經經卷整理的華語音頻查經網站，也提供有聲靈修與和合本朗誦。",
+      "description": "按聖經經卷整理的華語音頻查經網站，也提供有聲靈修與和合本朗誦。可按舊約和新約經卷瀏覽不同講員的查經系列，也可收聽主題講座。"
+    },
+    "en": {
+      "name": "Haomuren",
+      "shortDescription": "Chinese audio Bible studies organized by book, with audio devotionals and Bible readings.",
+      "description": "Chinese audio Bible studies organized by book, with audio devotionals and Bible readings. Browse Old and New Testament study series by different speakers, or listen to topical talks."
+    }
+  },
+  "china-ministries-international": {
+    "zh-Hant": {
+      "name": "中國福音會（CMI）",
+      "shortDescription": "華人宣教機構，提供華人教會歷史文章、宣教資訊、電子期刊和講座。",
+      "description": "中國福音會（CMI）的官網設有中英文入口，可瀏覽華人教會歷史資料、宣教資訊及電子期刊，也可查閱趙天恩牧師的講座。"
+    },
+    "en": {
+      "name": "China Ministries International (CMI)",
+      "shortDescription": "A Chinese Christian mission with church history articles, missions news, online periodicals and lectures.",
+      "description": "The China Ministries International website has Chinese and English sections. It offers resources on Chinese church history, missions updates, online periodicals and lectures by Pastor Jonathan Chao."
+    }
+  },
+  "chinese-christian-gospel-church-canada": {
+    "zh-Hant": {
+      "name": "中國福音教會",
+      "shortDescription": "加拿大溫哥華的華語教會，提供主日聚會資訊、講道和團契活動。",
+      "description": "中國福音教會位於加拿大溫哥華。成人主日聚會以普通話進行，青少年和兒童活動使用中英雙語。官網可查閱主日敬拜時間、線上聚會方式、小組團契及講道影片。"
+    },
+    "en": {
+      "name": "Chinese Christian Gospel Church",
+      "shortDescription": "A Mandarin-speaking church in Vancouver, Canada, with Sunday service information, sermons, and fellowship groups.",
+      "description": "Chinese Christian Gospel Church is based in Vancouver, Canada. Adult Sunday services are in Mandarin, while youth and children’s activities use Mandarin and English. Its website lists Sunday service times, online worship information, fellowship groups, and sermon videos."
+    }
+  },
+  "calgary-chinese-alliance-church": {
+    "zh-Hant": {
+      "name": "卡城華人宣道會（北宣）",
+      "shortDescription": "加拿大卡加利的華人教會，提供國語崇拜、講道和團契資訊。",
+      "description": "官網設有簡體中文、繁體中文和英文入口，可查閱國語崇拜安排、講道、聖經教導和團契活動。"
+    },
+    "en": {
+      "name": "Calgary Chinese Alliance Church",
+      "shortDescription": "A Chinese church in Calgary, Canada, with information on Mandarin worship, sermons, and fellowship groups.",
+      "description": "The website is available in Simplified Chinese, Traditional Chinese, and English. It shares Mandarin worship schedules, sermons, Bible teaching, and fellowship activities."
+    }
+  },
+  "ottawa-mandarin-alliance-church": {
+    "zh-Hant": {
+      "name": "渥太華國語宣道會",
+      "shortDescription": "加拿大渥太華的國語教會，提供主日聚會安排、證道、團契與讀經計畫。",
+      "description": "官網可查閱國語主日崇拜和主日課程的安排，也可瀏覽主日證道、團契小組、教會活動與每日讀經計畫。"
+    },
+    "en": {
+      "name": "Ottawa Mandarin Alliance Church",
+      "shortDescription": "A Mandarin-speaking church in Ottawa, Canada, with Sunday service schedules, sermons, fellowship groups, and Bible reading plans.",
+      "description": "The website lists Mandarin Sunday worship and class schedules, sermons, fellowship groups, church events, and a daily Bible reading plan."
+    }
+  },
+  "wycliffe-college": {
+    "zh-Hant": {
+      "name": "威克里夫學院",
+      "shortDescription": "福音派聖公會傳統，提供道學碩士和神學研究課程。",
+      "description": "學院位於加拿大多倫多，是多倫多神學院聯盟成員。官網可查閱道學碩士、神學研究碩士及申請資訊。"
+    },
+    "en": {
+      "name": "Wycliffe College",
+      "shortDescription": "An evangelical Anglican college offering divinity degrees and theological studies.",
+      "description": "Based in Toronto, Canada, Wycliffe is a member of the Toronto School of Theology. Its website lists Master of Divinity and Master of Theological Studies programs and admissions information."
+    }
+  },
+  "emory-candler-school-of-theology": {
+    "zh-Hant": {
+      "name": "埃默里大學坎德勒神學院",
+      "shortDescription": "聯合衛理公會背景，提供道學碩士及教牧訓練。",
+      "description": "學院位於美國亞特蘭大。官網介紹道學碩士、教牧實習、其他學位課程及招生資訊。"
+    },
+    "en": {
+      "name": "Candler School of Theology, Emory University",
+      "shortDescription": "A United Methodist school of theology offering divinity degrees and ministry training.",
+      "description": "Based in Atlanta, the school provides information on its Master of Divinity, supervised ministry, other degree programs, and admissions."
+    }
+  },
+  "boston-university-school-of-theology": {
+    "zh-Hant": {
+      "name": "波士頓大學神學院",
+      "shortDescription": "聯合衛理公會背景，提供道學碩士、教牧博士及研究學位。",
+      "description": "官網可查閱道學碩士（含線上選項）、教牧學博士、研究學位及招生資訊。"
+    },
+    "en": {
+      "name": "Boston University School of Theology",
+      "shortDescription": "A United Methodist school offering divinity, ministry, and research degrees.",
+      "description": "The official site describes the Master of Divinity, including an online option, the Doctor of Ministry, research degrees, and admissions."
+    }
+  },
+  "st-andrews-school-of-divinity": {
+    "zh-Hant": {
+      "name": "聖安德魯斯大學神學院",
+      "shortDescription": "英國神學院，提供聖經研究及基督教神學課程。",
+      "description": "學院位於蘇格蘭聖安德魯斯。官網可查閱神學學士、研究生課程及聖經研究和神學研究方向。"
+    },
+    "en": {
+      "name": "School of Divinity, University of St Andrews",
+      "shortDescription": "A UK school offering biblical studies and Christian theology programs.",
+      "description": "Based in St Andrews, Scotland, the school publishes information on its Bachelor of Divinity, postgraduate programs, and research in biblical studies and theology."
+    }
+  },
+  "vanderbilt-divinity-school": {
+    "zh-Hant": {
+      "name": "范德堡大學神學院",
+      "shortDescription": "跨宗派神學院，提供道學碩士、神學研究碩士及教牧學博士。",
+      "description": "學院位於美國納許維爾，承襲自由派新教傳統。官網介紹各學位的課程、實踐學習及招生。"
+    },
+    "en": {
+      "name": "Vanderbilt Divinity School",
+      "shortDescription": "An interdenominational divinity school offering MDiv, MTS, and DMin programs.",
+      "description": "Based in Nashville, the school traces its roots to liberal Protestantism. Its website provides degree requirements, practical learning opportunities, and admissions details."
+    }
+  },
+  "union-theological-seminary-new-york": {
+    "zh-Hant": {
+      "name": "紐約協和神學院",
+      "shortDescription": "紐約的跨宗派神學院，與哥倫比亞大學合作，提供道學碩士和跨宗教研習。",
+      "description": "紐約協和神學院獨立辦學，與哥倫比亞大學有合作。官網可查閱道學碩士、跨宗教研習、招生資訊，以及與哥倫比亞大學社會工作學院合作的道學與社會工作雙學位。"
+    },
+    "en": {
+      "name": "Union Theological Seminary",
+      "shortDescription": "An interdenominational seminary in New York with Columbia University partnerships, divinity degrees, and interreligious studies.",
+      "description": "Union is an independent seminary in New York City and a partner of Columbia University. Its website describes admissions, the Master of Divinity, interreligious studies, and the dual degree in divinity and social work with Columbia School of Social Work."
+    }
+  },
+  "intoone": {
+    "zh-Hant": {
+      "name": "合一基督",
+      "shortDescription": "天泉宣教基金會旗下的華語基督教資源平臺。",
+      "description": "可瀏覽每日靈脩、查經、宣教士故事和華語基督教資源目錄，也提供線上課程、書籍和影音入口。"
+    },
+    "en": {
+      "name": "IntoOne",
+      "shortDescription": "A Chinese Christian resource platform from Heavenly Spring Mission Foundation.",
+      "description": "Browse daily devotionals, Bible studies, missionary stories, courses, books, videos, and a directory of Christian resources."
+    }
+  },
+  "endao-ebooks": {
+    "zh-Hant": {
+      "name": "恩道電子書",
+      "shortDescription": "恩道出版旗下的華文基督教電子書平臺。",
+      "description": "可瀏覽聖經研讀、神學、靈脩和教會生活類電子書。不同圖書的試讀和購買方式以平臺說明為準。"
+    },
+    "en": {
+      "name": "Endao Ebooks",
+      "shortDescription": "A Chinese Christian ebook platform from Endao Publishing.",
+      "description": "Browse ebooks on Bible study, theology, devotion, and church life. Preview and purchase options vary by title."
+    }
+  },
+  "smyrna-training-resources": {
+    "zh-Hant": {
+      "name": "士每拿培訓資料中心",
+      "shortDescription": "面向華人教會的培訓資料中心，提供影音和文字教材。",
+      "description": "官方網站介紹機構及教會培訓事工，並提供課程與教材導航。"
+    },
+    "en": {
+      "name": "Smyrna Resource Center",
+      "shortDescription": "A training resource center for Chinese-speaking churches.",
+      "description": "The official website introduces the ministry and links to courses and teaching materials in video, audio, and print formats."
+    }
+  },
+  "ezra-encyclopedia-bible": {
+    "zh-Hant": {
+      "name": "以斯拉百科聖經",
+      "shortDescription": "中文在線研經工具，提供譯本對照和聖經人物、地點資料。",
+      "description": "可並讀不同譯本，查閱原文字詞、註釋和串珠，也可按人物和地點查找背景資料。"
+    },
+    "en": {
+      "name": "Ezra Encyclopedia Bible",
+      "shortDescription": "A Chinese online Bible study tool with parallel translations and entries on biblical people and places.",
+      "description": "Compare translations or look up vocabulary, notes, cross-references, and background material on people and places."
+    }
+  },
+  "chinese-treasures-digital-bible-society": {
+    "zh-Hant": {
+      "name": "信仰寶庫",
+      "shortDescription": "數碼聖經協會編制的華語基督教電子資料彙編。",
+      "description": "這是由 SABDA 保存的第 5 版書目入口，可按資料類別瀏覽聖經、註釋和基督教書籍。"
+    },
+    "en": {
+      "name": "Chinese Treasures",
+      "shortDescription": "A Chinese-language Christian digital library compiled by the Digital Bible Society.",
+      "description": "This SABDA-hosted index for version 5 groups Bible texts, commentaries, and Christian books by collection."
+    }
+  },
+  "bible-powerpoint": {
+    "zh-Hant": {
+      "name": "聖經簡報站",
+      "shortDescription": "以簡報呈現經文與背景的中文查經資料站。",
+      "description": "可按經卷瀏覽聖經學習簡報、錄音和視頻，可用於個人預習或小組查經。"
+    },
+    "en": {
+      "name": "BiblePoint",
+      "shortDescription": "A Chinese Bible study site offering presentations on passages and their background.",
+      "description": "Browse presentations, recordings, and video by book of the Bible for personal preparation or group study."
+    }
+  },
+  "loveuno": {
+    "zh-Hant": {
+      "name": "愛諾園",
+      "shortDescription": "中華基督教網絡發展協會提供的基督徒交友平臺。",
+      "description": "平臺面向有交友需要的基督徒，註冊和交流前可先查閱站方的服務與隱私說明。"
+    },
+    "en": {
+      "name": "LoveUno",
+      "shortDescription": "A Christian dating platform operated by the Chinese Christian Internet Development Association.",
+      "description": "The service helps Christians meet others. Review its service and privacy information before registering or sharing personal details."
+    }
+  },
+  "chinese-christian-studies": {
+    "zh-Hant": {
+      "name": "漢語基督教研究網",
+      "shortDescription": "彙集漢語基督教研究資訊與文獻的學術網站。",
+      "description": "可查找基督教在華歷史、期刊、學術活動和數字館藏。學術資料可按研究主題查閱。"
+    },
+    "en": {
+      "name": "Chinese Christian Studies Network",
+      "shortDescription": "An academic website for Chinese Christian studies and related literature.",
+      "description": "Find material on the history of Christianity in China, journals, academic events, and digital collections."
+    }
+  },
+  "christian-study-centre-chinese-religion-culture": {
+    "zh-Hant": {
+      "name": "基督教中國宗教文化研究社",
+      "shortDescription": "研究中國宗教文化與基督教的香港機構。",
+      "description": "官網介紹宗文社的歷史與工作，可查閱研究出版物、通訊和相關活動。"
+    },
+    "en": {
+      "name": "Christian Study Centre on Chinese Religion and Culture",
+      "shortDescription": "A Hong Kong center studying Christianity, Chinese religions, and culture.",
+      "description": "Its website introduces the center and provides access to publications, newsletters, and information on its activities."
+    }
+  },
+  "ifuyin": {
+    "zh-Hant": {
+      "name": "福音影視網",
+      "shortDescription": "華語基督教影音平臺，收錄講道、見證、敬拜與課程。",
+      "description": "影音按主題組織，可瀏覽福音信息、婚姻家庭、初信學習、神學課程和詩歌。"
+    },
+    "en": {
+      "name": "Fuyin TV",
+      "shortDescription": "A Chinese Christian video site with sermons, testimonies, worship, and courses.",
+      "description": "Browse media on evangelism, marriage and family, Christian foundations, theology, and worship music."
+    }
+  },
+  "christian-communications-canada": {
+    "zh-Hant": {
+      "name": "加拿大恩福協會",
+      "shortDescription": "服務加拿大華人教會的基督教機構，提供培訓和事工資訊。",
+      "description": "可查閱恩福協會的機構介紹、裝備課程、教會合作及相關活動。"
+    },
+    "en": {
+      "name": "Christian Communications Inc. of Canada",
+      "shortDescription": "A Christian organization serving Chinese churches in Canada.",
+      "description": "Find information on the organization, training, church partnerships, and ministry events."
+    }
+  },
+  "chinese-christian-posters": {
+    "zh-Hant": {
+      "name": "基督教海報",
+      "shortDescription": "波士頓大學研究中心整理的中國基督教歷史海報數字館藏。",
+      "description": "可瀏覽近現代中國的基督教宣傳畫，並通過條目資料瞭解畫作、館藏來源及歷史背景。網站提供中英文入口。"
+    },
+    "en": {
+      "name": "Chinese Christian Posters",
+      "shortDescription": "A digital archive of historical Chinese Christian posters from a Boston University research center.",
+      "description": "Browse posters and item records with historical information and holding institutions. The website has Chinese and English editions."
+    }
+  },
+  "canadian-chinese-alliance-churches": {
+    "zh-Hant": {
+      "name": "加拿大華人宣道會聯會",
+      "shortDescription": "加拿大華人宣道會的聯會，提供成員堂會和宣教事工資訊。",
+      "description": "可從官網查閱聯會介紹、堂會資料以及教會、植堂和宣教事工動態。"
+    },
+    "en": {
+      "name": "Canadian Chinese Alliance Churches Association",
+      "shortDescription": "The association serving Chinese Alliance churches in Canada.",
+      "description": "Its website introduces the association, member churches, church planting, and mission work."
+    }
+  },
+  "aihuimin": {
+    "zh-Hant": {
+      "name": "愛回民·我們一起來",
+      "shortDescription": "面向華語基督徒的回族文化、跨文化關係和禱告資料。",
+      "description": "提供文化背景文章、學習材料、講道和禱告指引，供希望瞭解回族鄰舍與穆斯林社群的讀者參考。"
+    },
+    "en": {
+      "name": "Love the Hui",
+      "shortDescription": "Chinese-language Christian resources on Hui culture, relationships, and prayer.",
+      "description": "Browse cultural articles, study materials, sermons, and prayer guides for Christians seeking to better understand Hui and other Muslim neighbors."
+    }
+  },
+  "willingdon-church": {
+    "zh-Hant": {
+      "name": "威靈頓教會",
+      "shortDescription": "加拿大本拿比的教會，設中文網站與華語事工。",
+      "description": "中文頁面提供聚會、活動和事工資料，英文主站可查閱教會詳情。"
+    },
+    "en": {
+      "name": "Willingdon Church",
+      "shortDescription": "A church in Burnaby, Canada, with a Chinese-language website and ministry.",
+      "description": "The Chinese section shares service and ministry information. The main site also has English church information."
+    }
+  },
+  "burnaby-alliance-church": {
+    "zh-Hant": {
+      "name": "本立比宣道會",
+      "shortDescription": "加拿大本拿比的宣道會堂會，有國語、粵語和英語事工。",
+      "description": "可查看各語言崇拜、活動和教會事工，也可獲取聯絡方式。"
+    },
+    "en": {
+      "name": "Burnaby Alliance Church",
+      "shortDescription": "An Alliance church in Burnaby with Mandarin, Cantonese, and English ministries.",
+      "description": "Find worship times, events, ministry information, and contact details by language."
+    }
+  },
+  "madison-chinese-christian-church": {
+    "zh-Hant": {
+      "name": "麥城華人基督教會",
+      "shortDescription": "美國威斯康星州麥迪遜的華人教會。",
+      "description": "官網有聚會安排、團契和教會介紹，可查詢華語或英語相關事工。"
+    },
+    "en": {
+      "name": "Madison Chinese Christian Church",
+      "shortDescription": "A Chinese church in Madison, Wisconsin.",
+      "description": "The site has worship schedules, fellowship information, and details about its Chinese- and English-language ministries."
+    }
+  },
+  "christ-worship-centre": {
+    "zh-Hant": {
+      "name": "基督敬拜中心",
+      "shortDescription": "加拿大大溫哥華地區的華人教會。",
+      "description": "可從官網查閱崇拜、講道、團契和聯絡資料。"
+    },
+    "en": {
+      "name": "Christ Worship Centre",
+      "shortDescription": "A Chinese church in the Metro Vancouver area, Canada.",
+      "description": "The website provides worship, sermon, fellowship, and contact information."
+    }
+  },
+  "marlboro-church": {
+    "zh-Hant": {
+      "name": "瑪波羅教會",
+      "shortDescription": "美國新澤西州瑪波羅的教會，設華語和英文網頁。",
+      "description": "華語網站提供教會介紹、聚會資料、信息與舊刊。安排有變動時請向教會核實。"
+    },
+    "en": {
+      "name": "Church in Marlboro",
+      "shortDescription": "A church in Marlboro, New Jersey, with Chinese- and English-language pages.",
+      "description": "The Chinese site provides church information, meeting details, messages, and archived newsletters. Contact the church for current schedules."
+    }
+  },
+  "winnipeg-chinese-alliance-church": {
+    "zh-Hant": {
+      "name": "溫城華人宣道會",
+      "shortDescription": "加拿大溫尼伯的華人宣道會，提供多語種聚會入口。",
+      "description": "官網入口連接國語、粵語和英語事工，可查看各語言的聚會安排與聯絡信息。"
+    },
+    "en": {
+      "name": "Winnipeg Chinese Alliance Church",
+      "shortDescription": "A Chinese Alliance church in Winnipeg, Canada, with ministries in multiple languages.",
+      "description": "Its main page links to Mandarin, Cantonese, and English ministries with service and contact information."
+    }
+  },
+  "pacific-grace-mb-church": {
+    "zh-Hant": {
+      "name": "基督教頌恩堂",
+      "shortDescription": "加拿大溫哥華的華人門諾弟兄會堂會。",
+      "description": "官網提供簡體、繁體及英文頁面。可查閱崇拜時間、證道、團契及教會活動。"
+    },
+    "en": {
+      "name": "Pacific Grace MB Church",
+      "shortDescription": "A Chinese Mennonite Brethren church in Vancouver, Canada.",
+      "description": "Its website has Simplified Chinese, Traditional Chinese, and English pages, with worship times, sermons, and group information."
+    }
+  },
+  "pei-chinese-church": {
+    "zh-Hant": {
+      "name": "基督教以勒教會",
+      "shortDescription": "加拿大愛德華王子島的華人教會。",
+      "description": "官網介紹教會的植堂背景，並提供崇拜、查經與社區活動資訊。"
+    },
+    "en": {
+      "name": "Providence Evangelical International Church",
+      "shortDescription": "A Chinese church on Prince Edward Island, Canada.",
+      "description": "Its official site shares the church's history along with worship, Bible study, and community information."
+    }
+  },
+  "chinese-bible-church-greater-boston": {
+    "zh-Hant": {
+      "name": "波士頓郊區華人聖經教會",
+      "shortDescription": "美國大波士頓地區的華人教會，設國語及其他語言事工。",
+      "description": "國語事工網站提供主日崇拜、團契、小組、教會地址及聯絡入口。"
+    },
+    "en": {
+      "name": "Chinese Bible Church of Greater Boston",
+      "shortDescription": "A Chinese church in Greater Boston with Mandarin and other language ministries.",
+      "description": "Its Mandarin site provides Sunday service information, fellowship and small group details, directions, and contact information."
+    }
+  },
+  "irvine-canaan-christian-community-church": {
+    "zh-Hant": {
+      "name": "爾灣迦南基督教會",
+      "shortDescription": "美國加州爾灣的華人教會，提供證道與聚會資訊。",
+      "description": "官網可查閱主日證道、教會近況、同工介紹和各項事工。"
+    },
+    "en": {
+      "name": "Irvine Canaan Christian Community Church",
+      "shortDescription": "A Chinese church in Irvine, California, with sermon and worship information.",
+      "description": "Browse Sunday sermons, church updates, staff introductions, and ministry information."
+    }
+  },
+  "xindian-top-church": {
+    "zh-Hant": {
+      "name": "基督教新店行道會",
+      "shortDescription": "臺灣新北市新店區的基督教會，提供聚會資訊和直播入口。",
+      "description": "官網彙集主日聚會時間、地址、線上直播和活動資訊。"
+    },
+    "en": {
+      "name": "Top Church",
+      "shortDescription": "A Christian church in Xindian, New Taipei City, with services and livestreams.",
+      "description": "Find Sunday service times, locations, livestreams, and church events."
+    }
+  },
+  "bread-of-life-taipei": {
+    "zh-Hant": {
+      "name": "臺北靈糧堂",
+      "shortDescription": "臺灣台北的基督教會，提供崇拜直播、講道及聚會資訊。",
+      "description": "臺北靈糧堂官網可查閱聚會時間、地點、講道、小組與各項教會事工。"
+    },
+    "en": {
+      "name": "Bread of Life Christian Church in Taipei",
+      "shortDescription": "A Taipei church with worship livestreams, sermons, and service information.",
+      "description": "The official site lists service times, locations, sermons, groups, and ministries."
+    }
+  },
+  "reformed-church-in-america": {
+    "zh-Hant": {
+      "name": "美國歸正教會",
+      "shortDescription": "源於荷蘭改革宗傳統的北美新教宗派。",
+      "description": "官網可查詢成員教會、宗派歷史、信仰傳統及宣教和教會事工資源。"
+    },
+    "en": {
+      "name": "Reformed Church in America",
+      "shortDescription": "A North American Protestant denomination rooted in the Dutch Reformed tradition.",
+      "description": "Its official site offers a church finder, denominational history, beliefs, and ministry and mission resources."
+    }
+  },
+  "tsuen-wan-alliance-church": {
+    "zh-Hant": {
+      "name": "基督教宣道會荃灣堂",
+      "shortDescription": "香港荃灣的宣道會堂會，提供崇拜、講道和團契資料。",
+      "description": "可從官網查看教會歷史、聚會安排、網上信息和聯絡方式。"
+    },
+    "en": {
+      "name": "Tsuen Wan Alliance Church",
+      "shortDescription": "An Alliance church in Tsuen Wan, Hong Kong, with worship, sermons, and fellowship resources.",
+      "description": "The website provides church history, service schedules, online messages, and contact information."
+    }
+  },
+  "china-christian-times": {
+    "zh-Hant": {
+      "name": "基督時報",
+      "shortDescription": "面向中文讀者的基督教資訊與報道平臺。",
+      "description": "可瀏覽中國和海外基督教新聞、教會動態、社會文化報道與評論。"
+    },
+    "en": {
+      "name": "China Christian Times",
+      "shortDescription": "A Chinese-language Christian news and reporting platform.",
+      "description": "Browse Christian news, church updates, cultural reporting, and commentary from China and abroad."
+    }
+  },
+  "christian-times-hong-kong": {
+    "zh-Hant": {
+      "name": "時代論壇",
+      "shortDescription": "香港基督教媒體，提供教會新聞、社會評論和專欄。",
+      "description": "網站可瀏覽教會與公共議題報道、評論和部分週報內容。訂閱與閱讀權限以站方說明為準。"
+    },
+    "en": {
+      "name": "Christian Times Hong Kong",
+      "shortDescription": "A Hong Kong Christian publication covering churches, society, and public affairs.",
+      "description": "Browse reporting, commentary, columns, and selected content from the weekly paper. Access varies by article."
+    }
+  },
+  "golden-lampstand": {
+    "zh-Hant": {
+      "name": "金燈臺活頁刊",
+      "shortDescription": "金燈臺出版社的中文基督教刊物，刊載釋經、靈脩及教會事工文章。",
+      "description": "網站提供歷期文章與目錄，也可繼續查找相關書籍和研經材料。"
+    },
+    "en": {
+      "name": "Golden Lampstand",
+      "shortDescription": "A Chinese Christian periodical from Golden Lampstand Publishing Society.",
+      "description": "Browse back issues, Bible exposition, devotional articles, and material on church ministry."
+    }
+  },
+  "christian-daily-news-taiwan": {
+    "zh-Hant": {
+      "name": "基督教今日報",
+      "shortDescription": "臺灣華語基督教新聞網站，報道教會活動與信仰見證。",
+      "description": "可瀏覽臺灣及海外教會新聞、專題報道、人物故事和其他信仰內容。"
+    },
+    "en": {
+      "name": "Christian Daily News Taiwan",
+      "shortDescription": "A Chinese-language Christian news site based in Taiwan.",
+      "description": "Browse church news from Taiwan and abroad, features, profiles, and faith stories."
+    }
+  },
+  "truth-monthly": {
+    "zh-Hant": {
+      "name": "真理報",
+      "shortDescription": "在加拿大創辦的華語福音報刊，提供信仰與生活文章。",
+      "description": "可查閱網上文章和各期內容，主題涵蓋信仰見證、家庭、生活和福音信息。"
+    },
+    "en": {
+      "name": "Truth Monthly",
+      "shortDescription": "A Chinese Christian periodical founded in Canada, with articles on faith and everyday life.",
+      "description": "Browse issues and articles on Christian testimony, family, daily life, and the gospel."
+    }
+  },
+  "journal-research-christianity-china": {
+    "zh-Hant": {
+      "name": "中國基督教研究",
+      "shortDescription": "研究中國基督教歷史與現狀的學術期刊。",
+      "description": "由漢語基督教研究網提供期刊入口，可瀏覽歷期目錄及以中國基督教為主題的研究文章。"
+    },
+    "en": {
+      "name": "Journal of Research for Christianity in China",
+      "shortDescription": "An academic journal on the history and present-day study of Christianity in China.",
+      "description": "Its page on the Chinese Christian Studies Network links to past issues and research articles."
+    }
+  },
+  "reformed-classics-press": {
+    "zh-Hant": {
+      "name": "改革宗經典出版社",
+      "shortDescription": "華語改革宗神學出版社，提供出版書目與相關資源。",
+      "description": "官網可瀏覽釋經、系統神學和教牧學等主題的圖書資料。"
+    },
+    "en": {
+      "name": "Reformed Classics Publishing",
+      "shortDescription": "A Chinese-language publisher of Reformed theology and related resources.",
+      "description": "Browse books on biblical interpretation, systematic theology, and pastoral ministry."
+    }
+  },
+  "twr-seminary-on-the-air": {
+    "zh-Hant": {
+      "name": "空中神學院",
+      "shortDescription": "環球廣播開辦的華語線上聖經與神學培訓。",
+      "description": "網站提供課程及學習資訊，幫助華語教會同工和信徒按自己的進度接受裝備。"
+    },
+    "en": {
+      "name": "Seminary on the Air",
+      "shortDescription": "Chinese Bible and theology training from Trans World Radio.",
+      "description": "The site provides course and study information for Chinese-speaking church workers and learners studying at their own pace."
+    }
+  },
+  "heavenly-spring-mission-foundation": {
+    "zh-Hant": {
+      "name": "天泉宣教慈善基金會",
+      "shortDescription": "加拿大卑詩省的基督教非營利機構，支持宣教士和網路宣教事工。",
+      "description": "官網介紹基金會的宣教士支持與志工事工，也可從這裡了解旗下的[合一基督](https://gracemap.link/sites/intoone)、愛禱告和磐石之家等專案。"
+    },
+    "en": {
+      "name": "Heavenly Spring Mission Foundation",
+      "shortDescription": "A Christian nonprofit in British Columbia, Canada, supporting missionaries and online ministry.",
+      "description": "The foundation’s website introduces its missionary support and volunteer work, as well as projects including [IntoOne](https://gracemap.link/sites/intoone), iPray, and On the Rock."
+    }
+  },
+  "faith-tools": {
+    "zh-Hant": {
+      "name": "FaithTools 基督教應用程式目錄",
+      "shortDescription": "英文基督教應用程式目錄，可查找聖經、禱告、靈修與教會事工工具。",
+      "description": "faith.tools 是由 Cameron Pak 創辦的英文資源目錄，整理聖經閱讀、禱告、靈修及教會事工相關的應用程式和數位工具。可透過各條目的連結查看應用程式詳情與取得方式。"
+    },
+    "en": {
+      "name": "faith.tools",
+      "shortDescription": "A directory of Christian apps for Bible reading, prayer, devotionals, and church ministry.",
+      "description": "Founded by Cameron Pak, faith.tools curates apps and digital resources for Bible reading, prayer, devotionals, and church ministry. Individual listings link to more information and ways to get each app."
+    }
+  },
+  "kairos-usa": {
+    "zh-Hant": {
+      "name": "開路者國際傳播協會",
+      "shortDescription": "面向華人的基督教媒體與門徒培訓平台，提供靈修、查經和影音課程。",
+      "description": "開路者於美國洛杉磯成立，是跨宗派的基督教媒體事工。中文官網可瀏覽靈修文章、查經材料、節目和 Podcast，也可以從裝備中心查找課程與門徒培訓資源。"
+    },
+    "en": {
+      "name": "Kairos Communication Service International",
+      "shortDescription": "A Chinese Christian media and discipleship ministry offering devotionals, Bible studies, and video courses.",
+      "description": "Founded in Los Angeles, Kairos is an interdenominational Christian media ministry. Its Chinese site offers devotionals, Bible study materials, shows, and podcasts. The resource center provides courses and discipleship training materials."
+    }
+  },
+  "taiwan-baptist-convention": {
+    "zh-Hant": {
+      "name": "中華基督教浸信會聯會",
+      "shortDescription": "台灣浸信會的聯會官網，提供教會名錄、各地事工資訊和活動公告。",
+      "description": "聯會於1954年成立。官網可查詢台灣各地的浸信會堂會，瀏覽聯會歷史、信仰立場、各部門事工和宣教消息。"
+    },
+    "en": {
+      "name": "Taiwan Baptist Convention",
+      "shortDescription": "The official site of Taiwan’s Baptist convention, with a church directory and ministry updates.",
+      "description": "Founded in 1954, the convention provides a directory of Baptist congregations across Taiwan. Its website also shares the convention’s history, beliefs, ministry information, and mission news."
+    }
+  },
+  "messiah-reformed-theology": {
+    "zh-Hant": {
+      "name": "彌賽亞改革宗神學翻譯網",
+      "shortDescription": "中文改革宗學習網站，提供神學資源導航、聖經輔導課程與線上讀經。",
+      "description": "網站彙集改革宗與福音派的中文學習資料，提供聖經輔導課程與案例，並可按主題瀏覽神學、釋經與教會歷史等資源。線上讀經使用撒迦利亞王百虎譯註的《原文聖經審校直譯本》，網站註明該譯本仍在審校中。"
+    },
+    "en": {
+      "name": "Messiah Reformed Theology Translation Website",
+      "shortDescription": "A Chinese-language site with a theology directory, biblical counseling courses, and online Bible reading.",
+      "description": "The site gathers Chinese-language Reformed and evangelical resources and offers biblical counseling lessons and case studies. Its directory covers theology, biblical interpretation, and church history. The online Bible uses Wang Baihu’s annotated Chinese translation, which the site identifies as a work under review."
+    }
+  },
+  "sparks-bible": {
+    "zh-Hant": {
+      "name": "火花 SPARKS",
+      "shortDescription": "中文聖經數位平台，提供多譯本對照、原文查閱與研經資料。",
+      "description": "火花由英國及海外聖經公會與聯合聖經公會共同創立。線上讀經提供 60 多種免費譯本。讀經區支援查看中文譯本並與聖經原文對照，另有聖經背景百科、研經課程與火花 AI。中文聖經時間軸梳理不同時期的譯本及其歷史背景。"
+    },
+    "en": {
+      "name": "SPARKS",
+      "shortDescription": "A Chinese-language Bible platform with parallel translations, original-language texts, and study resources.",
+      "description": "SPARKS was founded jointly by the British and Foreign Bible Society and United Bible Societies. It offers over 60 free Bible translations and lets readers compare Chinese translations with the original-language texts. It also offers a Bible encyclopedia, study courses, and an AI feature. A timeline traces the history of Chinese Bible translations."
+    }
   }
 }

@@ -1,0 +1,9 @@
+-- Add Chinese Christian Gospel Church to Churches and Organizations.
+INSERT INTO sites (id, slug, name_zh, name_original, url, short_description, description, logo_path, image_path, category_id, position, availability_status, mainland_access_status, featured, published, created_at, updated_at)
+SELECT 187, 'chinese-christian-gospel-church-canada', '中国福音教会', 'Chinese Christian Gospel Church', 'https://www.ccgccanada.ca/', '加拿大温哥华的华语教会，提供主日聚会资讯、讲道和团契活动。', '中国福音教会位于加拿大温哥华。成人主日聚会以普通话进行，青少年和儿童活动使用中英双语。官网可查阅主日敬拜时间、线上聚会方式、小组团契及讲道视频。', '/site-logos/chinese-christian-gospel-church-canada.png', '/site-images/chinese-christian-gospel-church-canada.webp', c.id, 45, 'UNTESTED', 'UNTESTED', 0, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM categories c WHERE c.id = 3
+ON CONFLICT (slug) DO NOTHING;
+INSERT OR IGNORE INTO site_tags (site_id, tag_id) SELECT sites.id, tags.id FROM sites JOIN tags ON tags.id IN (1, 8, 12, 16, 17) WHERE sites.slug = 'chinese-christian-gospel-church-canada';
+INSERT INTO site_translations (slug, locale, display_name, short_description, description) VALUES
+('chinese-christian-gospel-church-canada', 'zh-Hant', '中國福音教會', '加拿大溫哥華的華語教會，提供主日聚會資訊、講道和團契活動。', '中國福音教會位於加拿大溫哥華。成人主日聚會以普通話進行，青少年和兒童活動使用中英雙語。官網可查閱主日敬拜時間、線上聚會方式、小組團契及講道影片。'),
+('chinese-christian-gospel-church-canada', 'en', 'Chinese Christian Gospel Church', 'A Mandarin-speaking church in Vancouver, Canada, with Sunday service information, sermons, and fellowship groups.', 'Chinese Christian Gospel Church is based in Vancouver, Canada. Adult Sunday services are in Mandarin, while youth and children’s activities use Mandarin and English. Its website lists Sunday service times, online worship information, fellowship groups, and sermon videos.')
+ON CONFLICT (slug, locale) DO UPDATE SET display_name=excluded.display_name, short_description=excluded.short_description, description=excluded.description;

@@ -13,6 +13,7 @@ type CatalogVisit = {
 
 // Retain only the last list this tab opened a resource from.
 let visit: CatalogVisit | undefined;
+let sameDocumentVisit = false;
 const catalogStorageKey = "aifamily:catalog-visit";
 
 function storedVisit() {
@@ -38,15 +39,28 @@ export function rememberCatalog(detailHref: string, results: CatalogResults) {
     scrollY: window.scrollY,
     awaitingDetail: true,
   };
+  sameDocumentVisit = true;
   markCurrentEntry(visit.id);
   try { window.sessionStorage.setItem(catalogStorageKey, JSON.stringify(visit)); } catch { /* Keep the in-memory copy. */ }
 }
 
+// A copied detail URL must not inherit a prior visit's filters in the same tab.
+export function detailCatalogPath() {
+  const visit = storedVisit();
+  if (!visit || visit.detailUrl !== window.location.href) return null;
+  const catalog = new URL(visit.catalogUrl);
+  catalog.hash = "";
+  const fromList = visit.awaitingDetail && (sameDocumentVisit || document.referrer === catalog.href);
+  if (!fromList && visit.id !== window.history.state?.catalogVisitId) return null;
+  return catalog.pathname + catalog.search;
+}
+
 export function markCatalogDetail() {
   const visit = storedVisit();
-  if (!visit?.awaitingDetail || visit.detailUrl !== window.location.href) return;
+  if (!visit?.awaitingDetail || !detailCatalogPath()) return;
   markCurrentEntry(visit.id);
   visit.awaitingDetail = false;
+  try { window.sessionStorage.setItem(catalogStorageKey, JSON.stringify(visit)); } catch { /* In-memory only. */ }
 }
 
 export function canReturnToCatalog(returnTo: string) {

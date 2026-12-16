@@ -1,29 +1,25 @@
-/* eslint-disable @next/next/no-img-element */
 import { ArrowUpRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { localePath } from "@/lib/i18n/locales";
 import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { HealthIndicator } from "@/components/health-indicator";
+import { ResourceLogo } from "@/components/resource-logo";
 import { mainlandAccessLabels } from "@/lib/site-status";
 import type { SiteCardData } from "@/lib/types";
 
 
-export function SiteCard({ site, returnTo, showStatus = true, eagerLogo = false, onOpen }: { site: SiteCardData; returnTo?: string; showStatus?: boolean; eagerLogo?: boolean; onOpen?: (href: string) => void }) {
+export function SiteCard({ site, showStatus = true, eagerLogo = false, onOpen }: { site: SiteCardData; showStatus?: boolean; eagerLogo?: boolean; onOpen?: (href: string) => void }) {
   const locale = useLocale();
   const t = usePublicText();
   const name = resourceName(site);
   const original = secondaryName(site);
-  const categoryColor = site.categories[0]?.color ?? "#087185";
-  const path = localePath(`/sites/${site.slug}`, locale);
-  const href = returnTo ? `${path}?from=${encodeURIComponent(returnTo)}` : path;
+  const href = localePath(`/sites/${site.slug}`, locale);
   return (
     <Link href={href} prefetch={false} onNavigate={() => onOpen?.(href)} className="site-card">
       {site.featured && <span className="featured-ribbon"><Sparkles size={13} />{t("推荐")}</span>}
       <div className="site-card-head">
-        <div className="site-logo" style={{ background: `${categoryColor}1d`, color: categoryColor }}>
-          {site.logoPath ? <img src={site.logoPath} alt="" loading={eagerLogo ? "eager" : "lazy"} decoding="async" /> : <span>{name.slice(0, 1)}</span>}
-        </div>
+        <ResourceLogo className="site-logo" name={name} path={site.logoPath} eager={eagerLogo} />
         <div className="site-title-wrap">
           <h3>{name}</h3>
           {original && <p>{original}</p>}

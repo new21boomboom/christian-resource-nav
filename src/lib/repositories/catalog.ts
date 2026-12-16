@@ -391,7 +391,21 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
       if (options.categoryId) orderParams.push(options.categoryId);
       // Keep PerfectCast at the end of the Apps & Software category across all language tiers.
       const categoryTail = options.categoryId === 5 ? "(s.slug = 'perfectcast-projection'), " : "";
-      orderBy = `${categoryTail}s.featured DESC, ${languagePriority}, ${categoryPriority}, s.position, s.id`;
+      // Both categories use the nearest enabled region tag when a resource has several.
+      const regionPriority = options.categoryId === 3 || options.categoryId === 4 ? `COALESCE((
+        SELECT MIN(CASE t.name
+          WHEN '中国大陆' THEN 0
+          WHEN '港澳台' THEN 1
+          WHEN '亚洲其他' THEN 2
+          WHEN '欧洲' THEN 3
+          WHEN '北美' THEN 4
+        END)
+        FROM site_tags st
+        INNER JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
+        INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '所在地区'
+        WHERE st.site_id = s.id
+      ), 5), ` : "";
+      orderBy = `${categoryTail}s.featured DESC, ${regionPriority}${languagePriority}, ${categoryPriority}, s.position, s.id`;
       break;
     }
   }

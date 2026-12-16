@@ -18,6 +18,22 @@ function Scripture({ children, reference }: { children: string; reference: strin
   );
 }
 
+export function AboutHeader({ siteName }: { siteName: string }) {
+  const locale = useLocale();
+  const t = usePublicText();
+  return (
+    <header>
+      <BrandMark name={siteName} />
+      <div className="about-header-actions">
+        <Link href={localePath("/", locale)} className="back-link">
+          <ArrowLeft size={17} aria-hidden="true" />{t("返回导航")}
+        </Link>
+        <LanguageSwitcher />
+      </div>
+    </header>
+  );
+}
+
 export function AboutContent({ settings }: { settings: SiteSettings }) {
 
   const locale = useLocale();
@@ -26,10 +42,7 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
   const aboutText = locale === defaultLocale ? settings.aboutText : aboutIntroductions[locale];
   return (
     <main className="about-page">
-      <header>
-        <BrandMark name={settings.siteName} />
-        <div className="about-header-actions"><Link href={localePath("/", locale)} className="back-link"><ArrowLeft size={17} aria-hidden="true" />{t("返回导航")}</Link><LanguageSwitcher /></div>
-      </header>
+      <AboutHeader siteName={settings.siteName} />
       <section className="about-hero">
         <h1>{t("关于本站")}</h1>
         <Scripture reference={scripture.light[1]}>{scripture.light[0]}</Scripture>

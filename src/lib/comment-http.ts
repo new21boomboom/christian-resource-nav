@@ -21,8 +21,7 @@ export function commentVisitor(request: Request) {
   return signCommentValue("ip", ip);
 }
 
-export async function readCommentJson(request: Request): Promise<unknown> {
-  const limit = 8192;
+export async function readCommentJson(request: Request, limit = 8192): Promise<unknown> {
   const mediaType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
   if (mediaType !== "application/json") throw new ApiError(415, "JSON_REQUIRED", "请使用 JSON 提交留言");
   if (Number(request.headers.get("content-length")) > limit) {

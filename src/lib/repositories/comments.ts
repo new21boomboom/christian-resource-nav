@@ -32,16 +32,18 @@ interface CommentRow {
   reviewed_at: number;
 }
 
-export async function reserveChallenge(slug: string, ipDigest: string, now = Date.now()) {
+export async function reserveChallenge(slug: string | null, ipDigest: string, now = Date.now()) {
+  // Only the standalone submission route passes null. Site routes always supply a slug.
+  const target = slug === null ? "SELECT 1 WHERE ? IS NULL" : publicSite;
   const window = 300_000;
   const [, , , inserted, denied] = await batch([
     sql("DELETE FROM comment_challenge_requests WHERE requested_at <= ?", now - window),
     sql("DELETE FROM comment_challenges_used WHERE expires_at <= ?", now),
     sql("DELETE FROM comment_submissions WHERE submitted_at <= ?", now - oneHour),
     sql(`INSERT INTO comment_challenge_requests (ip_digest, requested_at)
-      SELECT ?, ? WHERE EXISTS (${publicSite}) AND
+      SELECT ?, ? WHERE EXISTS (${target}) AND
       (SELECT COUNT(*) FROM comment_challenge_requests WHERE ip_digest = ?) < 15`, ipDigest, now, slug, ipDigest),
-    sql(`SELECT EXISTS (${publicSite}) AS site_found,
+    sql(`SELECT EXISTS (${target}) AS site_found,
       (SELECT MIN(requested_at) FROM comment_challenge_requests WHERE ip_digest = ?) AS earliest
       WHERE changes() = 0`, slug, ipDigest),
   ]);

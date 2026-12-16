@@ -1,8 +1,8 @@
 "use client";
 
 import { useLocale, usePublicText } from "@/lib/i18n/context";
-import { defaultLocale, localePath } from "@/lib/i18n/locales";
-import { verses } from "@/lib/i18n/messages";
+import { localePath } from "@/lib/i18n/locales";
+import { catalogIntro } from "@/lib/i18n/messages";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Filter, X } from "lucide-react";
@@ -72,8 +72,6 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
   const sort = searchParams.get("sort") || "curated";
   const filtersExpanded = searchParams.get("more") === "1";
   const hasFilters = Boolean(searchParams.get("q") || selectedCategory || selectedTags.length || mainlandAccess || legacyAvailability);
-  const currentQuery = searchParams.toString();
-  const returnTo = currentQuery ? `${pathname}?${currentQuery}` : pathname;
 
   useEffect(() => {
     // During static hydration, the pre-rendered URL is still visible to React.
@@ -329,11 +327,17 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
   return (
     <div className="public-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
       <PublicHeader
+        home
         key={searchParams.get("q") || ""}
         name={settings.siteName}
         initialSearchValue={searchParams.get("q") || ""}
         searchInputRef={searchRef}
-        onSearchSubmit={(value) => replaceParams({ q: value.trim() || null })}
+        onSearchSubmit={(value) => {
+          const q = value.trim();
+          replaceParams(q
+            ? { q, category: null, tags: null, mainlandAccess: null, availability: null }
+            : { q: null });
+        }}
         categories={categories}
         selectedCategory={selectedCategory}
         categoryHref={categoryHref}
@@ -368,7 +372,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
               ) : error ? (
                 <div className="empty-state"><strong>{t("暂时没有读到资源")}</strong><p>{t(error)}</p></div>
               ) : sites.length ? (
-                <div className="card-grid">{sites.map((site, index) => <SiteCard site={site} eagerLogo={index < 4} returnTo={returnTo} onOpen={rememberList} key={site.id} />)}</div>
+                <div className="card-grid">{sites.map((site, index) => <SiteCard site={site} eagerLogo={index < 4} onOpen={rememberList} key={site.id} />)}</div>
               ) : (
                 <div className="empty-state"><strong>{t("没有找到匹配资源")}</strong><p>{t("试试减少筛选条件，或换一个关键词。")}</p><button type="button" onClick={() => window.history.replaceState(null, "", pathname)}>{t("清除筛选")}</button></div>
               )}
@@ -388,11 +392,14 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
       </main>
 
       <footer className="public-footer">
-        <div><BrandMark name={settings.siteName} compact /><p>{verses[locale].love.join(locale === defaultLocale ? "--" : " — ")}</p></div>
+        <div>
+          <BrandMark name={settings.siteName} compact />
+          <p className="footer-copy">{t(catalogIntro)}</p>
+        </div>
         <div>
           {/* This points to a JSON API, not a client-side page. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/api/v1/openapi">{t("开放API")}</a><a href={localePath("/about", locale)}>{t("关于本站")}</a>
+          <a href={localePath("/about", locale)}>{t("关于本站")}</a><a href={localePath("/faith-statement", locale)}>{t("信仰声明")}</a><a href={localePath("/submit", locale)}>{t("投稿")}</a>
         </div>
       </footer>
 

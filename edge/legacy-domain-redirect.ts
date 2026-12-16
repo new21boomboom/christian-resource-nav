@@ -4,7 +4,7 @@ export default {
   fetch(request: Request): Response {
     const url = new URL(request.url);
     const read = request.method === "GET" || request.method === "HEAD";
-    if (read && url.pathname === "/robots.txt") {
+    if (read && url.hostname === "aifamily.sbs" && url.pathname === "/robots.txt") {
       // Keep old URLs crawlable so search engines can discover their redirects.
       const robots = `User-agent: *\nAllow: /\n\nSitemap: ${publicOrigin}/sitemap.xml\n`;
       return new Response(request.method === "HEAD" ? null : robots, {

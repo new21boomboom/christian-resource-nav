@@ -1,3 +1,4 @@
+import { SuggestPage } from "@/components/suggest-page";
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -5,6 +6,7 @@ import { PublicHeader } from "@/components/public-header";
 import { HomeClient } from "@/components/home-client";
 import { SiteDetailClient } from "@/components/site-detail-client";
 import { AboutContent } from "@/components/about-client";
+import { FaithStatementContent } from "@/components/faith-statement-content";
 import { AdminAuthForm } from "@/components/admin-auth-form";
 import { LocaleProvider } from "@/lib/i18n/context";
 import { catalogReturn, defaultLocale, localePath, splitLocalePath, type Locale } from "@/lib/i18n/locales";
@@ -86,6 +88,8 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
   if (page.kind === "category") return <CategoryPage category={page.category} categories={categories} sites={page.sites}
     settings={settings} locale={locale} navigate={router.push} />;
   if (page.kind === "about") return <AboutContent settings={settings} />;
+  if (page.kind === "submit") return <SuggestPage siteName={settings.siteName} />;
+  if (page.kind === "faith-statement") return <FaithStatementContent siteName={settings.siteName} />;
   if (page.kind === "login") return <AdminAuthForm mode="login" siteName={settings.siteName} moderationOnly passwordChanged={search.get("passwordChanged") === "1"} />;
   if (site && !error) return <SiteDetailClient initialSite={site} categories={categories} returnTo={returnTo} settings={settings} refreshInClient={false}
     categoryHref={(id) => categories.some((category) => category.id === id) ? categoryPagePath(id, locale) : null} />;

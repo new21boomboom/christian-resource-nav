@@ -12,6 +12,7 @@ const rainbowCategoryColors = ["#ef6472", "#f39a45", "#dfb936", "#50b97b", "#45a
 
 export function PublicHeader({
   name,
+  home = false,
   initialSearchValue,
   searchInputRef,
   onSearchSubmit,
@@ -21,6 +22,7 @@ export function PublicHeader({
   categoryHref,
 }: {
   name: string;
+  home?: boolean;
   initialSearchValue: string;
   searchInputRef?: RefObject<HTMLInputElement | null>;
   onSearchSubmit: (value: string) => void;
@@ -47,7 +49,7 @@ export function PublicHeader({
         <span className="header-star header-star-two">✧</span>
       </div>
       <div className="header-inner">
-        <BrandMark name={name} />
+        <BrandMark name={name} heading={home} />
         <form className="header-search" onSubmit={submitSearch} role="search">
           <Search size={18} />
           <input
