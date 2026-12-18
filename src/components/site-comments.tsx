@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, usePublicText } from "@/lib/i18n/context";
+import { Plus } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { StatusTime } from "@/components/health-indicator";
@@ -66,6 +67,7 @@ export function VisitorForm({ endpoint, suggestion = false }: { endpoint: string
   const challengeLock = useRef(false);
   const [rows, setRows] = useState([0]);
   const nextRow = useRef(1);
+  const pendingFocus = useRef<number | null>(null);
   const answerField = useRef<HTMLInputElement>(null);
 
   async function loadChallenge() {
@@ -164,14 +166,21 @@ export function VisitorForm({ endpoint, suggestion = false }: { endpoint: string
             <legend>{t("网站 {n}").replace("{n}", String(index + 1))}</legend>
             {rows.length > 1 && <button type="button" className="comment-secondary remove-site"
               aria-label={`${t("移除")} ${index + 1}`} onClick={() => setRows(rows.filter(row => row !== id))}>{t("移除")}</button>}
-            <label>{t("资源名称")}<input name="name" maxLength={80} required onFocus={prepareChallenge} /></label>
+            <label>{t("资源名称")}<input name="name" maxLength={80} required onFocus={prepareChallenge} ref={(field) => {
+              if (field && pendingFocus.current === id) {
+                pendingFocus.current = null;
+                field.focus();
+              }
+            }} /></label>
             <label>{t("官网地址")}<input type="url" name="url" placeholder="https://" autoCapitalize="none" maxLength={1024} required onFocus={prepareChallenge} /></label>
-            <label>{t("推荐理由")}<textarea placeholder={t("这个资源适合谁？有什么值得推荐的地方？")} name="body" maxLength={commentBodyLimit} rows={3} required onFocus={prepareChallenge} /></label>
+            <label className="suggest-reason">{t("推荐理由")}<textarea placeholder={t("这个资源适合谁？有什么值得推荐的地方？")} name="body" maxLength={commentBodyLimit} rows={3} required onFocus={prepareChallenge} /></label>
           </fieldset>)}
           <button type="button" className="comment-secondary add-site" disabled={submitting} onClick={() => {
-            setRows([...rows, nextRow.current++]);
+            const id = nextRow.current++;
+            pendingFocus.current = id;
+            setRows((current) => [...current, id]);
             setNotice("");
-          }}>＋ {t("再添加一个网站")}</button>
+          }}><Plus size={17} aria-hidden="true" />{t("再添加一个网站")}</button>
         </> : <>
           <label>{t("名字")}<input name="name" autoComplete="nickname" maxLength={commentNameLimit} required onFocus={prepareChallenge} /></label>
           <label>{t("留言正文")}<textarea name="body" maxLength={commentBodyLimit} rows={3} required onFocus={prepareChallenge} /></label>

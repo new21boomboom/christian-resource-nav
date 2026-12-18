@@ -41,7 +41,7 @@ function fixture() {
   return { db, d1 };
 }
 
-function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "control" | "target", token?: string) {
+function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "control" | "target", token?: string, controlRows: Parameters<typeof verifiedControlNodes>[0] = control) {
   const fetchMock = vi.fn(async (input: string | URL, init?: RequestInit) => {
     const url = String(input);
     if (url.startsWith("https://cloudflare-dns.com/")) return Response.json({ Status: 0, Answer: [{ type: 1, data: "1.1.1.1" }] });
@@ -56,7 +56,7 @@ function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "cont
         expect(input.locations).toEqual([
           { magic: "CN+AS4134+eyeball-network", limit: 1 },
           { magic: "CN+AS4837+eyeball-network", limit: 1 },
-          { magic: "CN+AS9808+eyeball-network", limit: 1 },
+          { magic: expect.stringMatching(/^CN\+AS(9808|56041)\+eyeball-network$/), limit: 1 },
         ]);
       }
       if (limited === (input.target === "example.com" ? "target" : "control")) {
@@ -64,7 +64,7 @@ function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "cont
       }
       return Response.json({ id: input.target === "example.com" ? "target-id-01" : "control-id-01", probesCount: 3 });
     }
-    if (url.endsWith("control-id-01")) return Response.json({ status: "finished", results: control });
+    if (url.endsWith("control-id-01")) return Response.json({ status: "finished", results: controlRows });
     if (url.endsWith("target-id-01")) return Response.json({ status: "finished", results: target });
     if (url.startsWith("https://example.com/")) return new Response(null, { status: 403 });
     throw new Error(`Unexpected request ${url}`);
@@ -89,10 +89,10 @@ describe("每日官网探测", () => {
     });
     expect(classifyMainland(verified.nodes, chinaDown.slice(1), 200).status).toBeNull();
     const denied = { probe: control[0].probe, result: { status: "finished", statusCode: 403 } };
-    expect(verifiedControlNodes([denied, ...control.slice(1)])).toBeNull();
+    expect(verifiedControlNodes([denied, ...control.slice(1)])).toEqual(verified.nodes);
     expect(classifyMainland(verified.nodes, [denied, ...chinaDown.slice(1)], 200).status).toBe("PARTIAL");
     const captcha = { probe: control[0].probe, result: { status: "finished", statusCode: 200, rawBody: "<title>Human Verification</title>" } };
-    expect(verifiedControlNodes([captcha, ...control.slice(1)])).toBeNull();
+    expect(verifiedControlNodes([captcha, ...control.slice(1)])).toEqual(verified.nodes);
   });
 
   it("首测先记录本站在线结果，下一批使用该结果且不再发起目标 HTTP 请求", async () => {
@@ -117,6 +117,8 @@ describe("每日官网探测", () => {
       vi.setSystemTime(round);
       await worker.scheduled(event(round), env);
       expect(pending.map(({ body }) => body)).toEqual([{ siteId: 1, round, kind: "mainland", control: verified }]);
+      expect(db.prepare("SELECT self_mainland_checked_at FROM probe_dispatch_slot").get())
+        .toMatchObject({ self_mainland_checked_at: new Date(round).toISOString() });
       await consume();
       expect(ack).toHaveBeenCalledTimes(2);
       expect(retry).not.toHaveBeenCalled();
@@ -127,6 +129,37 @@ describe("每日官网探测", () => {
       await worker.scheduled(event(now + checkIntervalMs), env);
       expect(pending.map(({ body }) => body)).toEqual([{ siteId: 1, round: now + checkIntervalMs, kind: "online" }]);
     } finally { vi.useRealTimers(); db.close(); }
+  });
+
+  it("共享对照未通过时不派发目标，也不消耗资源的每日探测轮次", async () => {
+    const { db, d1 } = fixture();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      db.prepare("UPDATE sites SET health_auto_http_status = 200, health_last_auto_round = ?").run(now);
+      const lastConfirmed = new Date(now - checkIntervalMs).toISOString();
+      db.prepare("UPDATE probe_dispatch_slot SET self_mainland_checked_at = ?").run(lastConfirmed);
+      stubApi(control, undefined, undefined, [chinaDown[0], ...control.slice(1)]);
+      const sendBatch = vi.fn();
+      const env = { DB: d1, PROBES: { sendBatch } } as unknown as WorkerEnv;
+      const worker = createWorker(async () => new Response(null));
+      vi.useFakeTimers();
+      vi.setSystemTime(now);
+      await worker.scheduled({ scheduledTime: now } as ScheduledController, env);
+      expect(sendBatch).not.toHaveBeenCalled();
+      expect(db.prepare("SELECT self_mainland_checked_at FROM probe_dispatch_slot").get())
+        .toMatchObject({ self_mainland_checked_at: lastConfirmed });
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("4134 Xi'an: failed"));
+
+      await checkMainland(d1, 1, now, { id: verified.id, nodes: null }, []);
+      expect(db.prepare("SELECT mainland_last_auto_round, mainland_probe_summary FROM sites").get())
+        .toMatchObject({ mainland_last_auto_round: 0, mainland_probe_summary: null });
+
+      stubApi(control);
+      const next = now + workerDispatchIntervalMs;
+      vi.setSystemTime(next);
+      await worker.scheduled({ scheduledTime: next } as ScheduledController, env);
+      expect(sendBatch).toHaveBeenCalledWith([{ body: { siteId: 1, round: next, kind: "mainland", control: verified } }]);
+    } finally { warn.mockRestore(); vi.useRealTimers(); db.close(); }
   });
 
   it("手动在线探测和过期自动结果均不能替代近期的自动探测", async () => {
@@ -214,4 +247,46 @@ describe("每日官网探测", () => {
       });
     } finally { db.close(); }
   });
+});
+
+it("旧对照异常优先补测，未知结果分档退避，成功后恢复每日一次", async () => {
+  const { db, d1 } = fixture();
+  try {
+    db.prepare(`UPDATE sites SET health_last_auto_round=?, health_auto_http_status=200, mainland_last_auto_round=?, mainland_probe_summary='对照探针异常，待复测'`).run(now, now - 900000);
+    stubApi(control.slice(1));
+    let round = now;
+    for (const minutes of [15, 60, 360]) {
+      await checkMainland(d1, 1, round, verified, []);
+      const next = round + minutes * 60000;
+      await checkMainland(d1, 1, next - workerDispatchIntervalMs, verified, []);
+      expect(db.prepare('SELECT mainland_last_auto_round FROM sites').get()).toMatchObject({ mainland_last_auto_round: round });
+      round = next;
+    }
+    stubApi(control);
+    await checkMainland(d1, 1, round, verified, []);
+    await checkMainland(d1, 1, round + 3600000, verified, []);
+    expect(db.prepare('SELECT mainland_last_auto_round, mainland_probe_failures, mainland_access_status FROM sites').get()).toMatchObject({mainland_last_auto_round:round,mainland_probe_failures:0,mainland_access_status:'ACCESSIBLE'});
+  } finally { db.close(); }
+});
+
+it('每轮最多五个队列任务，未出结果的站点先补测', async () => {
+  const { db, d1 } = fixture();
+  try {
+    for (let id=2; id<=10; id++) db.prepare(`INSERT INTO sites (id,slug,name_zh,url,short_description,description,category_id) VALUES (?,?, 'Site', ?, 'Short', 'Long',1)`).run(id,`site-${id}`,`https://example.com/${id}`);
+    db.prepare(`UPDATE sites SET health_last_auto_round=?,health_auto_http_status=200,mainland_access_status='ACCESSIBLE' WHERE id<=5`).run(now);
+    db.prepare(`UPDATE sites SET mainland_access_status='UNTESTED', mainland_last_auto_round=?, mainland_probe_summary='对照探针异常，待复测' WHERE id=1`).run(now-900000);
+    stubApi(control);
+    const sendBatch=vi.fn();
+    await createWorker(async()=>new Response(null)).scheduled({scheduledTime:now} as ScheduledController,{DB:d1,PROBES:{sendBatch}} as unknown as WorkerEnv);
+    expect(sendBatch.mock.calls.map(([jobs])=>jobs.length)).toEqual([3,2]);
+    expect(sendBatch.mock.calls[1][0][0].body.siteId).toBe(1);
+  } finally { db.close(); }
+});
+
+it('接受备用移动节点，拒绝同一运营商替代其他运营商', () => {
+  const alternate = { ...control[2], probe: { ...control[2].probe, asn: 56041, city: 'Ningbo' } };
+  const rows = [control[0], control[1], alternate];
+  expect(classifyMainland(verifiedControlNodes(rows), rows, 200).status).toBe('ACCESSIBLE');
+  expect(verifiedControlNodes([control[0], control[2], alternate])).toBeNull();
+  expect(classifyMainland(verified.nodes, rows, 200).status).toBeNull();
 });

@@ -14,6 +14,7 @@ import * as AdminFeaturedId from "@/app/api/admin/featured/[id]/route";
 import * as AdminComments from "@/app/api/admin/comments/route";
 import * as V1Categories from "@/app/api/v1/categories/route";
 import * as V1Openapi from "@/app/api/v1/openapi/route";
+import * as V1MainlandConnectivity from "@/app/api/v1/mainland-connectivity/route";
 import * as V1Settings from "@/app/api/v1/settings/route";
 import * as V1Sites from "@/app/api/v1/sites/route";
 import * as V1TagGroups from "@/app/api/v1/tag-groups/route";
@@ -50,6 +51,7 @@ const routes = [
   route("/api/v1/categories", V1Categories),
   route("/api/v1/openapi", V1Openapi),
   route("/api/v1/settings", V1Settings),
+  route("/api/v1/mainland-connectivity", V1MainlandConnectivity),
   route("/api/v1/sites", V1Sites),
   route("/api/v1/tag-groups", V1TagGroups),
   route("/api/v1/sites/:slug/comments/challenge", V1SitesSlugCommentsChallenge),

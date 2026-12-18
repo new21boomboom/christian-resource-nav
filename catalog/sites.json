@@ -7,7 +7,7 @@
     "url": "https://www.bible.com/zh-CN",
     "shortDescription": "YouVersion 的网页版和圣经 App 提供中文等多语译本、读经计划及有声圣经。",
     "description": "YouVersion 提供网页版和移动端圣经阅读，包含中文在内的多种语言译本、读经计划、书签与音频功能。大陆用户仅可通过网页访问。",
-    "logoPath": "/site-logos/youversion-bible-ac93141bf523.webp",
+    "logoPath": "/site-logos/youversion-bible-77975ccc2422.webp",
     "imagePath": "/site-images/youversion-bible.webp",
     "categoryId": 1,
     "extraCategoryIds": [
@@ -423,8 +423,8 @@
     "url": "https://www.e-sword.net/",
     "shortDescription": "经典的Windows圣经阅读、检索与注释工具。",
     "description": "e-Sword 是使用时间较长的桌面研经软件，可安装圣经译本、词典、注释和其他模块，也提供部分移动版本。",
-    "logoPath": "/site-logos/e-sword-b79960a1b89b.webp",
-    "imagePath": "/site-images/e-sword.webp",
+    "logoPath": "/site-logos/e-sword-54f2f9a55702.webp",
+    "imagePath": "/site-images/e-sword-b6416fc0f785.webp",
     "categoryId": 5,
     "extraCategoryIds": [],
     "tagIds": [
@@ -1766,7 +1766,7 @@
     "url": "https://biblegeography.holylight.org.tw/",
     "shortDescription": "可查询圣经地名、圣地地图、照片和地理背景。",
     "description": "圣光神学院的地理资料网站，可按地名查阅文章、地图与照片，了解经文所涉及的地点和历史背景。",
-    "logoPath": "/site-logos/holy-light-bible-geography-41135d5f7b66.webp",
+    "logoPath": "/site-logos/holy-light-bible-geography-405cbc46b8bb.webp",
     "imagePath": "/site-images/holy-light-bible-geography.webp",
     "categoryId": 1,
     "extraCategoryIds": [],
@@ -6989,5 +6989,69 @@
     "position": 18,
     "createdAt": "2026-12-16 04:28:45",
     "updatedAt": "2026-12-16 04:28:45"
+  },
+  {
+    "id": 238,
+    "slug": "ipray",
+    "nameZh": "爱祷告 iPray",
+    "nameOriginal": "iPray.love",
+    "url": "https://ipray.love/?language=zh",
+    "shortDescription": "免费祷告与灵修平台，可匿名分享需要，也能为他人代祷。",
+    "description": "爱祷告由天泉宣教慈善基金会运营，面向不同教会传统的基督徒。你可以在网站上写下祷告需要，或为他人代祷。手机应用提供每日经文、灵修内容和祷告提醒，支持安卓和 iOS。",
+    "logoPath": "/site-logos/ipray-d137298b0f35.webp",
+    "imagePath": "/site-images/ipray-ca419613f911.webp",
+    "categoryId": 5,
+    "extraCategoryIds": [
+      6
+    ],
+    "tagIds": [
+      1,
+      3,
+      12,
+      14,
+      16,
+      20
+    ],
+    "googlePlayUrl": "https://play.google.com/store/apps/details?id=love.ipray.app",
+    "appStoreUrl": "https://apps.apple.com/app/ipray-love/id6779806173",
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 12,
+    "createdAt": "2026-12-16 09:00:16",
+    "updatedAt": "2026-12-16 09:00:16"
+  },
+  {
+    "id": 239,
+    "slug": "ecc-seattle",
+    "nameZh": "西雅图证道堂",
+    "nameOriginal": "Evangelical Chinese Church of Seattle",
+    "url": "https://eccseattle.org/zw/home-zw/",
+    "shortDescription": "查询大西雅图地区各堂的聚会地点，回听国语、粤语和英语讲道。",
+    "description": "西雅图证道堂在大西雅图地区设有多个堂会。初次来访可在中文官网查看各堂地址和主日崇拜安排。讲道库列出经文、讲员和日期，方便回听或在小组中查考经文。网站也介绍儿童、青少年和宣教事工。",
+    "logoPath": "/site-logos/ecc-seattle-f2ce9256df23.webp",
+    "imagePath": "/site-images/ecc-seattle-342274a9d4d3.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      8,
+      12,
+      16,
+      17
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 67,
+    "createdAt": "2026-12-16 13:30:47",
+    "updatedAt": "2026-12-16 13:30:47"
   }
 ]

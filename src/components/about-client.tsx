@@ -7,6 +7,10 @@ import { aboutIntroductions, verses } from "@/lib/i18n/messages";
 import { ArrowLeft, ExternalLink, HeartHandshake, SearchCheck, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
+import { PublicFooter } from "@/components/public-footer";
+import { useEffect, useState } from "react";
+import { StatusTime } from "@/components/health-indicator";
+import { publicHostname } from "@/lib/public-origin";
 import type { SiteSettings } from "@/lib/types";
 
 function Scripture({ children, reference }: { children: string; reference: string }) {
@@ -34,6 +38,40 @@ export function AboutHeader({ siteName }: { siteName: string }) {
   );
 }
 
+function MainlandConnectivity() {
+  const t = usePublicText();
+  const [checkedAt, setCheckedAt] = useState<string | null>();
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/v1/mainland-connectivity", { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const { data } = await response.json();
+        setCheckedAt(data.checkedAt);
+      })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <section className="about-connectivity detail-side-card" aria-labelledby="about-connectivity-heading">
+      <h2 id="about-connectivity-heading" className="detail-side-card-title">
+        <ShieldCheck size={18} aria-hidden="true" />{t("本站大陆直连探测")}
+      </h2>
+      <p>{publicHostname} · {t("中国电信、联通、移动节点")}</p>
+      <div className="about-connectivity-result" aria-live="polite">
+        {checkedAt ? <>
+          <span className="detail-access-label">
+            <i className="mainland-access-dot" data-access="ACCESSIBLE" aria-hidden="true" />{t("大陆可直连")}
+          </span>
+          <span className="about-connectivity-time">{t("最近确认")}&nbsp;<StatusTime value={checkedAt} /></span>
+        </> : t(failed ? "暂时无法读取探测结果" : checkedAt === null ? "暂无有效探测结果" : "正在读取探测结果")}
+      </div>
+    </section>
+  );
+}
+
 export function AboutContent({ settings }: { settings: SiteSettings }) {
 
   const locale = useLocale();
@@ -41,6 +79,7 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
   const scripture = verses[locale];
   const aboutText = locale === defaultLocale ? settings.aboutText : aboutIntroductions[locale];
   return (
+    <>
     <main className="about-page">
       <AboutHeader siteName={settings.siteName} />
       <section className="about-hero">
@@ -77,6 +116,9 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
         <p>{t("前方的道路依旧艰难险阻，我们没有为战损的弟兄过多的停留，也没有忘记为他们祷告。“我差你们去，如同羊进入狼群，所以你们要灵巧像蛇，驯良像鸽子。”——马太福音 10:16")}</p>
         <Scripture reference={scripture.encourage[1]}>{scripture.encourage[0]}</Scripture>
       </section>
+      <MainlandConnectivity />
     </main>
+    <PublicFooter siteName={settings.siteName} />
+    </>
   );
 }

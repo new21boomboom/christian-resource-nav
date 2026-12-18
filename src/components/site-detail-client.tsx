@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
 import { ResourceLogo } from "@/components/resource-logo";
+import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { SiteComments } from "@/components/site-comments";
 import { HealthIndicator, StatusTime } from "@/components/health-indicator";
@@ -172,6 +173,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
         </div>
         <SiteComments slug={site.slug} />
       </main>
+      <PublicFooter siteName={settings.siteName} />
     </div>
   );
 }

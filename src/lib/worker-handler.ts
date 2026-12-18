@@ -3,7 +3,7 @@ import ipaddr from "ipaddr.js";
 import { ApiError } from "./api-error";
 import { checkFromCloudflare } from "./cloudflare-probe";
 import type { CatalogD1 } from "./data";
-import { checkMainland, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
+import { checkMainland, mainlandDue, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
 import { checkIntervalMs, workerDispatchIntervalMs } from "./health-schedule";
 import { publicHostname } from "./public-origin";
 import { autoScope } from "./probe-policy";
@@ -19,7 +19,7 @@ export interface WorkerEnv {
   GLOBALPING_TOKEN?: string;
 }
 
-const cacheable = new Set(["/api/v1/settings", "/api/v1/categories", "/api/v1/tag-groups", "/api/v1/sites"]);
+const cacheable = new Set(["/api/v1/settings", "/api/v1/categories", "/api/v1/tag-groups", "/api/v1/sites", "/api/v1/mainland-connectivity"]);
 const forwardingHeaders = ["x-aifamily-visitor-ip", "cf-connecting-ip", "cf-connecting-ipv6", "x-real-ip", "forwarded",
   "x-forwarded-for", "x-forwarded-host", "x-forwarded-port", "x-forwarded-proto"];
 
@@ -108,20 +108,22 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
       const retryAt = slot.results[0]?.mainland_retry_at;
       if (typeof retryAt !== "number") return;
 
-      const due = async (column: "health_last_auto_round" | "mainland_last_auto_round", max: number) => {
-        const cutoff = round - checkIntervalMs;
-        const mainland = column === "mainland_last_auto_round";
-        const onlineControl = mainland ? "AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL" : "";
-        const result = await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope} AND ${column} <= ? ${onlineControl}
-          ORDER BY ${column}, id DESC LIMIT ?`).bind(...(mainland ? [cutoff, cutoff, max] : [cutoff, max])).all<{ id: number }>();
-        return result.results;
-      };
-      const [online, mainland] = await Promise.all([due("health_last_auto_round", 16), retryAt <= Date.now() ? due("mainland_last_auto_round", 3) : []]);
+      // 288 slots/day x 5 messages x (write + up to 3 reads + delete) = 7200 operations.
+      const cutoff = round - checkIntervalMs;
+      const online = (await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope}
+        AND health_last_auto_round <= ? ORDER BY health_last_auto_round, id DESC LIMIT 3`).bind(cutoff).all<{ id: number }>()).results;
+      const mainland = retryAt > Date.now() ? [] : (await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope}
+        AND ${mainlandDue} AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL
+        ORDER BY (mainland_access_manual = 0 AND mainland_access_status = 'UNTESTED') DESC,
+          mainland_last_auto_round, id DESC LIMIT ?`).bind(round, cutoff, Math.min(4, 5 - online.length)).all<{ id: number }>()).results;
       if (online.length) await env.PROBES.sendBatch(online.map(({ id }) => ({ body: { siteId: id, round, kind: "online" } })));
       if (mainland.length) {
         try {
-          const control = await startMainlandControl(env.GLOBALPING_TOKEN);
+          const control = await startMainlandControl(env.GLOBALPING_TOKEN, round);
           await env.PROBES.sendBatch(mainland.map(({ id }) => ({ body: { siteId: id, round, kind: "mainland", control } })));
+          // The shared control already checks gracemap.link from all three mainland carriers.
+          await env.DB.batch([env.DB.prepare(`UPDATE probe_dispatch_slot SET self_mainland_checked_at = ?
+            WHERE id = 1 AND scheduled_at = ?`).bind(new Date().toISOString(), round)]);
         } catch (error) {
           if (error instanceof GlobalpingRateLimit) await env.DB.batch([deferMainlandProbes(env.DB, error.retryAt)]);
           console.warn(JSON.stringify({ event: "mainland_dispatch_failed", round, error: String(error) }));

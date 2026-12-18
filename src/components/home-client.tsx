@@ -2,12 +2,11 @@
 
 import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { localePath } from "@/lib/i18n/locales";
-import { catalogIntro } from "@/lib/i18n/messages";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Filter, X } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
-import { BrandMark } from "@/components/brand-mark";
+import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { SiteCard } from "@/components/site-card";
 import { getCatalogSnapshot, rememberCatalog, subscribeToCatalogHistory, type CatalogResults } from "@/lib/catalog-history";
@@ -391,17 +390,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
         </div>
       </main>
 
-      <footer className="public-footer">
-        <div>
-          <BrandMark name={settings.siteName} compact />
-          <p className="footer-copy">{t(catalogIntro)}</p>
-        </div>
-        <div>
-          {/* This points to a JSON API, not a client-side page. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href={localePath("/about", locale)}>{t("关于本站")}</a><a href={localePath("/faith-statement", locale)}>{t("信仰声明")}</a><a href={localePath("/submit", locale)}>{t("投稿")}</a>
-        </div>
-      </footer>
+      <PublicFooter siteName={settings.siteName} />
 
       <dialog
         id="mobile-filters"

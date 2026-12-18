@@ -2794,5 +2794,29 @@
       "shortDescription": "A Chinese-language Bible platform with parallel translations, original-language texts, and study resources.",
       "description": "SPARKS was founded jointly by the British and Foreign Bible Society and United Bible Societies. It offers over 60 free Bible translations and lets readers compare Chinese translations with the original-language texts. It also offers a Bible encyclopedia, study courses, and an AI feature. A timeline traces the history of Chinese Bible translations."
     }
+  },
+  "ipray": {
+    "zh-Hant": {
+      "name": "愛禱告 iPray",
+      "shortDescription": "免費禱告與靈修平台，可匿名分享需要，也能為他人代禱。",
+      "description": "愛禱告由天泉宣教慈善基金會營運，面向不同教會傳統的基督徒。你可以在網站上寫下禱告需要，或為他人代禱。手機應用提供每日經文、靈修內容和禱告提醒，支援 Android 和 iOS。"
+    },
+    "en": {
+      "name": "iPray.love",
+      "shortDescription": "Share prayer requests anonymously, pray for others and read daily devotionals for free.",
+      "description": "iPray welcomes Christians from different church traditions. You can post a prayer request on the website or pray for someone else. The Android and iOS apps offer daily Scripture readings, devotionals and prayer reminders."
+    }
+  },
+  "ecc-seattle": {
+    "zh-Hant": {
+      "name": "西雅圖證道堂",
+      "shortDescription": "查詢大西雅圖地區各堂的聚會地點，重溫國語、粵語和英語講道。",
+      "description": "西雅圖證道堂在大西雅圖地區設有多個堂會。初次來訪可在中文官網查看各堂地址和主日崇拜安排。講道庫列出經文、講員和日期，方便重溫或在小組中查考經文。網站也介紹兒童、青少年和宣教事工。"
+    },
+    "en": {
+      "name": "Evangelical Chinese Church of Seattle",
+      "shortDescription": "Find Seattle-area worship locations and sermons in Mandarin, Cantonese and English.",
+      "description": "The Chinese website lists addresses and Sunday worship times for congregations across Greater Seattle. Sermon recordings include Scripture passages, speakers and dates for personal or small group study. The church also introduces its ministries for children and youth and its missions work."
+    }
   }
 }

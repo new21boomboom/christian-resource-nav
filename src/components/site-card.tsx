@@ -9,7 +9,7 @@ import { mainlandAccessLabels } from "@/lib/site-status";
 import type { SiteCardData } from "@/lib/types";
 
 
-export function SiteCard({ site, showStatus = true, eagerLogo = false, onOpen }: { site: SiteCardData; showStatus?: boolean; eagerLogo?: boolean; onOpen?: (href: string) => void }) {
+export function SiteCard({ site, eagerLogo = false, onOpen }: { site: SiteCardData; eagerLogo?: boolean; onOpen?: (href: string) => void }) {
   const locale = useLocale();
   const t = usePublicText();
   const name = resourceName(site);
@@ -31,7 +31,7 @@ export function SiteCard({ site, showStatus = true, eagerLogo = false, onOpen }:
         {site.categories.map((category) => <span key={category.id} className="mini-tag category-tag" style={{ color: category.color }}>{t(category.name)}</span>)}
         {site.tags.slice(0, 4).map((tag) => <span className="mini-tag" key={tag.id}>{t(tag.name)}</span>)}
       </div>
-      {showStatus && <footer className="site-card-footer">
+      <footer className="site-card-footer">
         <HealthIndicator site={site} compact />
         <span className="mainland-access-label">
           {site.mainlandAccessStatus !== "UNTESTED" && (
@@ -39,7 +39,7 @@ export function SiteCard({ site, showStatus = true, eagerLogo = false, onOpen }:
           )}
           {t(mainlandAccessLabels[site.mainlandAccessStatus])}
         </span>
-      </footer>}
+      </footer>
     </Link>
   );
 }

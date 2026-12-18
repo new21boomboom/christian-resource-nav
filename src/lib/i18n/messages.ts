@@ -5,7 +5,7 @@ export const catalogIntro = "恩典导航是一个侧重中文的基督教资源
 export const catalogDescription = `${catalogIntro}可按语言、地区和大陆直连情况筛选。`;
 
 const copy = {
-  "每个 IP 每小时最多提交 3 批。每批可推荐多个网站，只需验证一次。": ["每個 IP 每小時最多提交 3 批。每批可推薦多個網站，只需驗證一次。", "Each IP address can submit up to 3 batches per hour. Each batch can include multiple websites with one verification."],
+  "感谢您的分享。为防范黑客攻击，每个 IP 每小时最多提交 3 批。每批可推荐多个网站。": ["感謝您的分享。為防範駭客攻擊，每個 IP 每小時最多提交 3 批。每批可推薦多個網站。", "Thank you for sharing. To help prevent abuse, each IP address can submit up to 3 batches per hour. Each batch can include multiple websites."],
   "网站 {n}": ["網站 {n}", "Website {n}"], "移除": ["移除", "Remove"], "再添加一个网站": ["再新增一個網站", "Add another website"],
   "提交过于频繁，请在 {n} 秒后重试": ["提交過於頻繁，請在 {n} 秒後重試", "Too many requests. Try again in {n} seconds."],
   "已收到 {n} 个网站，感谢你的推荐！": ["已收到 {n} 個網站，感謝你的推薦！", "Thank you! Websites received: {n}."],
@@ -46,6 +46,12 @@ const copy = {
   "网站": ["網站", "Website"], "在线工具": ["線上工具", "Online Tool"], "APP": ["APP", "App"], "桌面软件": ["桌面軟體", "Desktop Software"],
   "官方": ["官方", "Official"], "机构": ["機構", "Organization"], "个人": ["個人", "Individual"], "开源项目": ["開放原始碼專案", "Open Source"],
   "免费": ["免費", "Free"], "部分免费": ["部分免費", "Partly Free"], "付费": ["付費", "Paid"], "未确认": ["未確認", "Unconfirmed"],
+  "本站大陆直连探测": ["本站大陸直連探測", "Mainland China Connectivity"],
+  "中国电信、联通、移动节点": ["中國電信、聯通、移動節點", "China Telecom, China Unicom, and China Mobile probes"],
+  "最近确认": ["最近確認", "Last confirmed"],
+  "暂无有效探测结果": ["暫無有效探測結果", "No confirmed result yet"],
+  "正在读取探测结果": ["正在讀取探測結果", "Loading probe result"],
+  "暂时无法读取探测结果": ["暫時無法讀取探測結果", "Probe result temporarily unavailable"],
   "大陆可直连": ["大陸可直連", "Direct in Mainland China"], "大陆部分直连": ["大陸部分直連", "Partial in Mainland China"], "大陆不可直连": ["大陸不可直連", "No Direct Access in Mainland China"], "未测试": ["未測試", "Not Tested"], "其它": ["其他", "Other"],
   "可否直连": ["可否直連", "Mainland China Access"], "尚未探测": ["尚未探測", "Not Checked"], "在线": ["線上", "Online"], "不可用": ["無法連線", "Offline"], "探测时间": ["探測時間", "Checked at"], "管理员标记": ["管理員標記", "Set by admin"],
   "清除全部筛选": ["清除所有篩選", "Clear all filters"], "查看更多": ["顯示更多", "More filters"], "收起标签": ["收起標籤", "Fewer filters"], "已选择": ["已選擇", "Selected"], "筛选": ["篩選", "Filters"],

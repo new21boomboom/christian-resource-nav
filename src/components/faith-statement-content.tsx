@@ -1,5 +1,6 @@
 "use client";
 
+import { PublicFooter } from "@/components/public-footer";
 import { AboutHeader } from "@/components/about-client";
 import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { faithStatements } from "@/lib/i18n/faith-statement";
@@ -10,6 +11,7 @@ export function FaithStatementContent({ siteName }: { siteName: string }) {
   const { introduction, beliefs } = faithStatements[locale];
 
   return (
+    <>
     <main className="about-page">
       <AboutHeader siteName={siteName} />
       <section className="about-hero">
@@ -26,5 +28,7 @@ export function FaithStatementContent({ siteName }: { siteName: string }) {
         ))}
       </div>
     </main>
+    <PublicFooter siteName={siteName} />
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import { ApiError } from "./api-error";
 import { resolvePublicHost } from "./cloudflare-probe";
 import type { CatalogD1 } from "./data";
-import { checkIntervalMs } from "./health-schedule";
+import { checkIntervalMs, workerDispatchIntervalMs } from "./health-schedule";
 import { autoScope, isSuccessfulStatus, parseProbeUrl } from "./probe-policy";
 import { publicHostname } from "./public-origin";
 import { legacyFromMainland } from "./site-status";
@@ -13,7 +13,7 @@ const locations = [
   { magic: "CN+AS4837+eyeball-network", limit: 1 },
   { magic: "CN+AS9808+eyeball-network", limit: 1 },
 ];
-const networks = new Map([[4134, "电信"], [4837, "联通"], [9808, "移动"]]);
+const networks = new Map([[4134, "电信"], [4837, "联通"], [9808, "移动"], [56041, "移动"]]);
 const measurementId = /^[A-Za-z0-9_-]{8,80}$/;
 
 interface ProbeRow {
@@ -55,13 +55,15 @@ async function json<T>(suffix: string, token?: string, init?: RequestInit): Prom
   return response.json() as Promise<T>;
 }
 
-async function start(target: URL, token?: string, controlId?: string) {
+async function start(target: URL, token?: string, controlId?: string, round = 0) {
+  const useAlternate = Math.floor(round / workerDispatchIntervalMs) % 2 === 0;
   const { id, probesCount } = await json<{ id: string; probesCount: number }>("", token, {
     method: "POST",
     headers: { "Content-Type": "application/json", "User-Agent": "GraceMap mainland connectivity" },
     body: JSON.stringify({
       type: "http", target: target.hostname,
-      locations: controlId ? [{ magic: controlId, limit: locations.length }] : locations,
+      locations: controlId ? [{ magic: controlId, limit: locations.length }] :
+        useAlternate ? [...locations.slice(0, 2), { magic: "CN+AS56041+eyeball-network", limit: 1 }] : locations,
       inProgressUpdates: false,
       measurementOptions: { protocol: target.protocol.replace(":", "").toUpperCase(), request: {
         method: "GET", path: target.pathname, headers: { Range: "bytes=0-2047" }, ...(target.search ? { query: target.search.slice(1) } : {}),
@@ -72,9 +74,15 @@ async function start(target: URL, token?: string, controlId?: string) {
   return id;
 }
 
-export async function startMainlandControl(token?: string): Promise<MainlandControl> {
-  const id = await start(new URL(`https://${publicHostname}/robots.txt`), token);
-  return { id, nodes: verifiedControlNodes(await finished(id, token)) };
+export async function startMainlandControl(token?: string, round = Date.now()): Promise<MainlandControl> {
+  const id = await start(new URL(`https://${publicHostname}/robots.txt`), token, undefined, round);
+  const rows = await finished(id, token);
+  const nodes = verifiedControlNodes(rows);
+  if (!nodes) {
+    const outcomes = rows.map(({ probe, result }) => `${probe.asn} ${probe.city}: ${result.statusCode ?? result.status}`);
+    throw new GlobalpingError(`大陆对照未通过（${outcomes.join(", ")}）`);
+  }
+  return { id, nodes };
 }
 
 async function finished(id: string, token?: string) {
@@ -96,15 +104,16 @@ function controlHasHttpResponse({ result }: ProbeRow) {
 }
 
 export function verifiedControlNodes(control: ProbeRow[]) {
-  const valid = control.length === networks.size && control.every(controlHasHttpResponse) &&
-    [...networks.keys()].every((asn) => control.some((row) => row.probe.country === "CN" && row.probe.asn === asn));
+  const valid = control.length === locations.length && control.every(controlHasHttpResponse) &&
+    control.every(({ probe }) => probe.country === "CN" && networks.has(probe.asn)) &&
+    new Set(control.map(({ probe }) => networks.get(probe.asn))).size === locations.length;
   return valid ? control.map(nodeKey) : null;
 }
 
 export function classifyMainland(controlNodes: MainlandControl["nodes"], rows: ProbeRow[], onlineHttpStatus: number) {
-  if (!controlNodes || rows.length !== networks.size || new Set(rows.map(nodeKey)).size !== networks.size ||
+  if (!controlNodes || rows.length !== locations.length || new Set(rows.map(nodeKey)).size !== locations.length ||
     !rows.every((row) => controlNodes.includes(nodeKey(row)))) {
-    return { status: null, summary: "对照探针异常，待复测" };
+    return { status: null, summary: "目标探针未与对照匹配，待复测" };
   }
   const passed = rows.filter(({ result }) => isSuccessfulStatus(result.statusCode ?? null)).length;
   const failed = rows.filter(({ result }) => result.status === "failed" && result.statusCode == null &&
@@ -117,21 +126,31 @@ export function classifyMainland(controlNodes: MainlandControl["nodes"], rows: P
   });
   details.push(`本站自动探测（Cloudflare）${online ? `HTTP ${onlineHttpStatus}` : "未连通"}`);
   const summary = details.join(" · ");
-  const status = !online || passed + failed !== networks.size ? null : passed === networks.size ? "ACCESSIBLE" :
-    failed === networks.size ? "INACCESSIBLE" : "PARTIAL";
+  const status = !online || passed + failed !== locations.length ? null : passed === locations.length ? "ACCESSIBLE" :
+    failed === locations.length ? "INACCESSIBLE" : "PARTIAL";
   return { status, summary } satisfies { status: MainlandAccessStatus | null; summary: string };
 }
 
 type Attempt = ReturnType<typeof classifyMainland>;
 
+// Use the same eligibility rule when scheduling and claiming a queued job.
+// Bind the round once. Legacy failed controls have no failure counter yet.
+export const mainlandDue = `mainland_last_auto_round <= ? - CASE
+  WHEN mainland_access_manual = 0 AND mainland_access_status = 'UNTESTED' THEN
+    CASE WHEN mainland_probe_failures = 1 OR (mainland_probe_failures = 0 AND mainland_probe_summary = '对照探针异常，待复测') THEN ${15 * 60_000}
+         WHEN mainland_probe_failures = 2 THEN ${60 * 60_000}
+         WHEN mainland_probe_failures = 3 THEN ${6 * 60 * 60_000}
+         ELSE ${checkIntervalMs} END
+  ELSE ${checkIntervalMs} END`;
+
 export async function checkMainland(db: CatalogD1, siteId: number, round: number, control: MainlandControl, blocked: string[], token?: string) {
-  // Ignore four-node jobs still in the queue from before the control was switched.
-  if (control.nodes && control.nodes.length !== networks.size) return;
+  // A failed shared control is not a site attempt. Ignore any such queued jobs.
+  if (control.nodes?.length !== locations.length) return;
   const [claim] = await db.batch([db.prepare(`UPDATE sites SET mainland_last_auto_round = ?
-    WHERE id = ? AND deleted_at IS NULL AND ${autoScope} AND mainland_last_auto_round <= ?
+    WHERE id = ? AND deleted_at IS NULL AND ${autoScope} AND ${mainlandDue}
       AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL
       AND (SELECT mainland_retry_at FROM probe_dispatch_slot WHERE id = 1) <= ?
-    RETURNING url, health_auto_http_status`).bind(round, siteId, round - checkIntervalMs, round - checkIntervalMs, Date.now())]);
+    RETURNING url, health_auto_http_status`).bind(round, siteId, round, round - checkIntervalMs, Date.now())]);
   const value = claim.results[0]?.url;
   const onlineHttpStatus = claim.results[0]?.health_auto_http_status;
   if (typeof value !== "string" || typeof onlineHttpStatus !== "number") return;
@@ -140,7 +159,6 @@ export async function checkMainland(db: CatalogD1, siteId: number, round: number
   try {
     const { url, hostname } = parseProbeUrl(value);
     if (url.port || blocked.includes(hostname) || [...url.searchParams.keys()].some((key) => /auth|token|key|pass|secret|session|signature/i.test(key))) throw new ApiError(400, "UNSUPPORTED_TARGET", "这个地址不适合自动探测");
-    if (!control.nodes) throw new GlobalpingError("对照探针异常，待复测");
     await resolvePublicHost(hostname, AbortSignal.timeout(6_000));
     result = classifyMainland(control.nodes, await finished(await start(url, token, control.id), token), onlineHttpStatus);
   } catch (error) {
@@ -159,9 +177,9 @@ export async function checkMainland(db: CatalogD1, siteId: number, round: number
   const checkedAt = new Date().toISOString();
   const guard = [siteId, value, round];
   await db.batch([
-    db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?, mainland_probe_failures = 0
+    db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?, mainland_probe_failures = CASE WHEN ? THEN 0 ELSE min(4, mainland_probe_failures + 1) END
       WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
-      .bind(result.summary, checkedAt, ...guard),
+      .bind(result.summary, checkedAt, result.status ? 1 : 0, ...guard),
     ...(result.status ? [db.prepare(`UPDATE sites SET mainland_auto_status = ?, mainland_auto_checked_at = ?
         WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
       .bind(result.status, checkedAt, ...guard),
