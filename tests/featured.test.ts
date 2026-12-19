@@ -30,6 +30,7 @@ beforeAll(() => {
         CASE WHEN id >= 24 THEN 2 ELSE 1 END, id,
         CASE WHEN id = 22 THEN 0 ELSE 1 END, CASE WHEN id = 23 THEN CURRENT_TIMESTAMP END FROM ids;
     INSERT INTO site_extra_categories (site_id, category_id) VALUES (25, 1);
+    UPDATE sites SET mainland_access_status = 'ACCESSIBLE' WHERE id = 1;
     UPDATE sites SET name_original = 'Special Name', mainland_access_status = 'PARTIAL',
       health_status = 'UP', health_consecutive_failures = 2 WHERE id = 2;
   `);

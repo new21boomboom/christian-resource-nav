@@ -73,7 +73,7 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
           const revision = result.results[0]?.revision;
           if (revision !== undefined) {
             cacheUrl.searchParams.sort();
-            cacheUrl.searchParams.set("_catalog_rev", `v2-${revision}`);
+            cacheUrl.searchParams.set("_catalog_rev", `v3-${revision}`);
             key = new Request(cacheUrl.href);
           }
         } catch (error) {

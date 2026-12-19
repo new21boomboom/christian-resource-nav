@@ -373,23 +373,26 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
       orderBy = `${localized ? "COALESCE(l.display_name, s.name_zh)" : "s.name_zh"} COLLATE NOCASE, s.id`;
       break;
     default: {
-      // Prioritize accessible Chinese resources within the non-featured results.
-      const languagePriority = `COALESCE((
-        SELECT MIN(CASE
-          WHEN t.name IN ('中文', '中英双语') THEN
-            CASE WHEN s.featured = 0 AND s.mainland_access_status = 'ACCESSIBLE' THEN 0 ELSE 1 END
-          WHEN t.name = '多语言' THEN 2
-          WHEN t.name = '英文' THEN 3
-        END)
-        FROM site_tags st
-        INNER JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
-        INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '语言'
-        WHERE st.site_id = s.id
-      ), 2)`;
-      // Within each recommendation and language tier, local category order precedes cross-listed entries.
+      // Access tiers precede region and editorial position in every category.
+      const accessPriority = `CASE
+        WHEN s.featured = 1 THEN 0
+        WHEN s.mainland_access_status = 'INACCESSIBLE' THEN 6
+        WHEN s.mainland_access_status = 'UNTESTED' THEN 5
+        ELSE COALESCE((
+          SELECT MIN(CASE
+            WHEN t.name IN ('中文', '中英双语') THEN
+              CASE s.mainland_access_status WHEN 'ACCESSIBLE' THEN 1 ELSE 2 END
+            WHEN t.name = '英文' AND s.mainland_access_status = 'ACCESSIBLE' THEN 3
+          END)
+          FROM site_tags st
+          INNER JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
+          INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '语言'
+          WHERE st.site_id = s.id
+        ), 4)
+      END`;
       const categoryPriority = options.categoryId ? "(s.category_id <> ?), c.position, c.id" : "c.position";
       if (options.categoryId) orderParams.push(options.categoryId);
-      // Keep PerfectCast at the end of the Apps & Software category across all language tiers.
+      // Keep PerfectCast at the end of its priority tier in Apps & Software.
       const categoryTail = options.categoryId === 5 ? "(s.slug = 'perfectcast-projection'), " : "";
       // Both categories use the nearest enabled region tag when a resource has several.
       const regionPriority = options.categoryId === 3 || options.categoryId === 4 ? `COALESCE((
@@ -405,7 +408,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
         INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '所在地区'
         WHERE st.site_id = s.id
       ), 5), ` : "";
-      orderBy = `${categoryTail}s.featured DESC, ${regionPriority}${languagePriority}, ${categoryPriority}, s.position, s.id`;
+      orderBy = `${accessPriority}, ${categoryTail}${regionPriority}${categoryPriority}, s.position, s.id`;
       break;
     }
   }

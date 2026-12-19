@@ -890,13 +890,13 @@
   "zanmei-ipraise": {
     "zh-Hant": {
       "name": "贊！讚美詩歌",
-      "shortDescription": "福音音樂 App，可收聽原創詩歌，官網提供手機與電腦客戶端下載。",
-      "description": "「贊！」為福音音樂創作者提供釋出作品的渠道，也提供線上收聽功能。官網列有手機、平板和電腦的安裝方式。"
+      "shortDescription": "福音音樂 App，可線上收聽原創詩歌，並下載手機或電腦用戶端。",
+      "description": "「贊！」為福音音樂創作者提供發布作品的管道，也提供線上收聽功能。[手機 App 下載頁面](https://js.zanplayer.com/)提供 Android 和 iPhone 安裝方式，也列有平板和電腦用戶端。"
     },
     "en": {
       "name": "iPraise",
       "shortDescription": "A gospel music app with original songs and mobile and desktop downloads.",
-      "description": "iPraise gives gospel musicians a place to share their work and visitors a place to listen. The website has installation options for phones, tablets, and computers."
+      "description": "iPraise gives gospel musicians a place to share their work and visitors a place to listen. The [mobile app download page](https://js.zanplayer.com/) offers Android and iPhone installation options, along with tablet and desktop downloads."
     }
   },
   "h-land": {
@@ -2817,6 +2817,162 @@
       "name": "Evangelical Chinese Church of Seattle",
       "shortDescription": "Find Seattle-area worship locations and sermons in Mandarin, Cantonese and English.",
       "description": "The Chinese website lists addresses and Sunday worship times for congregations across Greater Seattle. Sermon recordings include Scripture passages, speakers and dates for personal or small group study. The church also introduces its ministries for children and youth and its missions work."
+    }
+  },
+  "zurich-chinese-christian-church": {
+    "zh-Hant": {
+      "name": "蘇黎世華人基督教會",
+      "shortDescription": "瑞士蘇黎世華人教會，提供中文崇拜資訊、團契活動及講道。",
+      "description": "蘇黎世華人基督教會的中文官網列有主日崇拜、團契活動及教會地址，也可瀏覽歷次講道。初次來訪可在官網確認聚會時間和地點。"
+    },
+    "en": {
+      "name": "Chinese Christian Church of Zurich",
+      "shortDescription": "A Chinese church in Zurich, Switzerland, with worship information, fellowship activities and sermons.",
+      "description": "The church’s Chinese website lists Sunday worship, fellowship activities and its address, along with a sermon archive. First-time visitors can check service times and locations on the website."
+    }
+  },
+  "chinese-bible-international": {
+    "zh-Hant": {
+      "name": "漢語聖經協會",
+      "shortDescription": "查閱《聖經新譯本》等中文聖經譯本，以及研經出版和試讀資訊。",
+      "description": "查閱《聖經新譯本》等中文聖經譯本，以及研經出版和試讀資訊。"
+    },
+    "en": {
+      "name": "Chinese Bible International",
+      "shortDescription": "Browse Chinese Bible editions, including the Chinese New Version, and discover Bible study publications.",
+      "description": "Browse Chinese Bible editions, including the Chinese New Version, and discover Bible study publications."
+    }
+  },
+  "bible-society-in-taiwan": {
+    "zh-Hant": {
+      "name": "台灣聖經公會",
+      "shortDescription": "了解華語、台語、客語及原住民族語言聖經的翻譯與出版。",
+      "description": "了解華語、台語、客語及原住民族語言聖經的翻譯與出版。"
+    },
+    "en": {
+      "name": "The Bible Society in Taiwan",
+      "shortDescription": "Explore Bible translation and publishing in Mandarin, Taiwanese, Hakka and Indigenous languages.",
+      "description": "Explore Bible translation and publishing in Mandarin, Taiwanese, Hakka and Indigenous languages."
+    }
+  },
+  "christian-communications-hk": {
+    "zh-Hant": {
+      "name": "福音證主協會",
+      "shortDescription": "香港福音機構，提供中文門訓、小組查經和靈修資源。",
+      "description": "香港福音機構，提供中文門訓、小組查經和靈修資源。"
+    },
+    "en": {
+      "name": "Christian Communications Ltd.",
+      "shortDescription": "A Hong Kong ministry offering Chinese discipleship, small-group Bible study and devotional resources.",
+      "description": "A Hong Kong ministry offering Chinese discipleship, small-group Bible study and devotional resources."
+    }
+  },
+  "rock-house-publishers": {
+    "zh-Hant": {
+      "name": "海天書樓",
+      "shortDescription": "香港華人基督教出版社，出版《聖經啟導本》及中文研經、靈修和兒童讀物。",
+      "description": "香港華人基督教出版社，出版《聖經啟導本》及中文研經、靈修和兒童讀物。"
+    },
+    "en": {
+      "name": "Rock House Publishers",
+      "shortDescription": "A Hong Kong Christian publisher offering a Chinese study Bible and books for Bible study, devotion and children.",
+      "description": "A Hong Kong Christian publisher offering a Chinese study Bible and books for Bible study, devotion and children."
+    }
+  },
+  "christianity-explored-chinese": {
+    "zh-Hant": {
+      "name": "基督教探索",
+      "shortDescription": "從《馬可福音》認識耶穌；亞洲區資源頁提供查找中文課程材料的入口。",
+      "description": "從《馬可福音》認識耶穌；亞洲區資源頁提供查找中文課程材料的入口。"
+    },
+    "en": {
+      "name": "Christianity Explored",
+      "shortDescription": "Explore the claims of Jesus through Mark’s Gospel; the Asia resource page lists course materials.",
+      "description": "Explore the claims of Jesus through Mark’s Gospel; the Asia resource page lists course materials."
+    }
+  },
+  "lovekid-hk": {
+    "zh-Hant": {
+      "name": "兒童天地",
+      "shortDescription": "香港萬國兒童佈道團的兒童資源網站，提供聖經故事、動畫和詩歌。",
+      "description": "香港萬國兒童佈道團的兒童資源網站，提供聖經故事、動畫和詩歌。"
+    },
+    "en": {
+      "name": "LoveKid",
+      "shortDescription": "A children’s resource site from Child Evangelism Fellowship in Hong Kong, with Bible stories, animation and songs.",
+      "description": "A children’s resource site from Child Evangelism Fellowship in Hong Kong, with Bible stories, animation and songs."
+    }
+  },
+  "clay-music": {
+    "zh-Hant": {
+      "name": "泥土音樂",
+      "shortDescription": "瀏覽盛曉玫與泥土音樂發布的華語敬拜詩歌、專輯和事工資訊。",
+      "description": "瀏覽盛曉玫與泥土音樂發布的華語敬拜詩歌、專輯和事工資訊。"
+    },
+    "en": {
+      "name": "Clay Music",
+      "shortDescription": "Explore Mandarin worship songs, albums and ministry updates from Amy Sand and Clay Music.",
+      "description": "Explore Mandarin worship songs, albums and ministry updates from Amy Sand and Clay Music."
+    }
+  },
+  "sobem": {
+    "zh-Hant": {
+      "name": "恩雨之聲",
+      "shortDescription": "加拿大華語福音媒體事工，發布生命見證、人物訪談及國語、粵語節目。",
+      "description": "加拿大華語福音媒體事工，發布生命見證、人物訪談及國語、粵語節目。"
+    },
+    "en": {
+      "name": "Showers of Blessing Evangelistic Ministry",
+      "shortDescription": "A Canadian Chinese-language media ministry with testimonies, interviews and Mandarin and Cantonese programs.",
+      "description": "A Canadian Chinese-language media ministry with testimonies, interviews and Mandarin and Cantonese programs."
+    }
+  },
+  "cosmic-light-magazine": {
+    "zh-Hant": {
+      "name": "宇宙光雜誌",
+      "shortDescription": "台灣華語雜誌，提供信仰、文化、人物與家庭專題，可查閱本期及過刊。",
+      "description": "台灣華語雜誌，提供信仰、文化、人物與家庭專題，可查閱本期及過刊。"
+    },
+    "en": {
+      "name": "Cosmic Light Magazine",
+      "shortDescription": "A Taiwanese magazine covering faith, culture, people and families, with current and past issues.",
+      "description": "A Taiwanese magazine covering faith, culture, people and families, with current and past issues."
+    }
+  },
+  "bridges-chinese-network": {
+    "zh-Hant": {
+      "name": "Bridges 華語留學生資源",
+      "shortDescription": "面向海外華人留學生與服事同工，整理信仰探索、查經和學生事工材料。",
+      "description": "面向海外華人留學生與服事同工，整理信仰探索、查經和學生事工材料。"
+    },
+    "en": {
+      "name": "Bridges Chinese Network",
+      "shortDescription": "Faith exploration, Bible study and ministry materials for Chinese students and scholars overseas.",
+      "description": "Faith exploration, Bible study and ministry materials for Chinese students and scholars overseas."
+    }
+  },
+  "equip-to-serve": {
+    "zh-Hant": {
+      "name": "以斯拉培訓網絡",
+      "shortDescription": "以聖經背景、歷史和考古為特色，提供華語網課、文章、影片和聖地考察資料。",
+      "description": "以聖經背景、歷史和考古為特色，提供華語網課、文章、影片和聖地考察資料。"
+    },
+    "en": {
+      "name": "EquipToServe",
+      "shortDescription": "Chinese courses, articles and videos about the Bible, its historical context, archaeology and the Holy Land.",
+      "description": "Chinese courses, articles and videos about the Bible, its historical context, archaeology and the Holy Land."
+    }
+  },
+  "stemi-tv": {
+    "zh-Hant": {
+      "name": "唐崇榮國際佈道團 · STEMI TV",
+      "shortDescription": "觀看唐崇榮牧師的講經、佈道會、專題講座和要理問答影片。",
+      "description": "唐崇榮國際佈道團的影音平台，收錄唐崇榮牧師的講經、佈道會、專題講座和要理問答。可按系列觀看《羅馬書》《約翰福音》等講道，網站提供繁體中文、簡體中文和英文等介面。"
+    },
+    "en": {
+      "name": "STEMI TV",
+      "shortDescription": "Watch Stephen Tong’s Bible expositions, evangelistic meetings, talks, and catechism sessions.",
+      "description": "The video platform of Stephen Tong Evangelistic Ministries International archives Stephen Tong’s Bible expositions, evangelistic meetings, talks, and catechism sessions. Browse sermon series such as Romans and the Gospel of John. The site offers Chinese, English and other interface languages."
     }
   }
 }

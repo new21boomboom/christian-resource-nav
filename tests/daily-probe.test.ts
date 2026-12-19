@@ -276,11 +276,13 @@ it('每轮最多五个队列任务，未出结果的站点先补测', async () =
     db.prepare(`UPDATE sites SET health_last_auto_round=?,health_auto_http_status=200,mainland_access_status='ACCESSIBLE' WHERE id<=5`).run(now);
     db.prepare(`UPDATE sites SET mainland_access_status='UNTESTED', mainland_last_auto_round=?, mainland_probe_summary='对照探针异常，待复测' WHERE id=1`).run(now-900000);
     stubApi(control);
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
     const sendBatch=vi.fn();
     await createWorker(async()=>new Response(null)).scheduled({scheduledTime:now} as ScheduledController,{DB:d1,PROBES:{sendBatch}} as unknown as WorkerEnv);
     expect(sendBatch.mock.calls.map(([jobs])=>jobs.length)).toEqual([3,2]);
     expect(sendBatch.mock.calls[1][0][0].body.siteId).toBe(1);
-  } finally { db.close(); }
+  } finally { vi.useRealTimers(); db.close(); }
 });
 
 it('接受备用移动节点，拒绝同一运营商替代其他运营商', () => {

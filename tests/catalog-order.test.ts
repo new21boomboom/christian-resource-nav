@@ -124,7 +124,7 @@ describe("分类资源编辑排序", () => {
     }
   });
 
-  it("推荐优先，非推荐资源中的中文可直连优先，其余按语言顺序", async () => {
+  it("按推荐、大陆直连状态与语言排序", async () => {
     getDb().exec(`
       INSERT INTO categories (id, name, icon, color) VALUES (3, 'Language category', 'book', '#001');
       INSERT INTO tag_groups (id, name) VALUES (1, '语言');
@@ -139,9 +139,10 @@ describe("分类资源编辑排序", () => {
         (16, 'chinese-direct-example', 'G', 'https://example.com/direct-zh', 'language sample', 'about', 3, 6, 0);
       INSERT INTO site_tags (site_id, tag_id) VALUES (10, 2), (11, 1), (11, 2), (12, 2), (12, 4), (13, 3), (15, 2), (16, 1);
       UPDATE sites SET mainland_access_status = 'ACCESSIBLE' WHERE id IN (10, 16);
-      UPDATE sites SET mainland_access_status = 'PARTIAL' WHERE id = 11;
+      UPDATE sites SET mainland_access_status = 'PARTIAL' WHERE id IN (11, 12);
+      UPDATE sites SET mainland_access_status = 'INACCESSIBLE' WHERE id IN (13, 15);
     `);
-    const expected = [15, 16, 11, 13, 12, 14, 10];
+    const expected = [15, 16, 11, 10, 12, 14, 13];
     expect((await listSites({ categoryId: 3 })).items.map(({ id }) => id)).toEqual(expected);
     expect((await listSites({ query: "language sample" })).items.map(({ id }) => id)).toEqual(expected);
     expect((await listSites({ categoryId: 3, sort: "name" })).items.map(({ id }) => id)).toEqual([10, 11, 12, 13, 14, 15, 16]);
