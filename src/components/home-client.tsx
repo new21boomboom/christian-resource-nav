@@ -26,12 +26,13 @@ async function getData<T>(url: string, signal: AbortSignal): Promise<{ data: T; 
 const getServerSnapshot = () => undefined;
 const mainlandFilterOptions = ["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "OTHER"] as const;
 
-export function HomeClient({ settings, categories, tagGroups, initialResults, refreshOnMount = false, categoryHref }: {
+export function HomeClient({ settings, categories, tagGroups, initialResults, refreshOnMount = false, staticCatalog = false, categoryHref }: {
   settings: SiteSettings;
   categories: Category[];
   tagGroups: TagGroup[];
   initialResults: CatalogResults;
   refreshOnMount?: boolean;
+  staticCatalog?: boolean;
   categoryHref?: (categoryId: number) => string | null;
 }) {
   const locale = useLocale();
@@ -74,7 +75,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
 
   useEffect(() => {
     // During static hydration, the pre-rendered URL is still visible to React.
-    if (refreshOnMount && homeSiteListParams(new URLSearchParams(window.location.search), locale).toString() !== requestKey) return;
+    if ((staticCatalog || refreshOnMount) && homeSiteListParams(new URLSearchParams(window.location.search), locale).toString() !== requestKey) return;
 
     const controller = new AbortController();
     const { signal } = controller;
@@ -149,13 +150,16 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
     loadNextPage.current = loadNext;
     // Show the locally restored list without reloading every page after a back navigation.
     if (!current || (refreshOnMount && current.page === 1)) void refresh(true);
+    if (staticCatalog && requestKey === initialResults.requestKey) {
+      return () => { controller.abort(); loadNextPage.current = undefined; };
+    }
     const unsubscribe = subscribeToHealthChanges((changed) => void refresh(false, changed), 5 * 60_000);
     const onShow = (event: PageTransitionEvent) => {
       if (event.persisted && refreshOnMount && (current?.page ?? 1) === 1) void refresh();
     };
     window.addEventListener("pageshow", onShow);
     return () => { controller.abort(); loadNextPage.current = undefined; unsubscribe(); window.removeEventListener("pageshow", onShow); };
-  }, [requestKey, refreshOnMount, initialResults, locale]);
+  }, [requestKey, refreshOnMount, staticCatalog, initialResults, locale]);
 
   useLayoutEffect(() => {
     if (restored) window.scrollTo({ top: restored.scrollY, behavior: "instant" });

@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
+import { categoryOrders } from "./catalog-snapshot";
+import { Filter, X } from "lucide-react";
+import { mainlandAccessLabels } from "@/lib/site-status";
 import { PublicFooter } from "@/components/public-footer";
-import { homeSiteListParams } from "@/lib/site-list-params";
-import { subscribeToHealthChanges } from "@/lib/health-refresh";
-import Link from "next/link";
 import { CategoryIcon } from "@/components/category-icon";
 import { PublicHeader } from "@/components/public-header";
 import { SiteCard } from "@/components/site-card";
 import { categoryPagePath, categoryPageTitle } from "@/lib/category-pages";
 import { localePath, type Locale } from "@/lib/i18n/locales";
 import { publicText } from "@/lib/i18n/messages";
-import type { Category, SiteCardData, SiteSettings } from "@/lib/types";
+import type { Category, SiteCardData, SiteSettings, TagGroup } from "@/lib/types";
 
-export function CategoryPage({ category, categories, sites, settings, locale, navigate }: {
+export function CategoryPage({ tagGroups, category, categories, sites, settings, locale, navigate }: {
+  tagGroups: TagGroup[];
   category: Category;
   categories: Category[];
   sites: SiteCardData[];
@@ -20,47 +20,69 @@ export function CategoryPage({ category, categories, sites, settings, locale, na
   navigate: (href: string) => void;
 }) {
   const t = publicText(locale);
-  const [cards, setCards] = useState(sites);
-  useEffect(() => {
-    const query = homeSiteListParams(new URLSearchParams({ category: String(category.id) }), locale);
-    query.set("view", "cards");
-    let controller: AbortController | undefined;
-    async function refresh() {
-      controller?.abort();
-      controller = new AbortController();
-      const { signal } = controller;
-      const next = new Map<number, SiteCardData>();
-      try {
-        for (let page = 1; ; page++) {
-          const response = await fetch(`/api/v1/sites?${query}&page=${page}&fresh=1`, { signal, cache: "no-store" });
-          if (!response.ok) return;
-          const body = await response.json();
-          if (!body.ok || !body.meta || body.meta.page !== page || !Array.isArray(body.data)) return;
-          for (const site of body.data) next.set(site.id, site);
-          if (page >= body.meta.totalPages) {
-            if (!signal.aborted && next.size === body.meta.total) setCards([...next.values()]);
-            return;
-          }
-        }
-      } catch {
-        // Keep the static catalog or the last complete refresh on network errors.
-      }
-    }
-    void refresh();
-    const unsubscribe = subscribeToHealthChanges(refresh, 300_000);
-    return () => { controller?.abort(); unsubscribe(); };
-  }, [category.id, locale]);
+  const groups = tagGroups.filter(group => group.name !== "来源性质");
+  const extra = [...groups.slice(3), ...tagGroups.filter(group => group.name === "来源性质")];
+  const tagRow = (group: TagGroup) => (
+    <section key={group.id} className="filter-group" data-single={group.selectionMode === "single"}>
+      <h3>{t(group.name)}</h3>
+      <div className="filter-row-content"><div className="chip-list">
+        {group.tags.map(tag => <button key={tag.id} type="button" className="chip" data-tag={tag.id} aria-pressed="false">{t(tag.name)}</button>)}
+      </div></div>
+    </section>
+  );
   return <div className="public-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={category.id}
       onSearchSubmit={(value) => navigate(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
-      categoryHref={(id) => categoryPagePath(id, locale)}
-      onCategory={(id) => navigate(categoryPagePath(id, locale) ?? localePath(`/?category=${id}`, locale))} />
+      categoryHref={(id) => categoryPagePath(id, locale)} />
     <main className="catalog-shell category-page">
-      <Link className="back-link" href={localePath("/", locale)}>{t("返回导航")}</Link>
-      <h1><CategoryIcon name={category.icon} size={25} />{categoryPageTitle(category.id, locale) ?? t(category.name)}</h1>
+      <div className="desktop-filters">
+        <div className="filter-panel-inner">
+          {groups.slice(0, 3).map(tagRow)}
+          <section className="filter-group">
+            <h3>{t("可否直连")}</h3>
+            <div className="filter-row-content">
+              <div className="chip-list">
+                {(["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "OTHER"] as const).map(value =>
+                  <button key={value} type="button" className="chip" data-mainland={value} aria-pressed="false">
+                    {t(value === "OTHER" ? "其它" : mainlandAccessLabels[value])}
+                  </button>)}
+              </div>
+              <div className="filter-row-actions">
+                <button type="button" className="clear-filters" hidden>{t("清除全部筛选")}</button>
+                <button type="button" className="expand-filters" aria-expanded="false" aria-controls="extra-tags"
+                  data-more={t("查看更多")} data-less={t("收起标签")}>{t("查看更多")}</button>
+              </div>
+            </div>
+          </section>
+          <div id="extra-tags" hidden>{extra.map(tagRow)}</div>
+        </div>
+      </div>
+      <div className="category-heading">
+        <h1><CategoryIcon name={category.icon} size={25} />{categoryPageTitle(category.id, locale) ?? t(category.name)}</h1>
+        <div className="category-tools list-actions">
+          <span role="status" data-singular={t("个结果（单数）")} data-plural={t("个结果")}><strong>{sites.length}</strong> {t("个结果")}</span>
+          <select aria-label={t("排序方式")} data-orders={categoryOrders(sites)}>
+            <option value="curated">{t("编辑排序")}</option>
+            <option value="newest">{t("最近收录")}</option>
+            <option value="checked">{t("最近探测")}</option>
+            <option value="name">{t("名称排序")}</option>
+          </select>
+        </div>
+        <button type="button" className="mobile-filter-button" aria-haspopup="dialog" aria-controls="mobile-filters" aria-expanded="false">
+          <Filter size={14} aria-hidden="true" />{t("筛选")}<span hidden>· {t("已选择")}</span>
+        </button>
+      </div>
       <p>{t(category.description)}</p>
+      <dialog className="filter-drawer" id="mobile-filters" aria-labelledby="mobile-filters-title">
+        <div className="filter-drawer-content">
+          <header className="filter-mobile-title">
+            <h2 id="mobile-filters-title">{t("筛选资源")}</h2>
+            <button type="button" aria-label={t("关闭筛选")}><X aria-hidden="true" /></button>
+          </header>
+        </div>
+      </dialog>
       <div className="card-grid">
-        {cards.map((site, index) => <SiteCard key={site.id} site={site} eagerLogo={index < 4} />)}
+        {sites.map((site, index) => <SiteCard key={site.id} site={site} eagerLogo={index < 4} />)}
       </div>
     </main>
     <PublicFooter siteName={settings.siteName} />

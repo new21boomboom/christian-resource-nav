@@ -36,12 +36,16 @@ async function requestWithSafeRedirects(
   initial: string,
   method: "HEAD" | "GET",
   probeSignal: AbortSignal,
+  blockedHosts: string[],
   recordResponse: (status: number, url: string) => void,
 ) {
   let current = initial;
   for (let hops = 0; hops <= 5; hops++) {
     const signal = AbortSignal.any([probeSignal, AbortSignal.timeout(requestTimeoutMs)]);
     const { url, target } = await resolveExternalUrl(current, signal);
+    if (blockedHosts.includes(url.hostname.toLowerCase().replace(/\.$/, "")) || (blockedHosts.length && url.port)) {
+      throw new ApiError(400, "UNSUPPORTED_TARGET", "不能检测本站入口或非标准端口");
+    }
     const transport = url.protocol === "https:" ? requestHttps : requestHttp;
     const { status, location } = await new Promise<{ status: number; location?: string }>((resolve, reject) => {
       const request = transport(url, {
@@ -68,7 +72,7 @@ async function requestWithSafeRedirects(
   throw new ApiError(400, "TOO_MANY_REDIRECTS", "网站重定向次数过多");
 }
 
-export async function probeWebsite(url: string): Promise<ProbeResult> {
+export async function probeWebsite(url: string, blockedHosts: string[] = []): Promise<ProbeResult> {
   const startedAt = Date.now();
   const signal = AbortSignal.timeout(probeTimeoutMs);
   const lastResponse: Pick<ProbeResult, "httpStatus" | "finalUrl"> = { httpStatus: null, finalUrl: null };
@@ -78,8 +82,8 @@ export async function probeWebsite(url: string): Promise<ProbeResult> {
     lastResponse.finalUrl = url;
   };
   try {
-    const status = await requestWithSafeRedirects(url, "HEAD", signal, recordResponse);
-    if ([403, 405, 501].includes(status)) await requestWithSafeRedirects(url, "GET", signal, recordResponse);
+    const status = await requestWithSafeRedirects(url, "HEAD", signal, blockedHosts, recordResponse);
+    if ([403, 405, 501].includes(status)) await requestWithSafeRedirects(url, "GET", signal, blockedHosts, recordResponse);
   } catch (error) {
     // A later redirect or fallback may fail after the origin has already responded.
     if (lastResponse.httpStatus !== null) {

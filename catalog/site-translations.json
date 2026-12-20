@@ -2974,5 +2974,89 @@
       "shortDescription": "Watch Stephen Tong’s Bible expositions, evangelistic meetings, talks, and catechism sessions.",
       "description": "The video platform of Stephen Tong Evangelistic Ministries International archives Stephen Tong’s Bible expositions, evangelistic meetings, talks, and catechism sessions. Browse sermon series such as Romans and the Gospel of John. The site offers Chinese, English and other interface languages."
     }
+  },
+  "godsj-online-bible": {
+    "zh-Hant": {
+      "name": "在線聖經網",
+      "shortDescription": "線上閱讀和合本、新譯本、呂振中譯本等中文聖經。",
+      "description": "按書卷和章節閱讀和合本、新譯本、呂振中譯本、當代本和文理和合本，也可查看中英對照本與聖經註釋。"
+    },
+    "en": {
+      "name": "Online Bible (godsj.cn)",
+      "shortDescription": "Read several Chinese Bible translations online.",
+      "description": "Browse Bible translations by book and chapter, including the Chinese Union Version, Chinese New Version, and Lü Chen-chung’s translation. The site also offers Chinese–English parallel text and Bible commentaries."
+    }
+  },
+  "only-bible": {
+    "zh-Hant": {
+      "name": "only.bible 線上聖經",
+      "shortDescription": "線上閱讀和聆聽多個聖經譯本，支援譯本對照與經文搜尋。",
+      "description": "提供繁簡體中文及多種語言的聖經譯本，可並排對照、搜尋經文、聆聽有聲聖經並使用讀經計畫。網站免費，無需註冊。"
+    },
+    "en": {
+      "name": "only.bible",
+      "shortDescription": "Read and listen to Bible translations, compare versions, and search Scripture.",
+      "description": "Read Bible translations in Chinese and other languages, compare versions side by side, search Scripture, listen to audio Bibles, and follow reading plans. Free to use without an account."
+    }
+  },
+  "god66-bible": {
+    "zh-Hant": {
+      "name": "基督教聖經（god66.cn）",
+      "shortDescription": "線上閱讀和搜尋多種聖經譯本。",
+      "description": "按書卷和章節閱讀聖經。網站列有繁簡體和合本、呂振中譯本、新譯本，以及 KJV、NIV 等英文譯本，並提供經文、人名和地名搜尋。"
+    },
+    "en": {
+      "name": "Christian Bible (god66.cn)",
+      "shortDescription": "Read and search multiple Bible translations online.",
+      "description": "Browse Bible books and chapters in Chinese and English translations, including the Chinese Union Version, KJV and NIV. The site includes searches for verses, people and places."
+    }
+  },
+  "hangzhou-church-online-bible": {
+    "zh-Hant": {
+      "name": "杭州教會 · 線上聖經",
+      "shortDescription": "按舊約和新約書卷閱讀中文聖經。",
+      "description": "杭州教會網站的中文聖經閱讀入口。可在舊約和新約目錄中選擇書卷，再進入相應章節。"
+    },
+    "en": {
+      "name": "Hangzhou Church Online Bible",
+      "shortDescription": "Browse the Old and New Testaments in Chinese.",
+      "description": "Hangzhou Church’s Chinese Bible reading page organizes the Old and New Testaments by book and chapter."
+    }
+  },
+  "biblenow": {
+    "zh-Hant": {
+      "name": "BibleNow 中文聖經",
+      "shortDescription": "免費線上讀經，支援經文搜尋和切換譯本。",
+      "description": "無需登入即可免費線上讀經。中文版提供《聖經當代譯本修訂版》（CCB），可按新舊約書卷瀏覽，也可搜尋經文、查看每日經文和切換譯本。"
+    },
+    "en": {
+      "name": "BibleNow",
+      "shortDescription": "Read and search the Bible online for free.",
+      "description": "Read the Bible online for free, with no sign-in required. The Chinese page offers the Chinese Contemporary Bible (CCB), Old and New Testament book lists, Bible search, a daily verse, and a translation selector."
+    }
+  },
+  "bible-org": {
+    "zh-Hant": {
+      "name": "Bible.org 聖經資源",
+      "shortDescription": "聖經與研經資料網站，附中文聖經下載入口。",
+      "description": "Bible.org 提供聖經與研經資料。中文讀者可前往[中文聖經下載頁面](https://bible.org/node/20253)。"
+    },
+    "en": {
+      "name": "Bible.org",
+      "shortDescription": "Bible study resources and a Chinese Bible download page.",
+      "description": "Bible.org offers Bible study resources. For Chinese editions, visit the [Chinese Bible download page](https://bible.org/node/20253)."
+    }
+  },
+  "scripture-union-taiwan": {
+    "zh-Hant": {
+      "name": "國際讀經會台灣總會",
+      "shortDescription": "台灣讀經事工，提供中文研經季刊、家庭靈修與兒童讀經節目。",
+      "description": "國際讀經會台灣總會提供[線上讀經刊物](https://www.su101.net/readonline)、[家庭靈修資源](https://www.su101.net/family-altar)和兒童讀經內容，也發布事工消息與 Podcast。部分刊物可線上試閱或另行訂閱。"
+    },
+    "en": {
+      "name": "Scripture Union Taiwan",
+      "shortDescription": "Chinese Bible reading publications, family devotionals, and resources for children.",
+      "description": "Scripture Union Taiwan publishes [Bible reading materials](https://www.su101.net/readonline), [family devotionals](https://www.su101.net/family-altar), and resources for children. Its website also shares ministry news and podcasts. Some publications offer previews or require a subscription."
+    }
   }
 }

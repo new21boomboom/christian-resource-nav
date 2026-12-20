@@ -27,7 +27,7 @@ export function SiteCard({ site, eagerLogo = false, onOpen }: { site: SiteCardDa
         <ArrowUpRight className="card-arrow" size={20} />
       </div>
       <p className="site-summary">{site.shortDescription}</p>
-      <div className="tag-row">
+      <div className="tag-row" data-tags={site.tags.map(tag => tag.id).join(",")}>
         {site.categories.map((category) => <span key={category.id} className="mini-tag category-tag" style={{ color: category.color }}>{t(category.name)}</span>)}
         {site.tags.slice(0, 4).map((tag) => <span className="mini-tag" key={tag.id}>{t(tag.name)}</span>)}
       </div>

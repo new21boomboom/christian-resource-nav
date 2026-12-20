@@ -219,6 +219,7 @@ export interface SiteListOptions {
   query?: string;
   categoryId?: number;
   tagIds?: number[];
+  categorySnapshot?: boolean;
   availability?: SiteAvailabilityFilter;
   mainlandAccess?: MainlandAccessFilter;
   sort?: "curated" | "newest" | "checked" | "name";
@@ -247,7 +248,7 @@ function categoryJson(alias: "c" | "ec", cards: boolean) {
     'enabled', json(CASE WHEN ${alias}.enabled = 1 THEN 'true' ELSE 'false' END), 'position', ${alias}.position)`;
 }
 
-function listedSiteJson(publicOnly: boolean, cards = false, localized = false) {
+function listedSiteJson(publicOnly: boolean, cards = false, localized = false, categorySnapshot = false) {
   const categories = `(SELECT json_group_array(json(item)) FROM (
     SELECT ${categoryJson("c", cards)} AS item, 0 AS priority, c.position AS position, c.id AS id
     ${publicOnly ? "WHERE c.enabled = 1" : ""}
@@ -259,7 +260,7 @@ function listedSiteJson(publicOnly: boolean, cards = false, localized = false) {
   ))`;
   const tagFields = cards ? "'id', t.id, 'name', t.name" : `'id', t.id, 'groupId', t.group_id, 'name', t.name,
     'color', t.color, 'enabled', json(CASE WHEN t.enabled = 1 THEN 'true' ELSE 'false' END), 'position', t.position`;
-  const fullFields = cards ? "" : `,
+  const fullFields = cards ? (categorySnapshot ? ", 'createdAt', s.created_at" : "") : `,
     'url', s.url, 'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'}, 'imagePath', NULLIF(s.image_path, ''),
     'category', json_extract(${categories}, '$[0]'),
     'googlePlayUrl', NULLIF(s.google_play_url, ''), 'appStoreUrl', NULLIF(s.app_store_url, ''),
@@ -275,7 +276,7 @@ function listedSiteJson(publicOnly: boolean, cards = false, localized = false) {
     'tags', json((SELECT json_group_array(json(item)) FROM (
       SELECT json_object(${tagFields}) AS item
       FROM site_tags st JOIN tags t ON t.id = st.tag_id JOIN tag_groups g ON g.id = t.group_id
-      WHERE st.site_id = s.id ORDER BY g.position, t.position, t.id ${cards ? "LIMIT 4" : ""}
+      WHERE st.site_id = s.id ORDER BY g.position, t.position, t.id ${cards && !categorySnapshot ? "LIMIT 4" : ""}
     ))),
     'healthStatus', COALESCE(s.health_manual_status, s.health_status),
     'healthCheckedAt', NULLIF(COALESCE(s.health_manual_at, s.health_checked_at), ''),
@@ -418,7 +419,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   const [totalResult, siteResult] = await batch([
     sql(`SELECT COUNT(*) AS count ${from}`, ...params),
     sql(`SELECT json_group_array(json(item)) AS items FROM (
-      SELECT ${listedSiteJson(publicOnly, view === "cards", localized)} AS item ${from}
+      SELECT ${listedSiteJson(publicOnly, view === "cards", localized, options.categorySnapshot)} AS item ${from}
       ORDER BY ${orderBy} LIMIT ? OFFSET ?
     )`, ...params, ...orderParams, pageSize, (page - 1) * pageSize),
   ]);

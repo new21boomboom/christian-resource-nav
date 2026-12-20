@@ -1,0 +1,15 @@
+# 香港 VPS 运行手册
+
+生产切换前，香港站只使用演练副本；不得把测试环境的随机密钥当作原站的密码校验密钥。服务器上只有 Nginx 接受公网流量，Node 仅监听回环 3091，信任 Nginx 重写的客户端地址。测试域禁止后台、挑战及写操作。静态内容及 API 的公开地址不变。
+
+## 构建、发布和检查
+- 在项目根目录运行 npm ci、npm run workers:static:build、node scripts/test-hourly-catalog.mjs 和 node vps/build.mjs。静态构建从本地目录生成页面并尝试读取正式站排序，必须看到线上资源匹配数量正确。生产不需要在 VPS 上安装 npm 依赖。
+- 在独立目录准备 .edge-static 的内容作为 web/ 和 data/hk/server.cjs。Node 24 LTS，运行目录 /srv/gracemap，数据 /var/lib/gracemap/live.sqlite 及 uploads/，静态快照 pages/（gracemap:www-data，2750），其余数据库和图片仅应用账号可读。部署更新保留旧版本指纹资源直至浏览器缓存过期。
+- units.sh 是首次安装用，配置测试站，不可直接覆盖正式站。安装时须已有 /etc/gracemap-test.env、SQLite 副本、证书等。服务 gracemap-serve、gracemap-publish.timer、gracemap-backup.timer。探测 gracemap-probe.timer 在切换前禁用。每日备份目录 /var/backups/gracemap，另需单独保管凭据及异机副本。
+- 只对一致备份进行演练：在应用目录用非 root 账号运行 node check.mjs /path/to/backup.sqlite（无 WAL 的独立副本）。脚本会在临时库设置随机测试密码和一条去重探测，绝不写入原数据库。核对 nginx -t、systemctl --failed、journalctl -u gracemap-publish、备份恢复 SHA256 及三语页面。
+
+## 切换检查表
+1. 若无旧 pepper 与 Globalping 凭据，由管理员在可信 SSH 交互终端运行 python3 /root/gracemap-prepare.py。只暂存新哈希及配置在 /root/gracemap-pending，不变更任何运行中服务。切换前核实 API 令牌、演练重新登录，单独保管生产配置。新签名密钥使旧会话和验证码失效；若切换时仍有限流窗口，保留原签名密钥或等窗口期结束。
+2. 在原 Worker 开维护模式并停止调度与排队写入；确认现有任务排空。重新导出 D1、R2 并与当前构建核对；新库检查外键、完整性、表内容、图片 SHA256。R2 的 catalog-html 是衍生快照，不作上传文件。核实管理员唯一后仅在新库安装新密码哈希，保留原库原哈希。停止香港 API、快照与备份任务后整体替换数据目录，避免残留旧 WAL 文件。
+3. /etc/gracemap.env 指向 root 独占的正式配置，先设 AIFAMILY_READ_ONLY=1。禁用测试域 API，加载 production.conf 并通过 nginx -t；启动服务，重新生成并核对 24 页，使用指定解析检查正式域名 HTTPS、登录、详情及缓存头。通过后解除旧 Worker 主域绑定，立刻创建根域 DNS-only A 记录，保留 Google TXT 和 aifamily.sbs 重定向。清除维护变量并重启，仅香港开启探测。把 gracemap.link 证书验证切到 webroot /var/www/acme，运行 certbot reconfigure --cert-name gracemap.link --authenticator webroot --webroot-path /var/www/acme --preferred-challenges http-01 并验收续期，避免长期依赖手动 DNS。原站不删除，至少保留 14 天；不要再用原生产 wrangler 配置直接部署抢回域名。
+4. 回滚：暂停香港写入和定时任务，先备份。若已开放写入，将新增修改的留言、投稿、审核、排序、状态及上传文件同步回 D1/R2 并核对，排除 hk_jobs；核对管理员密码方案是否兼容。再撤下 A 记录、恢复原 Worker 自定义域及写入和调度。没有新写入时可跳过反向同步。

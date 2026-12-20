@@ -80,6 +80,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
         onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
         categories={categories}
         selectedCategory={selectedCategory}
+        categoryHref={categoryHref}
         onCategory={(categoryId) => router.push(localePath(categoryId ? `/?category=${categoryId}` : "/", locale))}
       />
       <main>

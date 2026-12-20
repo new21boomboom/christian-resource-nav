@@ -94,7 +94,7 @@ export async function probeFromCloudflare(value: string, blockedHosts: string[])
   }
 }
 
-export async function checkFromCloudflare(db: CatalogD1, siteId: number, blockedHosts: string[], round?: number): Promise<AvailabilityCheck | null> {
+export async function checkFromCloudflare(db: CatalogD1, siteId: number, blockedHosts: string[], round?: number, probe = probeFromCloudflare): Promise<AvailabilityCheck | null> {
   const automatic = round !== undefined;
   const trigger = automatic ? "AUTO" : "MANUAL";
   const now = Date.now();
@@ -117,7 +117,7 @@ export async function checkFromCloudflare(db: CatalogD1, siteId: number, blocked
   }
   if (!lease.meta.changes) throw new ApiError(409, "CHECK_IN_PROGRESS", "这个网站正在探测，请稍后再试");
   try {
-    const result = await probeFromCloudflare(site.url, blockedHosts);
+    const result = await probe(site.url, blockedHosts);
     const checkedAt = new Date().toISOString();
     if (automatic && Date.now() - round >= checkIntervalMs) return null;
     const success = result.httpStatus !== null;

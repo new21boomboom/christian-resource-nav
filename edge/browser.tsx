@@ -8,5 +8,6 @@ const root = document.getElementById("app");
 const data = document.getElementById("page-data");
 if (root && data?.textContent) {
   observeFilterHistory();
-  hydrateRoot(root, <PageView {...JSON.parse(data.textContent) as InitialPage} />);
+  const initial = JSON.parse(data.textContent) as InitialPage;
+  hydrateRoot(root, <PageView {...initial} />);
 }

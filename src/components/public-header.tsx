@@ -3,7 +3,8 @@
 import { useState, type FormEvent, type RefObject } from "react";
 import { BookHeart, Search } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { usePublicText } from "@/lib/i18n/context";
+import { localePath } from "@/lib/i18n/locales";
+import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { BrandMark } from "@/components/brand-mark";
 import { CategoryIcon } from "@/components/category-icon";
 import type { Category } from "@/lib/types";
@@ -28,9 +29,10 @@ export function PublicHeader({
   onSearchSubmit: (value: string) => void;
   categories: Category[];
   selectedCategory: number;
-  onCategory: (categoryId: number) => void;
+  onCategory?: (categoryId: number) => void;
   categoryHref?: (categoryId: number) => string | null;
 }) {
+  const locale = useLocale();
   const t = usePublicText();
   const [searchValue, setSearchValue] = useState(initialSearchValue);
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -50,10 +52,10 @@ export function PublicHeader({
       </div>
       <div className="header-inner">
         <BrandMark name={name} heading={home} />
-        <form className="header-search" onSubmit={submitSearch} role="search">
+        <form action={localePath("/", locale)} className="header-search" onSubmit={submitSearch} role="search">
           <Search size={18} />
           <input
-            ref={searchInputRef}
+            name="q" ref={searchInputRef}
             value={searchValue}
             onChange={(event) => setSearchValue(event.target.value)}
             aria-label={t("搜索资源")}
@@ -76,14 +78,10 @@ export function PublicHeader({
               <strong>{t(category.name)}</strong>
               <small>{category.siteCount || 0}</small>
             </>;
-            if (href) return <a key={category.id} href={href} {...appearance} aria-current={selected ? "true" : undefined}
-              onClick={(event) => {
-                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                event.preventDefault();
-                onCategory(category.id);
-              }}>{content}</a>;
-            return <button key={category.id} type="button" {...appearance}
-              onClick={() => onCategory(category.id)} aria-pressed={selected}>{content}</button>;
+            if (href) return <a key={category.id} href={href} {...appearance}
+              aria-current={selected ? "true" : undefined}>{content}</a>;
+            return onCategory ? <button key={category.id} type="button" {...appearance}
+              onClick={() => onCategory(category.id)} aria-pressed={selected}>{content}</button> : null;
           })}
         </div>
       </nav>

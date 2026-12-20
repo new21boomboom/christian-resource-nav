@@ -2,12 +2,16 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { buildCatalogDatabase } from "./static-catalog.mjs";
+import { applyCatalogStatus } from "./catalog-status.mjs";
+import { catalogAssets } from "./catalog-assets.mjs";
+import { catalogTemplate } from "./catalog-template.mjs";
 
 const out = new URL("../.edge-static/", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL(".vite/manifest.json", out), "utf8"));
 const bundle = manifest["edge/browser.tsx"];
 if (!bundle?.isEntry) throw new Error("Missing static browser entry bundle");
 
+const catalog = await catalogAssets(bundle);
 const api = await createServer({
   server: { middlewareMode: true }, appType: "custom",
   resolve: { alias: {
@@ -19,16 +23,28 @@ const previousDb = globalThis.__christianNavDb;
 globalThis.__christianNavDb = db;
 try {
   const { categoryPagePath } = await api.ssrLoadModule("/src/lib/category-pages.ts");
-  const { renderPage } = await api.ssrLoadModule("/edge/render.tsx");
+  const { publicOrigin } = await api.ssrLoadModule("/src/lib/public-origin.ts");
+  if (process.env.OFFLINE_CATALOG !== "1") {
+    try {
+      await applyCatalogStatus(db, publicOrigin);
+    } catch (error) {
+      console.warn("Using local catalog order and status:", error.message);
+    }
+  }
+  const { renderPage, renderCard } = await api.ssrLoadModule("/edge/render.tsx");
+  const { snapshotHtml } = await api.ssrLoadModule("/edge/catalog-snapshot.ts");
   const { locales, defaultLocale } = await api.ssrLoadModule("/src/lib/i18n/locales.ts");
   const { catalogPageSize, homeSiteListParams } = await api.ssrLoadModule("/src/lib/site-list-params.ts");
   const { getSettings, getCategories, getTagGroups, listSiteCards, getPublicSiteJson } = await api.ssrLoadModule("/src/lib/repositories/catalog.ts");
   const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
-  const categoryPaths = [];
+  const publicPagePaths = [];
+  const catalogPaths = [];
   for (const locale of locales) {
     const translated = locale === defaultLocale ? undefined : locale;
     const segment = translated?.toLowerCase();
     const base = segment ? `${segment}/` : "";
+    catalogPaths.push(segment ? `/${segment}` : "/");
+    publicPagePaths.push(...["about", "faith-statement", "submit"].map((page) => `/${base}${page}`));
     const detailDir = `_detail/${base}`;
     const list = { sort: "curated", pageSize: catalogPageSize, locale: translated };
     const { items, total, totalPages } = await listSiteCards(list);
@@ -40,7 +56,14 @@ try {
     await mkdir(new URL(detailDir, out), { recursive: true });
     if (segment) await mkdir(new URL(base, out), { recursive: true });
     async function save(file, page, data = smallSnapshot) {
-      await writeFile(new URL(file, out), renderPage({ page, snapshot: data, locale }, bundle.file, bundle.css ?? []));
+      const html = renderPage({ page, snapshot: data, locale }, bundle.file, bundle.css ?? [], catalog);
+      if (page.kind === "home" || page.kind === "category") {
+        const template = catalogTemplate(html, { page, snapshot: data, locale }, page.sites ?? entries, renderCard);
+        const content = JSON.stringify(template);
+        if (snapshotHtml(template, page.sites ?? items) !== html) throw new Error("Snapshot differs from React: " + file);
+        await writeFile(new URL(`${detailDir}catalog-${page.category?.id ?? 0}.json`, out), content);
+      }
+      await writeFile(new URL(file, out), html);
     }
     await Promise.all([
       save(segment ? `${segment}.html` : "index.html", { kind: "home" }, snapshot),
@@ -56,14 +79,14 @@ try {
     for (const category of categories) {
       const path = categoryPagePath(category.id, locale);
       if (!path) continue;
-      const options = { ...list, categoryId: category.id };
+      const options = { ...list, categorySnapshot: true, categoryId: category.id };
       const firstPage = await listSiteCards(options);
       const sites = [...firstPage.items];
       for (let page = 2; page <= firstPage.totalPages; page++) {
         sites.push(...(await listSiteCards({ ...options, page })).items);
       }
       await save(`${path.slice(1)}.html`, { kind: "category", category, sites });
-      categoryPaths.push(path);
+      catalogPaths.push(path);
     }
     for (const { slug } of entries) {
       const site = await getPublicSiteJson(slug, translated);
@@ -72,8 +95,15 @@ try {
     }
     console.log(`Rendered ${locale} homepage, about, and ${entries.length} resources.`);
   }
-  const pages = ["/admin", "/admin/login", "/", "/about", "/en", "/en/about", "/zh-hant", "/zh-hant/about", "/faith-statement", "/en/faith-statement", "/zh-hant/faith-statement", "/submit", "/en/submit", "/zh-hant/submit", ...categoryPaths];
-  await writeFile(new URL("_headers", out), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n${pages.map((path) => `${path}\n  Cache-Control: public, max-age=0, must-revalidate\n`).join("")}`);
+  const headers = (paths, cacheControl) => paths.map((path) => `${path}\n  Cache-Control: ${cacheControl}\n`).join("");
+  // Read the source, not the generated file, so repeated builds preserve image rules exactly once.
+  const assetHeaders = await readFile(new URL("../public/_headers", import.meta.url), "utf8");
+  await writeFile(new URL("_headers", out),
+    assetHeaders.trimEnd() + "\n" +
+    headers(["/assets/*"], "public, max-age=31536000, immutable") +
+    headers(["/admin", "/admin/login"], "public, max-age=0, must-revalidate") +
+    headers(catalogPaths, "public, max-age=3600, must-revalidate") +
+    headers(publicPagePaths, "public, max-age=14400, must-revalidate"));
 } finally {
   globalThis.__christianNavDb = previousDb;
   db.close();

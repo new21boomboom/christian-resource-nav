@@ -83,9 +83,9 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
     const loading = <main className="detail-state" aria-busy="true" />;
     return browser ? <Suspense fallback={loading}><AdminPage siteName={settings.siteName} /></Suspense> : loading;
   }
-  if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} refreshOnMount
+  if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} staticCatalog
     categoryHref={(id) => categoryPagePath(id, locale)} />;
-  if (page.kind === "category") return <CategoryPage category={page.category} categories={categories} sites={page.sites}
+  if (page.kind === "category") return <CategoryPage tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
     settings={settings} locale={locale} navigate={router.push} />;
   if (page.kind === "about") return <AboutContent settings={settings} />;
   if (page.kind === "submit") return <SuggestPage siteName={settings.siteName} />;
@@ -96,7 +96,7 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
   return <div className="detail-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={0}
       onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
-      onCategory={(id) => router.push(localePath(`/?category=${id}`, locale))} />
+      categoryHref={(id) => categoryPagePath(id, locale)} />
     <main className="detail-state detail-fallback"><Link href={returnTo}>{t("返回导航")}</Link><p role="status">{t(error || "正在读取资源…")}</p></main>
   </div>;
 }

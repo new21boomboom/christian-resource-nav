@@ -17,6 +17,7 @@ export interface WorkerEnv {
   AIFAMILY_READ_ONLY?: string;
   PROBE_BLOCKED_HOSTS?: string;
   GLOBALPING_TOKEN?: string;
+  onlineProbe?: typeof import("./cloudflare-probe").probeFromCloudflare;
 }
 
 const cacheable = new Set(["/api/v1/settings", "/api/v1/categories", "/api/v1/tag-groups", "/api/v1/sites", "/api/v1/mainland-connectivity"]);
@@ -95,6 +96,11 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
       return withCacheHeaders(response, browserCache, "no-store");
     }
     if (!rsc && response.ok && /^\/api\/uploads\/[\w.-]+$/.test(url.pathname)) return response;
+    if (!rsc && (request.method === "GET" || request.method === "HEAD") && response.ok &&
+      /^\/(?:(?:en|zh-hant)\/)?sites\/[^/]+\/?$/.test(url.pathname) &&
+      response.headers.get("Content-Type")?.startsWith("text/html") &&
+      response.headers.get("Cache-Control")?.startsWith("private, max-age=") &&
+      response.headers.get("Cloudflare-CDN-Cache-Control") === "no-store") return response;
     return withCacheHeaders(response, "private, no-store", "no-store");
   }
 
@@ -149,7 +155,7 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
               await checkMainland(env.DB, siteId, round, message.body.control, blocked, env.GLOBALPING_TOKEN);
             }
           } else {
-            await checkFromCloudflare(env.DB, siteId, blocked, round);
+            await checkFromCloudflare(env.DB, siteId, blocked, round, env.onlineProbe);
           }
           message.ack();
         } catch (error) {

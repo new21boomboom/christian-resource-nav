@@ -111,7 +111,7 @@ export interface SiteSummary {
   updatedAt: string;
 }
 
-export type SiteCardData = Pick<SiteSummary,
+export type SiteCardData = Partial<Pick<SiteSummary, "createdAt">> & Pick<SiteSummary,
   "id" | "slug" | "nameZh" | "nameOriginal" | "displayName" | "shortDescription" | "logoPath" | "featured" |
   "healthStatus" | "healthCheckedAt" | "healthLastSuccessAt" | "mainlandAccessStatus"
 > & {
