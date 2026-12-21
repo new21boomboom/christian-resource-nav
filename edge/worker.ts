@@ -33,7 +33,7 @@ async function fetchApp(request: Request, env: Env) {
     if (method === "HEAD") await response.body?.cancel();
     const headers = new Headers(response.headers);
     // Keep the public-resource check on every network request; only browsers cache the HTML.
-    headers.set("Cache-Control", rendered.ok ? "private, max-age=14400, must-revalidate" : "no-store");
+    headers.set("Cache-Control", rendered.ok ? "private, no-store" : "no-store");
     headers.set("Cloudflare-CDN-Cache-Control", "no-store");
     headers.set("Content-Language", localized.locale);
     return new Response(method === "HEAD" ? null : response.body, { status: response.status, headers });
