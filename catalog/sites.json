@@ -7687,7 +7687,7 @@
     "shortDescription": "提供华语电子书、有声书、圣经课程和查经资料。",
     "description": "使者书房的线上内容平台提供电子书和有声书，也整理圣经课程、查经和福音资料，可按主题浏览阅读与收听内容。",
     "logoPath": "/site-logos/afcspace-5856f3e0b925.webp",
-    "imagePath": null,
+    "imagePath": "/site-images/afcspace-f8e46a658208.webp",
     "categoryId": 2,
     "extraCategoryIds": [
       6
@@ -7717,7 +7717,7 @@
     "shortDescription": "收录华语讲道录音、查经和研经文字资料。",
     "description": "道声是一个华语查经与讲道资料库。可按圣经书卷或专题浏览查经文章，也可在线收听讲道录音。",
     "logoPath": "/site-logos/dao-voices-1e797068b77f.webp",
-    "imagePath": null,
+    "imagePath": "/site-images/dao-voices-85f2fd713216.webp",
     "categoryId": 6,
     "extraCategoryIds": [
       2
@@ -7746,7 +7746,7 @@
     "shortDescription": "提供中文圣经研读、救恩专题、图解和教义资料。",
     "description": "华恩圣经研究网整理救恩、圣经难题及教义等专题，也提供圣经图解、儿童圣经故事和国语录音。",
     "logoPath": "/site-logos/fenzhi-bible-study-38149526a9b2.webp",
-    "imagePath": null,
+    "imagePath": "/site-images/fenzhi-bible-study-b727ca455400.webp",
     "categoryId": 1,
     "extraCategoryIds": [],
     "tagIds": [
