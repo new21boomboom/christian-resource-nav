@@ -3070,5 +3070,41 @@
       "shortDescription": "Daily and weekly Chinese Bible devotionals from the Presbyterian Church in Taiwan.",
       "description": "The Presbyterian Church in Taiwan offers [daily](https://www.pct.org.tw/neweyes_daily.aspx) and [weekly](https://www.pct.org.tw/neweyes_weekly.aspx) readings with Scripture, commentary, reflection and prayer. The Taiwan Church Press provides the materials. The New Eyes Plus mobile app is also available."
     }
+  },
+  "afcspace": {
+    "zh-Hant": {
+      "name": "使者書房",
+      "shortDescription": "提供華語電子書、有聲書、聖經課程和查經資料。",
+      "description": "使者書房的線上內容平台提供電子書和有聲書，也整理聖經課程、查經和福音資料，可按主題瀏覽閱讀與收聽內容。"
+    },
+    "en": {
+      "name": "AFC Space",
+      "shortDescription": "Chinese Christian ebooks, audiobooks, Bible courses, and study materials.",
+      "description": "AFC Space offers ebooks and audiobooks alongside Bible courses, study materials, and evangelism resources. Readers can browse the collection by topic."
+    }
+  },
+  "dao-voices": {
+    "zh-Hant": {
+      "name": "道聲",
+      "shortDescription": "收錄華語講道錄音、查經和研經文字資料。",
+      "description": "道聲是一個華語查經與講道資料庫。可按聖經書卷或專題瀏覽查經文章，也可線上收聽講道錄音。"
+    },
+    "en": {
+      "name": "Dao Voices",
+      "shortDescription": "Chinese sermon recordings, Bible studies, and written study materials.",
+      "description": "Dao Voices is a Chinese-language Bible study and sermon library. Browse articles by Bible book or topic, or listen to sermon recordings online."
+    }
+  },
+  "fenzhi-bible-study": {
+    "zh-Hant": {
+      "name": "華恩聖經研究網",
+      "shortDescription": "提供中文聖經研讀、救恩專題、圖解和教義資料。",
+      "description": "華恩聖經研究網整理救恩、聖經難題及教義等專題，也提供聖經圖解、兒童聖經故事和國語錄音。"
+    },
+    "en": {
+      "name": "China Grace Mission",
+      "shortDescription": "Chinese Bible studies, resources on salvation and doctrine, and illustrated guides.",
+      "description": "China Grace Mission collects Chinese Bible study materials on salvation, difficult Bible passages, and doctrine, along with illustrated guides, Bible stories for children, and Mandarin audio recordings."
+    }
   }
 }
