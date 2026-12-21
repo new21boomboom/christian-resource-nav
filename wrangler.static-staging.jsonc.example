@@ -1,0 +1,73 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "example-christian-nav-static-staging",
+  "main": "edge/worker.ts",
+  "minify": true,
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "alias": {
+    "@/lib/db": "./src/lib/db.worker.ts",
+    "@opennextjs/cloudflare": "./edge/runtime.ts",
+    "next/server": "./edge/runtime.ts",
+    "next/headers": "./edge/runtime.ts",
+    "next/navigation": "./edge/runtime.ts",
+    "server-only": "./edge/server-only.ts"
+  },
+  "assets": {
+    "directory": ".edge-static",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": [
+      "/sitemap.xml",
+      "/sites/*",
+      "/en/sites/*",
+      "/zh-hant/sites/*",
+      "/_detail/*",
+      "/api/*"
+    ]
+  },
+  "vars": {
+    "AIFAMILY_RUNTIME": "workers"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "example-christian-nav-static-staging",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "example-christian-nav-static-staging-uploads"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "PROBES",
+        "queue": "example-christian-nav-static-staging-probes"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "example-christian-nav-static-staging-probes",
+        "max_batch_size": 1,
+        "max_retries": 2
+      }
+    ]
+  },
+  "triggers": {
+    "crons": []
+  }
+}

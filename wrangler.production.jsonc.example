@@ -1,0 +1,97 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "example-christian-nav-production",
+  "main": "edge/worker.ts",
+  "minify": true,
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": false,
+  "version_metadata": {
+    "binding": "VERSION"
+  },
+  "preview_urls": false,
+  "alias": {
+    "@/lib/db": "./src/lib/db.worker.ts",
+    "@opennextjs/cloudflare": "./edge/runtime.ts",
+    "next/server": "./edge/runtime.ts",
+    "next/headers": "./edge/runtime.ts",
+    "next/navigation": "./edge/runtime.ts",
+    "server-only": "./edge/server-only.ts"
+  },
+  "assets": {
+    "directory": ".edge-static",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "run_worker_first": [
+      "/",
+      "/en",
+      "/zh-hant",
+      "/categories/*",
+      "/en/categories/*",
+      "/zh-hant/categories/*",
+      "/sitemap.xml",
+      "/sites/*",
+      "/en/sites/*",
+      "/zh-hant/sites/*",
+      "/_detail/*",
+      "/api/*"
+    ]
+  },
+  "vars": {
+    "AIFAMILY_RUNTIME": "workers"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "example-christian-nav-production",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "example-christian-nav-production-uploads"
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "queues": {
+    "producers": [
+      {
+        "binding": "PROBES",
+        "queue": "example-christian-nav-production-probes"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "example-christian-nav-production-probes",
+        "max_batch_size": 1,
+        "max_retries": 2
+      }
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *",
+      "*/2 * * * *"
+    ]
+  },
+  "routes": [
+    {
+      "zone_id": "00000000000000000000000000000000",
+      "custom_domain": true,
+      "pattern": "old.example.com"
+    },
+    {
+      "zone_id": "00000000000000000000000000000000",
+      "custom_domain": true,
+      "pattern": "nav.example.com"
+    }
+  ]
+}
