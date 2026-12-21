@@ -13,3 +13,11 @@
 2. 在原 Worker 开维护模式并停止调度与排队写入；确认现有任务排空。重新导出 D1、R2 并与当前构建核对；新库检查外键、完整性、表内容、图片 SHA256。R2 的 catalog-html 是衍生快照，不作上传文件。核实管理员唯一后仅在新库安装新密码哈希，保留原库原哈希。停止香港 API、快照与备份任务后整体替换数据目录，避免残留旧 WAL 文件。
 3. /etc/gracemap.env 指向 root 独占的正式配置，先设 AIFAMILY_READ_ONLY=1。禁用测试域 API，加载 production.conf 并通过 nginx -t；启动服务，重新生成并核对 24 页，使用指定解析检查正式域名 HTTPS、登录、详情及缓存头。通过后解除旧 Worker 主域绑定，立刻创建根域 DNS-only A 记录，保留 Google TXT 和 aifamily.sbs 重定向。清除维护变量并重启，仅香港开启探测。把 gracemap.link 证书验证切到 webroot /var/www/acme，运行 certbot reconfigure --cert-name gracemap.link --authenticator webroot --webroot-path /var/www/acme --preferred-challenges http-01 并验收续期，避免长期依赖手动 DNS。原站不删除，至少保留 14 天；不要再用原生产 wrangler 配置直接部署抢回域名。
 4. 回滚：暂停香港写入和定时任务，先备份。若已开放写入，将新增修改的留言、投稿、审核、排序、状态及上传文件同步回 D1/R2 并核对，排除 hk_jobs；核对管理员密码方案是否兼容。再撤下 A 记录、恢复原 Worker 自定义域及写入和调度。没有新写入时可跳过反向同步。
+
+## 香港生产性能版发布
+- 使用 Debian 的 libnginx-mod-http-brotli-static 和带 gzip_static 的 Nginx。先备份生效配置、web、server.cjs 和 pages。执行 npm run vps:build，核对 Applied live ranking 的数量、三个语言版本和 24 页测试；出现 Using local catalog order 或数量不符时停止发布。
+- 在同文件系统暂存完整 web，保留旧指纹资源。一次性发布整个 .edge-static（包括 site-logos/card-v1、_detail、.br 和 .gz），不可仅覆盖单个 HTML。替换原文时必须同步替换或移除旧压缩文件。卡片压缩规则改变时同时更新客户端、生成器和 Nginx 中的 card-v1 版本号。
+- 同步 data/hk/server.cjs 和 vps/production.conf（生效文件 /etc/nginx/sites-enabled/gracemap-main），nginx -t 后平滑重载。通过 systemctl start gracemap-publish.service 串行重建三语快照，不要同时从命令行运行 publish。核对三种编码解压结果、指纹资源 immutable、管理与 API 缓存头和定时器状态。若常驻 API 代码也有变化，另安排重启 gracemap-serve。
+## 备份范围
+- 管理后台 ZIP 备份包含 `backup.json`、`uploads/`，以及数据库当前引用的 `site-images/` 和 `site-logos/` 静态图片；导入时一并恢复这些图片，旧版 JSON 和仅含 `uploads/` 的 ZIP 保持兼容。
+- 每日系统备份包含 SQLite、`uploads/`、`site-images/` 和 `site-logos/`。管理员账号、会话密钥和 Globalping 密钥不在 ZIP 中，必须另行安全保管。

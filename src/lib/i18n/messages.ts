@@ -47,8 +47,7 @@ const copy = {
   "官方": ["官方", "Official"], "机构": ["機構", "Organization"], "个人": ["個人", "Individual"], "开源项目": ["開放原始碼專案", "Open Source"],
   "免费": ["免費", "Free"], "部分免费": ["部分免費", "Partly Free"], "付费": ["付費", "Paid"], "未确认": ["未確認", "Unconfirmed"],
   "本站大陆直连探测": ["本站大陸直連探測", "Mainland China Connectivity"],
-  "中国电信、联通、移动节点": ["中國電信、聯通、移動節點", "China Telecom, China Unicom, and China Mobile probes"],
-  "最近确认": ["最近確認", "Last confirmed"],
+  "联系我们": ["聯絡我們", "Contact us"],
   "暂无有效探测结果": ["暫無有效探測結果", "No confirmed result yet"],
   "正在读取探测结果": ["正在讀取探測結果", "Loading probe result"],
   "暂时无法读取探测结果": ["暫時無法讀取探測結果", "Probe result temporarily unavailable"],
@@ -76,7 +75,7 @@ const copy = {
   "把有帮助的资源分享出去": ["把有幫助的資源分享出去", "Share what helps you"],
   "我们持续整理链接，愿你找到所需，也把有帮助的资源分享出去。": ["我們持續整理連結，願你找到所需，也把有幫助的資源分享出去。", "We keep these links organized. May you find what you need and share helpful resources with others."],
   "愿我们彼此扶持": ["願我們彼此扶持", "May we encourage one another"],
-  "前方的道路依旧艰难险阻，我们没有为战损的弟兄过多的停留，也没有忘记为他们祷告。“我差你们去，如同羊进入狼群，所以你们要灵巧像蛇，驯良像鸽子。”——马太福音 10:16": ["前方的道路依舊艱難險阻，我們沒有為戰損的弟兄過多的停留，也沒有忘記為他們禱告。『我差你們去，如同羊進入狼群，所以你們要靈巧像蛇，馴良像鴿子。』——馬太福音 10:16", "The road ahead remains difficult and perilous. We have not lingered too long over our wounded brothers, and we have not forgotten to pray for them. “Behold, I send you out as sheep among wolves. Therefore be wise as serpents, and harmless as doves.” — Matthew 10:16"],
+  "前方的道路依旧艰难，我们没有为战损的弟兄过多的停留，也没有忘记为他们祷告。“我差你们去，如同羊进入狼群，所以你们要灵巧像蛇，驯良像鸽子。”——马太福音 10:16": ["前方的道路依舊艱難，我們沒有為戰損的弟兄過多的停留，也沒有忘記為他們禱告。『我差你們去，如同羊進入狼群，所以你們要靈巧像蛇，馴良像鴿子。』——馬太福音 10:16", "The road ahead remains difficult. We have not lingered too long over our wounded brothers, and we have not forgotten to pray for them. “Behold, I send you out as sheep among wolves. Therefore be wise as serpents, and harmless as doves.” — Matthew 10:16"],
   [catalogIntro]: ["恩典導航是一個側重中文的基督教資源導航網站，收錄聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體和應用程式。", "GraceMap is a Christian resource directory focused on Chinese-language resources, including Bible study tools, worship music, online courses, Chinese-speaking churches, seminaries, Christian media, and apps."],
   [catalogDescription]: ["恩典導航是一個側重中文的基督教資源導航網站，收錄聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體和應用程式。可按語言、地區和中國大陸直連情況篩選。", "GraceMap is a Christian resource directory focused on Chinese-language resources, including Bible study tools, worship music, courses, churches, seminaries, Christian media, and apps. Filter by language, region, or mainland China access."],
 } satisfies Record<string, readonly [string, string]>;

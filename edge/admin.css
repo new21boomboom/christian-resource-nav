@@ -102,3 +102,136 @@
   .workspace-admin-account > a { justify-content: space-between; padding-inline: 12px; }
   .workspace-admin-account button span { display: inline; }
 }
+
+/* Website management: scoped to the lazy admin entry. */
+.ledger-top,.ledger-actions,.ledger-tools,.ledger-tabs,.site-ledger footer {
+  display:flex; align-items:center; gap:10px;
+}
+.ledger-count { margin-left:10px; font-size:15px; color:#56737a; font-weight:500; vertical-align:middle }
+.ledger-order,.site-ledger select,.ledger-tools label,.ledger-tools button {
+  background:white; border:1px solid #d6e1e4; border-radius:7px; color:#304951; min-width:0;
+  height:36px; padding:0 10px; font-size:13px;
+}
+.ledger-order { height:44px; padding-inline:16px; font-weight:600; color:#146459 }
+.site-ledger {
+  --teal:#08695f; --rule:#e4ebee; border:1px solid var(--rule); border-radius:13px;
+  background:white; font-size:13px; color:#304951; min-width:0;
+}
+.ledger-tabs { padding:0 18px; border-bottom:1px solid var(--rule); gap:26px }
+.ledger-tabs button { font-size:14px; padding:15px 0; border-bottom:2px solid transparent; font-weight:600; color:#61727d }
+.ledger-tabs button[aria-pressed=true] { color:var(--teal); border-color:currentColor }
+.ledger-tabs b { font-size:12px; font-variant-numeric:tabular-nums; background:#f2f5f7; border-radius:6px; padding:2px 6px; margin-left:3px }
+.ledger-tabs [aria-pressed=true] b { background:#e4f5ef }
+.ledger-tools { padding:16px; flex-wrap:wrap }
+.ledger-tools label,.ledger-tools button,.ledger-scroll th button,.ledger-star {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+}
+.ledger-tools label { flex:1 1 199px; justify-content:start; color:#657d84 }
+.ledger-tools input { border:none; width:100%; min-width:0; padding:0; height:100%; color:#233840; background:none; outline:none; box-shadow:none; font-size:13px }
+.ledger-tools label:focus-within,.site-ledger select:focus,.ledger-tools button:hover,.ledger-order:hover { border-color:#198577; box-shadow:0 0 0 2px #14766712 }
+.ledger-selects { display:flex; flex:1 1 auto; gap:8px; flex-wrap:wrap }
+.ledger-selects select { flex:1; padding-inline:7px; width:auto; min-width:88px }
+.ledger-selects select:first-child { min-width:112px }
+.ledger-tools .ledger-toggle,.ledger-mobile-sort { display:none }
+.ledger-scroll { overflow:auto; max-height:max(380px,calc(100dvh - 322px)); scroll-margin-top:70px }
+.ledger-scroll table { width:100%; border-spacing:0; border-collapse:separate; text-align:left; table-layout:fixed }
+.ledger-scroll th,.ledger-scroll td { padding:8px; height:62px; vertical-align:middle; border-bottom:1px solid var(--rule); background:#fff }
+.ledger-scroll th { height:44px; background:#f4f7f8; font-weight:600; color:#51646a; position:sticky; top:0; z-index:2; white-space:nowrap; text-align:left }
+.ledger-scroll :is(th,td):first-child { padding-left:16px }
+.ledger-scroll :is(th,td):last-child { position:sticky; right:0; box-shadow:-5px 0 10px -8px #183e4c66; padding-left:12px }
+.ledger-scroll th:last-child { z-index:3 }
+.ledger-scroll th button { font:inherit; color:inherit }
+.ledger-scroll th[aria-sort]:not([aria-sort=none]),.ledger-scroll th button:hover { color:var(--teal) }
+.ledger-scroll tr:hover td { background:#f1faf8 }
+.ledger-name { display:flex; align-items:center; gap:10px; min-width:0; color:#182f39 }
+.ledger-name .ledger-logo { width:32px; height:32px; flex:0 0 32px; font-size:15px }
+.ledger-name div { min-width:0 }
+.ledger-name strong,.ledger-name small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.ledger-name strong { font-size:14px; font-weight:600 }
+.ledger-name small,.ledger-time,.ledger-normal { color:#60737d; font-size:12px; font-variant-numeric:tabular-nums }
+.ledger-name:hover strong { color:var(--teal) }
+.ledger-extra { display:inline; margin-left:3px }
+.ledger-extra summary { display:inline; cursor:pointer; padding:2px 4px; background:#eff4f6; border-radius:4px; font-size:11px }
+.ledger-extra small { display:block; margin-top:5px }
+.site-ledger [data-state] { font-size:12px; display:inline-block; padding:3px 7px; line-height:1.55; border-radius:5px; background:#f1f3f6; color:#596976 }
+.site-ledger :is([data-state=yes],[data-state=UP],[data-state=ACCESSIBLE]) { background:#e6f6ef; color:#086551 }
+.site-ledger :is([data-state=DOWN],[data-state=INACCESSIBLE]) { background:#fceced; color:#af343d }
+.site-ledger [data-state=PARTIAL] { background:#fff3dc; color:#90540b }
+.ledger-star { color:#97600d; font-size:12px }
+.ledger-star svg { color:#d69419 }
+.ledger-actions { gap:0; margin-left:-6px }
+.ledger-actions button { padding:0 6px; height:36px; color:var(--teal); font-weight:500; white-space:nowrap }
+.ledger-actions button:hover { text-decoration:underline }
+.ledger-menu { inset:auto; position:fixed; margin:0; padding:5px; background:#fff; border:1px solid #dce5e8; border-radius:9px; box-shadow:0 5px 22px #163c4824 }
+.ledger-menu :is(a,button) { display:block; text-align:left; padding-inline:12px; min-width:124px; line-height:44px; height:44px; color:#28454c; border-radius:5px }
+.ledger-menu :is(a,button):hover { background:#f1f8f6 }
+.ledger-actions .ledger-danger { color:#b43542 }
+.ledger-scroll > p { padding:50px 10px; text-align:center }
+.site-ledger footer { justify-content:flex-end; padding:13px 16px; flex-wrap:wrap; color:#556973 }
+.site-ledger footer span { font-variant-numeric:tabular-nums }
+.site-ledger .admin-site-list-pages { margin:0; gap:5px }
+.site-ledger .admin-site-list-pages span { display:none }
+.site-ledger .admin-site-list-pages button { font-size:13px; padding:0 9px; min-height:36px }
+.site-ledger button:disabled { opacity:.48; cursor:not-allowed }
+@media(max-width:760px) {
+  .admin-main:has(.site-ledger) .admin-topbar { gap:5px; min-height:44px; margin-bottom:12px }
+  .admin-main:has(.site-ledger) .admin-topbar>div>span,.ledger-count,.admin-main:has(.site-ledger:not([hidden])) .admin-probe-note { display:none }
+  .ledger-top { gap:6px }
+  .ledger-top :is(.primary-button,.ledger-order) { padding-inline:9px; font-size:13px; white-space:nowrap }
+  .ledger-tools { display:grid; grid-template-columns:1fr auto; padding:12px; gap:8px }
+  .ledger-tools .ledger-toggle { display:flex }
+  .ledger-tools :is(label,button,select),.site-ledger footer select { height:42px }
+  .ledger-selects { grid-column:1/-1; display:none; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ledger-selects[data-open=true] { display:grid }
+  .ledger-mobile-sort { display:block }
+  .ledger-scroll { max-height:none; overflow:visible }
+  .ledger-scroll table,.ledger-scroll tbody { display:block; min-width:0; width:100%!important }
+  .ledger-scroll colgroup,.ledger-tabs .ledger-reset { display:none }
+  .ledger-scroll thead,.ledger-normal { display:none }
+  .ledger-scroll tr { display:grid; grid-template-columns:auto auto 1fr; gap:6px 9px; align-items:center; padding:13px 14px 5px; border-top:1px solid var(--rule) }
+  .ledger-scroll td,.ledger-scroll td:first-child,.ledger-scroll td:last-child {
+    display:block; height:auto; width:auto; min-width:0; position:static; padding:0; border:0; box-shadow:none; background:none!important;
+  }
+  .ledger-scroll td:first-child { grid-column:1/-1 }
+  .ledger-scroll td:nth-child(2) { grid-row:2; grid-column:1/3 }
+  .ledger-scroll td:nth-child(4) { grid-row:2; grid-column:3 }
+  .ledger-scroll td:nth-child(7) { grid-column:1/3; grid-row:4 }
+  .ledger-scroll td:last-child { grid-column:3; grid-row:4 }
+  .ledger-actions { justify-content:end; margin:0 -7px 0 0 }
+  .ledger-actions>button { min-width:44px; height:44px }
+  .site-ledger footer { border-top:1px solid var(--rule); justify-content:center; padding:12px 4px }
+  .site-ledger .admin-site-list-pages { width:100%; justify-content:center }
+  .site-ledger .admin-site-list-pages button { min-height:44px; padding:0 6px }
+}
+
+.ledger-tabs .ledger-reset { margin-left:auto; font-size:12px; font-weight:500; color:var(--teal) }
+.ledger-grip { position:absolute; inset:0 0 0 auto; width:10px; cursor:col-resize; touch-action:none; user-select:none }
+.ledger-grip::after { content:""; position:absolute; inset:12px 4px; background:#cbd8dc; border-radius:2px }
+.ledger-grip:is(:hover,:focus-visible,:active)::after { background:var(--teal); inset-block:3px }
+.ledger-scroll th:last-child .ledger-grip { left:0; right:auto }
+.ledger-scroll:has(.ledger-grip:active) { user-select:none; cursor:col-resize }
+.connection-ledger .admin-site-list-search { padding: 14px 16px; margin: 0 }
+.connection-ledger .admin-site-list-search input { margin: 0 }
+.connection-ledger .admin-site-list-pages { justify-content: center; padding: 12px }
+.connection-ledger .ledger-scroll table { min-width: 760px }
+.connection-ledger .ledger-scroll :is(th,td):last-child { right: auto; box-shadow: none }
+.connection-ledger td:last-child { position: static }
+.connection-ledger th:first-child { width: 23% }
+.connection-ledger th:last-child { width: 24% }
+.connection-ledger td { padding-block: 12px }
+.connection-ledger .admin-site-list-edit { margin-top: 6px; max-width: 250px }
+.connection-ledger .admin-site-list-edit select { font-size: 13px; min-height: 36px }
+.connection-ledger .admin-site-list-edit button { min-height: 36px; white-space: nowrap }
+.connection-name { color: var(--teal); font-weight: 600 }
+.connection-url { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #60737d; margin-top: 3px }
+.connection-caption { display: none }
+.connection-details summary { color: var(--teal); cursor: pointer; width: fit-content }
+.connection-details p { margin: 6px 0 0; overflow-wrap: anywhere; color: #556973 }
+@media (max-width:760px) {
+  .connection-ledger .ledger-scroll table { min-width: 0 }
+  .connection-ledger .ledger-scroll tr { grid-template-columns: minmax(0,1fr); gap: 12px; padding-block: 12px }
+  .connection-ledger .ledger-scroll td:nth-child(n) { grid-column: 1; grid-row: auto }
+  .connection-caption { display: inline-block; margin-right: 8px; font-weight: 600 }
+  .connection-ledger .admin-site-list-edit { max-width: none }
+  .connection-ledger .admin-site-list-edit :is(select,button) { min-height: 44px }
+}

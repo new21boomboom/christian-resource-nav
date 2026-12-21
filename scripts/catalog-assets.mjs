@@ -36,5 +36,16 @@ export async function catalogAssets(bundle) {
     build: { write: false, rollupOptions: { input: "edge/category-browser.ts" } },
   });
   if (output.length !== 1 || !output[0].code || /<\/script/i.test(output[0].code)) throw new Error("Invalid category bundle");
-  return { home: await catalogCss(styles, false), category: await catalogCss(styles, true), script: output[0].code };
+  const manifest = JSON.parse(await readFile(".edge-static/.vite/manifest.json", "utf8"));
+  const preload = [];
+  function visit(entry) {
+    for (const key of entry.imports ?? []) {
+      const dependency = manifest[key];
+      if (preload.includes(dependency.file)) continue;
+      preload.push(dependency.file);
+      visit(dependency);
+    }
+  }
+  visit(bundle);
+  return { preload, home: await catalogCss(styles, false), category: await catalogCss(styles, true), script: output[0].code };
 }

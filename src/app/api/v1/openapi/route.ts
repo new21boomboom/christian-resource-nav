@@ -83,7 +83,7 @@ export async function GET() {
       "/sites/{slug}": {
         get: {
           summary: "读取网站详情",
-          description: "imagePath 为资源介绍的本地配图路径，没有配图时为 null。",
+          description: "imagePath 为第一张资源配图，imagePaths 为全部配图路径，没有配图时 imagePath 为 null 且 imagePaths 为空数组。",
           parameters: [languageParameter, { name: "slug", in: "path", required: true, schema: { type: "string" } }],
           responses: { "200": { description: "成功" }, "404": { description: "不存在" } },
         },

@@ -25,6 +25,9 @@ export const siteInputSchema = z.object({
   imagePath: z.string().trim().max(500)
     .regex(/^\/(?:api\/uploads|site-images)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i, "请选择本站的介绍配图")
     .nullable().optional(),
+  imagePaths: z.array(z.string().trim().max(500)
+    .regex(/^\/(?:api\/uploads|site-images)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i, "请选择本站的介绍配图"))
+    .max(10, "最多上传 10 张介绍配图").refine((paths) => new Set(paths).size === paths.length, "介绍配图不能重复").optional(),
   categoryId: z.coerce.number().int().positive(),
   extraCategoryIds: z.array(z.coerce.number().int().positive()).optional(),
   googlePlayUrl: storeUrl("play.google.com", (url) => url.pathname === "/store/apps/details" && /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(url.searchParams.get("id") ?? "")),

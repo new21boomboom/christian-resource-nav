@@ -6,6 +6,7 @@ type Page<T> = { items: T[]; nextAfter: number | null; page: number };
 type ListProps<T> = {
   endpoint: string;
   renderRow: (site: T) => ReactNode;
+  headers?: readonly string[];
 };
 
 export async function adminSiteRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -15,9 +16,10 @@ export async function adminSiteRequest<T>(path: string, init?: RequestInit): Pro
   return body.data;
 }
 
-function Results<T>({ endpoint, query, requestedPage, goTo, renderRow }: {
+function Results<T>({ endpoint, query, requestedPage, goTo, renderRow, headers }: {
   endpoint: string;
   renderRow: ListProps<T>["renderRow"];
+  headers?: ListProps<T>["headers"];
   query: string;
   requestedPage: number | "last";
   goTo: (page: number | "last") => void;
@@ -43,13 +45,18 @@ function Results<T>({ endpoint, query, requestedPage, goTo, renderRow }: {
   </div>;
   if (!page) return <p role="status">正在读取网站…</p>;
   return <>
-    {page.items.length ? <ul className="admin-site-list-items">{page.items.map(renderRow)}</ul> :
+    {page.items.length ? (headers ? <div className="ledger-scroll">
+      <table aria-label="网站连接状态">
+        <thead><tr>{headers.map((header) => <th key={header} scope="col">{header}</th>)}</tr></thead>
+        <tbody>{page.items.map(renderRow)}</tbody>
+      </table>
+    </div> : <ul className="admin-site-list-items">{page.items.map(renderRow)}</ul>) :
       <p role="status">没有找到符合条件的网站。</p>}
     <AdminPagination label="网站列表分页" page={page.page} hasNext={page.nextAfter !== null} goTo={goTo} />
   </>;
 }
 
-export function AdminSiteList<T>({ endpoint, renderRow }: ListProps<T>) {
+export function AdminSiteList<T>({ endpoint, renderRow, headers }: ListProps<T>) {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [requestedPage, setRequestedPage] = useState<number | "last">(1);
@@ -59,13 +66,13 @@ export function AdminSiteList<T>({ endpoint, renderRow }: ListProps<T>) {
     setRequestedPage(1);
   }
 
-  return <div className="admin-site-list">
+  return <div className={headers ? "admin-site-list site-ledger connection-ledger" : "admin-site-list"}>
     <form className="admin-site-list-search" role="search" onSubmit={(event) => { event.preventDefault(); applySearch(search); }}>
       <input type="search" aria-label="按网站名称或网址搜索" placeholder="按网站名称或网址搜索" value={search} maxLength={120} onChange={(event) => setSearch(event.target.value)} />
       <button className="comment-secondary" type="submit">搜索</button>
       {(search || query) && <button className="comment-secondary" type="button" onClick={() => { setSearch(""); applySearch(""); }}>清除</button>}
     </form>
-    <Results endpoint={endpoint} renderRow={renderRow} key={`${query}:${requestedPage}`} query={query}
+    <Results endpoint={endpoint} renderRow={renderRow} headers={headers} key={`${query}:${requestedPage}`} query={query}
       requestedPage={requestedPage} goTo={setRequestedPage} />
   </div>;
 }

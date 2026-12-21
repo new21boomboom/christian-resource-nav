@@ -15,7 +15,7 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { SiteComments } from "@/components/site-comments";
 import { HealthIndicator, StatusTime } from "@/components/health-indicator";
-import { canReturnToCatalog, detailCatalogPath, markCatalogDetail, subscribeToCatalogHistory } from "@/lib/catalog-history";
+import { detailCatalogPath, markCatalogDetail, subscribeToCatalogHistory } from "@/lib/catalog-history";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
 import { mainlandAccessLabels } from "@/lib/site-status";
 import type { Category, SiteDetail, SiteSettings } from "@/lib/types";
@@ -36,7 +36,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
   const returnTo = remembered ? catalogReturn(remembered, locale) : fallback;
   const router = useRouter();
   const [updatedSite, setUpdatedSite] = useState<SiteDetail>();
-  const site = updatedSite?.updatedAt === initialSite.updatedAt ? updatedSite : initialSite;
+  const site = updatedSite ?? initialSite;
   const { slug } = initialSite;
   const name = resourceName(site);
   const primaryCategoryHref = categoryHref?.(site.category.id);
@@ -85,10 +85,10 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
       />
       <main>
         <div className="detail-back-row">
-          <Link href={returnTo} prefetch={false} className="back-link" onNavigate={(event) => {
-            if (!canReturnToCatalog(returnTo)) return;
+          <Link href={returnTo} prefetch={false} className="back-link" onClick={(event) => {
             event.preventDefault();
-            router.back();
+            if (window.history.length > 1) window.history.back();
+            else router.push(returnTo);
           }}><ArrowLeft size={17} />{t("返回导航")}</Link>
         </div>
         <section className="detail-hero" style={{ "--category-color": site.category.color } as React.CSSProperties}>
@@ -119,17 +119,17 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
                 if (index % 3 === 2) return null;
                 return <a key={index} className="resource-description-link" href={parts[index + 1]} target="_blank" rel="noopener noreferrer">{part}</a>;
               })}</p>
-              {site.imagePath && (
-                <figure className="resource-figure">
-                  <img src={site.imagePath} alt={`${name} · ${t("资源配图")}`} loading="lazy" decoding="async" />
-                  {site.imagePath === "/site-images/otago-theology.webp" && (
+              {(site.imagePaths?.length ? site.imagePaths : site.imagePath ? [site.imagePath] : []).map((imagePath, index) => (
+                <figure className="resource-figure" key={`${imagePath}-${index}`}>
+                  <img src={imagePath} alt={`${name} · ${t("资源配图")} ${index + 1}`} loading="lazy" decoding="async" />
+                  {imagePath === "/site-images/otago-theology.webp" && (
                     <figcaption>
                       {t("图片")}：<a href="https://commons.wikimedia.org/wiki/File:Clocktower%2C_University_of_Otago%2C_Dunedin_2024.jpg" target="_blank" rel="noopener noreferrer">ArtNewNZ</a>
                       {" · "}<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>{" · "}{t("已缩放")}
                     </figcaption>
                   )}
                 </figure>
-              )}
+              ))}
             </section>
             {(site.googlePlayUrl || site.appStoreUrl) && <section>
               <h2>{t("下载应用")}</h2>

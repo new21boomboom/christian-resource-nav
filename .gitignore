@@ -52,6 +52,7 @@ next-env.d.ts
 /test-results/
 /.playwright-cli/
 /output/playwright/
+/output/
 
 # Cloudflare build artifacts and machine-specific secrets
 /.open-next/

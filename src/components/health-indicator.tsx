@@ -26,12 +26,13 @@ export function StatusTime({ value, compact = false, showTooltip = false }: {
   );
 }
 
-export function HealthIndicator({ site, compact = false }: {
+export function HealthIndicator({ site, compact = false, showTime = true }: {
   site: Pick<SiteSummary, "healthStatus" | "healthCheckedAt" | "healthLastSuccessAt">;
   compact?: boolean;
+  showTime?: boolean;
 }) {
   const t = usePublicText();
-  const checkedAt = healthDisplayTime(site);
+  const checkedAt = showTime ? healthDisplayTime(site) : null;
   return (
     <span className="health-indicator" data-health={site.healthStatus}>
       <i aria-hidden="true" />

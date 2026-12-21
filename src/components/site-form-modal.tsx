@@ -16,6 +16,7 @@ interface FormState {
   description: string;
   logoPath: string;
   imagePath: string;
+  imagePaths: string[];
   categoryId: number;
   extraCategoryIds: number[];
   googlePlayUrl: string;
@@ -37,6 +38,7 @@ function initialState(categories: Category[], site?: SiteDetail | null): FormSta
     description: site?.description || "",
     logoPath: site?.logoPath || "",
     imagePath: site?.imagePath || "",
+    imagePaths: site?.imagePaths?.length ? [...site.imagePaths] : site?.imagePath ? [site.imagePath] : [],
     categoryId: site?.category.id || categories[0]?.id || 0,
     extraCategoryIds: site?.categories.slice(1).map(({ id }) => id) ?? [],
     googlePlayUrl: site?.googlePlayUrl ?? "",
@@ -58,27 +60,70 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
 }) {
   const [form, setForm] = useState(() => initialState(categories, site));
   const [busy, setBusy] = useState(false);
-  const [uploading, setUploading] = useState<"logoPath" | "imagePath" | null>(null);
+  const [uploading, setUploading] = useState<"logoPath" | "imagePaths" | null>(null);
+  const [autoCompress, setAutoCompress] = useState(true);
   const [error, setError] = useState("");
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  async function upload(file: File, field: "logoPath" | "imagePath") {
+  async function asWebp(file: File, forceWebp = false) {
+    if (!forceWebp && file.type === "image/webp") return file;
+    const bitmap = await createImageBitmap(file);
+    if (bitmap.width * bitmap.height > 40_000_000) {
+      bitmap.close();
+      throw new Error("图片尺寸过大，请先缩小后再上传");
+    }
+    const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value
+      ? resolve(value) : reject(new Error("图片压缩失败")), "image/webp", 0.8));
+    const converted = new File([blob], `${file.name.replace(/\.[^.]+$/, "")}.webp`, { type: "image/webp" });
+    return converted.size < file.size ? converted : file;
+  }
+
+  async function upload(file: File, field: "logoPath" | "imagePaths", replacePath?: string, forceWebp = false) {
     setUploading(field);
     setError("");
     try {
+      const uploadFile = autoCompress || forceWebp ? await asWebp(file, forceWebp) : file;
       const body = new FormData();
-      body.set("file", file);
+      body.set("file", uploadFile);
       const response = await fetch("/api/admin/upload", { method: "POST", body });
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error?.message || "上传失败");
-      set(field, result.data.path);
+      if (field === "logoPath") set("logoPath", result.data.path);
+      else setForm((current) => ({ ...current, imagePaths: replacePath
+        ? current.imagePaths.map((path) => path === replacePath ? result.data.path : path)
+        : [...current.imagePaths, result.data.path] }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "上传失败");
     } finally {
       setUploading(null);
     }
+  }
+
+  async function compressExisting(path: string, field: "logoPath" | "imagePaths") {
+    try {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error("读取图片失败");
+      const blob = await response.blob();
+      await upload(new File([blob], path.split("/").pop() || "image", { type: blob.type }), field, path, true);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "图片压缩失败");
+    }
+  }
+
+  async function uploadImages(files: File[]) {
+    if (files.length + form.imagePaths.length > 10) {
+      setError("最多上传 10 张介绍配图");
+      return;
+    }
+    for (const file of files) await upload(file, "imagePaths");
   }
 
   async function submit(event: React.FormEvent) {
@@ -90,7 +135,8 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
         ...form,
         nameOriginal: form.nameOriginal || null,
         logoPath: form.logoPath || null,
-        imagePath: form.imagePath || null,
+        imagePath: form.imagePaths[0] || null,
+        imagePaths: form.imagePaths,
         googlePlayUrl: form.googlePlayUrl.trim() || null,
         appStoreUrl: form.appStoreUrl.trim() || null,
         slug: form.slug || undefined,
@@ -134,9 +180,6 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
             }}>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
             <label><span>可否直连</span><select value={form.mainlandAccessStatus} onChange={(event) => set("mainlandAccessStatus", event.target.value as MainlandAccessStatus)}>{Object.entries(mainlandAccessLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
           </div>
-          <div className="form-grid two">
-            <label><span>直连说明</span><input value={form.mainlandAccessNote} onChange={(event) => set("mainlandAccessNote", event.target.value)} placeholder="例如：首页可打开，视频未验证" /></label>
-          </div>
           <fieldset className="extra-category-picker">
             <legend>其他分类（可多选）</legend>
             {categories.filter(({ id }) => id !== form.categoryId).map(({ id, name }) => (
@@ -152,26 +195,32 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
             <label><span>Google Play 链接</span><input type="url" value={form.googlePlayUrl} onChange={(event) => set("googlePlayUrl", event.target.value)} /></label>
             <label><span>App Store 链接</span><input type="url" value={form.appStoreUrl} onChange={(event) => set("appStoreUrl", event.target.value)} /></label>
           </div>
-          <section className="logo-upload"><div className="logo-preview">{form.logoPath ? <img src={form.logoPath} alt="Logo预览" /> : <ImagePlus />}</div><div><strong>网站 Logo</strong><p>PNG、JPEG、WebP 或 ICO，最大 2MB。</p><label className="file-button">{uploading === "logoPath" ? "上传中…" : "选择图片"}<input type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" disabled={Boolean(uploading)} onChange={(event) => event.target.files?.[0] && void upload(event.target.files[0], "logoPath")} /></label></div></section>
-          <section className="logo-upload resource-image-upload">
-            <div className="logo-preview">
-              {form.imagePath ? <img src={form.imagePath} alt="介绍配图预览" /> : <ImagePlus />}
+          <label className="image-compress-toggle"><input type="checkbox" checked={autoCompress} onChange={(event) => setAutoCompress(event.target.checked)} />上传图片时自动压缩为 WebP</label>
+          <section className="logo-upload logo-upload-tools">
+            <div className="logo-preview">{form.logoPath ? <img src={form.logoPath} alt="Logo预览" /> : <ImagePlus />}</div>
+            <div><strong>网站 Logo</strong><p>PNG、JPEG、WebP 或 ICO，最大 2MB。</p>
+              <label className="file-button">{uploading === "logoPath" ? "处理中…" : "选择图片"}<input type="file" accept="image/png,image/jpeg,image/webp,image/x-icon" disabled={Boolean(uploading)} onChange={(event) => { const file = event.target.files?.[0]; if (file) void upload(file, "logoPath"); event.currentTarget.value = ""; }} /></label>
+              {form.logoPath && !form.logoPath.toLowerCase().endsWith(".webp") && <button type="button" className="remove-resource-image" disabled={Boolean(uploading)} onClick={() => void compressExisting(form.logoPath, "logoPath")}>压缩为 WebP</button>}
             </div>
-            <div>
-              <strong>资源介绍配图</strong>
-              <p>PNG、JPEG 或 WebP，最大 2MB。</p>
-              <label className="file-button">
-                {uploading === "imagePath" ? "上传中…" : form.imagePath ? "更换配图" : "上传配图"}
-                <input type="file" accept="image/png,image/jpeg,image/webp" disabled={Boolean(uploading)} onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  if (file) void upload(file, "imagePath");
-                  event.currentTarget.value = "";
-                }} />
-              </label>
-              {form.imagePath && (
-                <button type="button" className="remove-resource-image" disabled={Boolean(uploading)} onClick={() => set("imagePath", "")}>移除配图</button>
-              )}
+          </section>
+          <section className="resource-image-editor">
+            <div className="resource-image-heading"><div><strong>资源介绍配图</strong><p>可添加多张图片，最多 10 张，每张最大 2MB。</p></div>
+              <label className="file-button">{uploading === "imagePaths" ? "处理中…" : "添加图片"}<input type="file" multiple accept="image/png,image/jpeg,image/webp" disabled={Boolean(uploading) || form.imagePaths.length >= 10} onChange={(event) => {
+                const files = [...(event.currentTarget.files ?? [])];
+                void uploadImages(files);
+                event.currentTarget.value = "";
+              }} /></label>
             </div>
+            {form.imagePaths.length > 0 && <div className="resource-image-list">{form.imagePaths.map((path, index) => (
+              <div className="resource-image-item" key={`${path}-${index}`}>
+                <img src={path} alt={`介绍配图 ${index + 1}`} />
+                <span>图片 {index + 1}</span>
+                <div>
+                  {!path.toLowerCase().endsWith(".webp") && <button type="button" disabled={Boolean(uploading)} onClick={() => void compressExisting(path, "imagePaths")}>压缩为 WebP</button>}
+                  <button type="button" disabled={Boolean(uploading)} onClick={() => set("imagePaths", form.imagePaths.filter((_, itemIndex) => itemIndex !== index))}>移除</button>
+                </div>
+              </div>
+            ))}</div>}
           </section>
           <section className="tag-editor"><h3>标签</h3>{tagGroups.map((group) => <div className="tag-editor-group" key={group.id}><strong>{group.name}</strong><div>{group.tags.map((tag) => <label key={tag.id} className={form.tagIds.includes(tag.id) ? "tag-checkbox checked" : "tag-checkbox"}><input type="checkbox" checked={form.tagIds.includes(tag.id)} onChange={() => set("tagIds", form.tagIds.includes(tag.id) ? form.tagIds.filter((id) => id !== tag.id) : [...form.tagIds, tag.id])} />{tag.name}</label>)}</div></div>)}</section>
           <div className="toggle-row"><label><input type="checkbox" checked={form.featured} onChange={(event) => set("featured", event.target.checked)} />编辑推荐</label><label><input type="checkbox" checked={form.published} onChange={(event) => set("published", event.target.checked)} />公开发布</label></div>

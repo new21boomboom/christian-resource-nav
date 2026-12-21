@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type FormEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { BookHeart, Search } from "lucide-react";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { localePath } from "@/lib/i18n/locales";
 import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { BrandMark } from "@/components/brand-mark";
 import { CategoryIcon } from "@/components/category-icon";
+import { setupCategoryStrip } from "@/lib/category-strip";
 import type { Category } from "@/lib/types";
 
 const rainbowCategoryColors = ["#ef6472", "#f39a45", "#dfb936", "#50b97b", "#45a7d5", "#6575d8", "#a263c7"] as const;
@@ -35,6 +36,10 @@ export function PublicHeader({
   const locale = useLocale();
   const t = usePublicText();
   const [searchValue, setSearchValue] = useState(initialSearchValue);
+  const categoryStrip = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (categoryStrip.current) return setupCategoryStrip(categoryStrip.current);
+  }, [selectedCategory, categories.length]);
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onSearchSubmit(searchValue);
@@ -65,7 +70,7 @@ export function PublicHeader({
         <LanguageSwitcher />
       </div>
       <nav className="header-categories" aria-label={t("资源分类")}>
-        <div className="header-category-scroll">
+        <div className="header-category-scroll" ref={categoryStrip}>
           {categories.map((category, index) => {
             const selected = selectedCategory === category.id;
             const href = categoryHref?.(category.id);

@@ -33,7 +33,7 @@ function FeaturedRow({ site }: { site: FeaturedEntry }) {
 
   return <li className="admin-site-list-row">
     <div className="admin-site-list-resource">
-      <a href={`/sites/${encodeURIComponent(site.slug)}`} target="_blank" rel="noreferrer">{site.name}</a>
+      <a href={`/sites/${site.slug}`} target="_blank" rel="noreferrer">{site.name}</a>
       <small>{site.url}</small>
     </div>
     <div className="admin-site-list-edit">

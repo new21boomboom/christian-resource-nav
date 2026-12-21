@@ -59,16 +59,17 @@ async function ensureExtraCategories(input: SiteInput) {
 
 export async function createSite(input: SiteInput) {
   await ensureExtraCategories(input);
+  const imagePaths = input.imagePaths ?? (input.imagePath ? [input.imagePath] : []);
   const id = await withUniqueSlug(input.slug || input.nameOriginal || input.nameZh, null, async (slug) => {
     const [insert] = await batch([
       sql(`INSERT INTO sites (
         slug, name_zh, name_original, url, short_description, description,
-        logo_path, image_path, category_id, mainland_access_status, availability_status, availability_checked_at,
+        logo_path, image_path, image_paths, category_id, mainland_access_status, availability_status, availability_checked_at,
         availability_note, featured, published, position, google_play_url, app_store_url, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
         (SELECT COALESCE(MAX(position), -1) + 1 FROM sites WHERE category_id = ?), ?, ?, CURRENT_TIMESTAMP)`,
       slug, input.nameZh, input.nameOriginal || null, input.url, input.shortDescription, input.description,
-      input.logoPath || null, input.imagePath ?? null, input.categoryId, input.mainlandAccessStatus,
+      input.logoPath || null, imagePaths[0] ?? null, JSON.stringify(imagePaths), input.categoryId, input.mainlandAccessStatus,
       legacyFromMainland(input.mainlandAccessStatus),
       input.mainlandAccessStatus !== "UNTESTED" || input.mainlandAccessNote ? new Date().toISOString() : null,
       input.mainlandAccessNote || "", Number(!!input.featured), Number(input.published !== false), input.categoryId,
@@ -82,13 +83,15 @@ export async function createSite(input: SiteInput) {
 
 export async function updateSite(id: number, input: SiteInput) {
   await ensureExtraCategories(input);
+  const imagePaths = input.imagePaths ?? (input.imagePath === undefined ? undefined : input.imagePath ? [input.imagePath] : []);
   const update = async (slug: string | null) => {
     const note = input.mainlandAccessNote || "";
     const [, result] = await batch([
       sql(`DELETE FROM site_check_leases WHERE site_id = ? AND EXISTS (SELECT 1 FROM sites WHERE id = ? AND url <> ?)`, id, id, input.url),
       sql(`UPDATE sites SET
         slug = COALESCE(?, slug), name_zh = ?, name_original = ?, url = ?, short_description = ?, description = ?, logo_path = ?,
-        image_path = CASE WHEN ? THEN image_path ELSE ? END, category_id = ?, mainland_access_status = ?,
+        image_path = CASE WHEN ? THEN image_path ELSE ? END,
+        image_paths = CASE WHEN ? THEN image_paths ELSE ? END, category_id = ?, mainland_access_status = ?,
         availability_status = CASE WHEN mainland_access_status <> ? THEN ? ELSE availability_status END,
         availability_checked_at = CASE WHEN mainland_access_status <> ? OR availability_note <> ? THEN ? ELSE availability_checked_at END,
         availability_note = ?, featured = ?, published = ?,
@@ -100,7 +103,8 @@ export async function updateSite(id: number, input: SiteInput) {
         health_consecutive_failures = CASE WHEN url <> ? THEN 0 ELSE health_consecutive_failures END,
         updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
       slug, input.nameZh, input.nameOriginal || null, input.url, input.shortDescription, input.description, input.logoPath || null,
-      Number(input.imagePath === undefined), input.imagePath ?? null, input.categoryId, input.mainlandAccessStatus,
+      Number(imagePaths === undefined), imagePaths?.[0] ?? null, Number(imagePaths === undefined), JSON.stringify(imagePaths ?? []),
+      input.categoryId, input.mainlandAccessStatus,
       input.mainlandAccessStatus, legacyFromMainland(input.mainlandAccessStatus), input.mainlandAccessStatus,
       note, new Date().toISOString(), note, Number(!!input.featured), Number(input.published !== false),
       Number(input.googlePlayUrl === undefined), input.googlePlayUrl ?? null,

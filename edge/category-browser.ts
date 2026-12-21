@@ -1,5 +1,5 @@
 import { switchLanguageHref, locales, type Locale } from "@/lib/i18n/locales";
-import { formatStatusTime } from "@/lib/site-status";
+import { setupCategoryStrip } from "@/lib/category-strip";
 
 // The category grid is already complete HTML. Enhance it without hydrating React.
 const locale = document.documentElement.lang;
@@ -24,18 +24,16 @@ for (const image of document.querySelectorAll<HTMLImageElement>(".resource-logo 
   else image.addEventListener("error", fallback, { once: true });
 }
 
-if (Intl.DateTimeFormat().resolvedOptions().timeZone !== "Asia/Shanghai") {
-  for (const time of document.querySelectorAll<HTMLTimeElement>(".health-indicator time")) {
-    time.textContent = formatStatusTime(time.dateTime, true, undefined, locale);
-    time.title = time.title.replace(/\d.*$/, formatStatusTime(time.dateTime, false, undefined, locale));
-  }
-}
+const categoryStrip = document.querySelector<HTMLElement>(".header-category-scroll");
+if (categoryStrip) setupCategoryStrip(categoryStrip);
 
 // Filter the rendered snapshot in place, preserving the server's curated order.
 const panel = document.querySelector<HTMLElement>(".filter-panel-inner")!;
 const desktop = document.querySelector<HTMLElement>(".desktop-filters")!;
 const drawer = document.querySelector<HTMLDialogElement>("#mobile-filters")!;
 const trigger = document.querySelector<HTMLButtonElement>(".mobile-filter-button")!;
+const filterButtons = document.querySelectorAll<HTMLButtonElement>('button[aria-controls="mobile-filters"]');
+let opener: HTMLButtonElement;
 const mobile = matchMedia("(max-width: 760px)");
 function placePanel() {
   if (!mobile.matches) drawer.close();
@@ -43,14 +41,24 @@ function placePanel() {
 }
 placePanel();
 mobile.addEventListener("change", placePanel);
-trigger.onclick = () => {
+for (const button of filterButtons) button.onclick = () => {
+  opener = button;
   drawer.showModal();
-  trigger.setAttribute("aria-expanded", "true");
+  filterButtons.forEach(item => item.setAttribute("aria-expanded", "true"));
 };
 drawer.querySelector("button")!.onclick = () => drawer.close();
 drawer.onclose = () => {
-  trigger.setAttribute("aria-expanded", "false");
-  if (mobile.matches) trigger.focus({ preventScroll: true });
+  filterButtons.forEach(item => item.setAttribute("aria-expanded", "false"));
+  if (mobile.matches) opener?.focus({ preventScroll: true });
+};
+document.querySelector<HTMLButtonElement>("[data-scroll-top]")!.onclick = () => {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
+};
+document.querySelector<HTMLButtonElement>("[data-focus-search]")!.onclick = () => {
+  const search = document.querySelector<HTMLInputElement>('.header-search input[name="q"]');
+  search?.focus({ preventScroll: true });
+  search?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
 };
 
 const cards = Array.from(document.querySelectorAll<HTMLElement>(".site-card"), card => ({

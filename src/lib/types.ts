@@ -122,6 +122,7 @@ export type SiteCardData = Partial<Pick<SiteSummary, "createdAt">> & Pick<SiteSu
 export interface SiteDetail extends SiteSummary {
   description: string;
   imagePath: string | null;
+  imagePaths: string[];
 }
 
 export interface AdminSite extends SiteDetail {
@@ -137,6 +138,7 @@ export interface SiteInput {
   description: string;
   logoPath?: string | null;
   imagePath?: string | null;
+  imagePaths?: string[];
   categoryId: number;
   extraCategoryIds?: number[];
   googlePlayUrl?: string | null;

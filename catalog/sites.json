@@ -7481,7 +7481,7 @@
     "shortDescription": "在线阅读和收听多个圣经译本，支持译本对照与经文搜索。",
     "description": "提供简繁体中文及多种语言的圣经译本，可并排对照、搜索经文、收听有声圣经并使用读经计划。网站免费，无需注册。",
     "logoPath": "/site-logos/only-bible-d56a11221d11.webp",
-    "imagePath": "/site-images/only-bible-fd2aad93b3e3.webp",
+    "imagePath": "/site-images/only-bible-73a53f6e8994.webp",
     "categoryId": 1,
     "extraCategoryIds": [],
     "tagIds": [
@@ -7572,7 +7572,7 @@
     "shortDescription": "免费在线读经，支持经文搜索和切换译本。",
     "description": "无需登录即可免费在线读经。中文版提供《圣经当代译本修订版》（CCB），可按新旧约书卷浏览，也可搜索经文、查看每日经文和切换译本。",
     "logoPath": "/site-logos/biblenow-d6f1f51dd6ae.webp",
-    "imagePath": "/site-images/biblenow-117fdbb42870.webp",
+    "imagePath": "/site-images/biblenow-6fc5cf695c0c.webp",
     "categoryId": 1,
     "extraCategoryIds": [],
     "tagIds": [
@@ -7645,5 +7645,37 @@
     "position": 38,
     "createdAt": "2026-12-19 13:08:36",
     "updatedAt": "2026-12-19 13:08:36"
+  },
+  {
+    "id": 260,
+    "slug": "pct-new-eyes",
+    "nameZh": "新眼光读经",
+    "nameOriginal": "Reading the Bible with New Eyes",
+    "url": "https://www.pct.org.tw/neweyes.aspx",
+    "shortDescription": "台湾基督长老教会的读经资源，提供每日和每周灵修及手机 App。",
+    "description": "台湾基督长老教会总会提供[每日新眼光](https://www.pct.org.tw/neweyes_daily.aspx)和[每周新眼光](https://www.pct.org.tw/neweyes_weekly.aspx)，收录经文、释义、默想和祷告。读经材料由台湾教会公报社提供。也可下载「新眼光读经 Plus」在手机上阅读。",
+    "logoPath": "/site-logos/pct-new-eyes-de0d88718233.webp",
+    "imagePath": "/site-images/pct-new-eyes-8ae29287eedc.webp",
+    "categoryId": 1,
+    "extraCategoryIds": [
+      5
+    ],
+    "tagIds": [
+      1,
+      7,
+      12,
+      14,
+      16
+    ],
+    "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.NewEyesApp",
+    "appStoreUrl": "https://apps.apple.com/tw/app/id6450735199",
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 27,
+    "createdAt": "2026-12-20 15:18:51",
+    "updatedAt": "2026-12-20 15:18:51"
   }
 ]

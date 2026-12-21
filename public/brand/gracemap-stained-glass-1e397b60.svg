@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
+  <defs>
+    <clipPath id="window">
+      <path d="M15 63C15 31 39 12 64 12S113 31 113 63V100Q113 115 98 115H30Q15 115 15 100Z"/>
+    </clipPath>
+    <linearGradient id="green" x2=".75" y2=".85"><stop stop-color="#62DBAF"/><stop offset="1" stop-color="#099E9C"/></linearGradient>
+    <linearGradient id="gold" x2=".75" y2=".85"><stop stop-color="#FFDC54"/><stop offset="1" stop-color="#FF9329"/></linearGradient>
+    <linearGradient id="blue" x1=".1" y1=".2" x2=".8" y2="1"><stop stop-color="#24B5F2"/><stop offset="1" stop-color="#3057CB"/></linearGradient>
+    <linearGradient id="violet" x1=".96" x2=".05" y2=".95"><stop stop-color="#FF8267"/><stop offset=".55" stop-color="#B168E1"/><stop offset="1" stop-color="#633ACF"/></linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="35.84" fill="#fff"/>
+  <g clip-path="url(#window)">
+    <path fill="url(#green)" d="M10 8H64V54H10Z"/>
+    <path fill="url(#gold)" d="M64 8H118V54H64Z"/>
+    <path fill="url(#blue)" d="M10 54H64V118H10Z"/>
+    <path fill="url(#violet)" d="M64 54H118V118H64Z"/>
+    <path d="M10 53L64 8V54Z" fill="#00A5A6"/>
+    <path d="M64 8L116 54H64Z" fill="#FFB629"/>
+    <path d="M10 55L64 104V55Z" fill="#037AC1"/>
+    <path d="M10 112L37 79 64 103 64 118H10Z" fill="#2347B4"/>
+    <path d="M64 104L118 55H64Z" fill="#893DD7"/>
+    <path d="M64 103L91 79 118 112 118 118H64Z" fill="#6135B8"/>
+    <path d="M64 7V119M10 54H118" fill="none" stroke="white" stroke-width="12"/>
+  </g>
+</svg>

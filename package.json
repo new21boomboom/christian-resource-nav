@@ -21,6 +21,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "workers:static:build": "vite build && node scripts/build-static-pages.mjs",
+    "vps:build": "npm run workers:static:build && node scripts/test-hourly-catalog.mjs && node vps/build.mjs && node vps/precompress.mjs",
     "workers:static:catalog": "node scripts/static-catalog.mjs",
     "workers:build": "node scripts/build-workers.mjs",
     "workers:dev": "wrangler dev --local",

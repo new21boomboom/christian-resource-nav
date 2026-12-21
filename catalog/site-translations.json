@@ -3058,5 +3058,17 @@
       "shortDescription": "Chinese Bible reading publications, family devotionals, and resources for children.",
       "description": "Scripture Union Taiwan publishes [Bible reading materials](https://www.su101.net/readonline), [family devotionals](https://www.su101.net/family-altar), and resources for children. Its website also shares ministry news and podcasts. Some publications offer previews or require a subscription."
     }
+  },
+  "pct-new-eyes": {
+    "zh-Hant": {
+      "name": "新眼光讀經",
+      "shortDescription": "台灣基督長老教會的讀經資源，提供每日和每週靈修及手機 App。",
+      "description": "台灣基督長老教會總會提供[每日新眼光](https://www.pct.org.tw/neweyes_daily.aspx)和[每週新眼光](https://www.pct.org.tw/neweyes_weekly.aspx)，收錄經文、釋義、默想和禱告。讀經材料由台灣教會公報社提供。也可下載「新眼光讀經 Plus」在手機上閱讀。"
+    },
+    "en": {
+      "name": "Reading the Bible with New Eyes",
+      "shortDescription": "Daily and weekly Chinese Bible devotionals from the Presbyterian Church in Taiwan.",
+      "description": "The Presbyterian Church in Taiwan offers [daily](https://www.pct.org.tw/neweyes_daily.aspx) and [weekly](https://www.pct.org.tw/neweyes_weekly.aspx) readings with Scripture, commentary, reflection and prayer. The Taiwan Church Press provides the materials. The New Eyes Plus mobile app is also available."
+    }
   }
 }

@@ -149,6 +149,18 @@ function dateOrNull(value: unknown) {
   return value ? String(value) : null;
 }
 
+function siteImagePaths(row: Row) {
+  if (typeof row.image_paths === "string") {
+    try {
+      const parsed: unknown = JSON.parse(row.image_paths);
+      if (Array.isArray(parsed)) return parsed.filter((path): path is string => typeof path === "string");
+    } catch {
+      // Retain the legacy single-image field if an imported backup has invalid JSON.
+    }
+  }
+  return row.image_path ? [String(row.image_path)] : [];
+}
+
 function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = false): SiteDetail {
   const primary = mapCategory({
     id: row.category_id, name: row.category_name, icon: row.category_icon, color: row.category_color,
@@ -156,6 +168,7 @@ function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = fal
   });
   const categories = [primary, ...extra.filter((category) => category.id !== primary.id)]
     .filter((category) => !publicOnly || category.enabled);
+  const imagePaths = siteImagePaths(row);
   return {
     id: Number(row.id),
     slug: String(row.slug),
@@ -164,7 +177,8 @@ function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = fal
     url: String(row.url),
     shortDescription: String(row.short_description),
     description: String(row.description),
-    imagePath: row.image_path ? String(row.image_path) : null,
+    imagePath: imagePaths[0] ?? null,
+    imagePaths,
     logoPath: row.logo_path ? String(row.logo_path) : null,
     category: categories[0] ?? primary,
     categories,
@@ -261,7 +275,10 @@ function listedSiteJson(publicOnly: boolean, cards = false, localized = false, c
   const tagFields = cards ? "'id', t.id, 'name', t.name" : `'id', t.id, 'groupId', t.group_id, 'name', t.name,
     'color', t.color, 'enabled', json(CASE WHEN t.enabled = 1 THEN 'true' ELSE 'false' END), 'position', t.position`;
   const fullFields = cards ? (categorySnapshot ? ", 'createdAt', s.created_at" : "") : `,
-    'url', s.url, 'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'}, 'imagePath', NULLIF(s.image_path, ''),
+    'url', s.url, 'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'},
+    'imagePath', COALESCE(NULLIF(json_extract(s.image_paths, '$[0]'), ''), NULLIF(s.image_path, '')),
+    'imagePaths', json(CASE WHEN s.image_paths <> '[]' THEN s.image_paths
+      WHEN NULLIF(s.image_path, '') IS NOT NULL THEN json_array(s.image_path) ELSE '[]' END),
     'category', json_extract(${categories}, '$[0]'),
     'googlePlayUrl', NULLIF(s.google_play_url, ''), 'appStoreUrl', NULLIF(s.app_store_url, ''),
     'mainlandAccessCheckedAt', NULLIF(s.availability_checked_at, ''), 'mainlandAccessNote', s.availability_note,
@@ -451,9 +468,19 @@ async function loadSiteRelations(row: Row, publicOnly: boolean) {
 
 export async function getPublicSiteJson(slug: string, locale?: TranslatedLocale) {
   const join = translationJoin(locale);
-  const row = await one<{ item: string }>(sql(`SELECT ${listedSiteJson(true, false, Boolean(join))} AS item
+  const detail = listedSiteJson(true, false, Boolean(join));
+  // Use localized screenshots only while the original shared cover is in use.
+  // A subsequent cover change in the admin takes precedence.
+  const cover = locale ? undefined : slug === "youversion-bible"
+    ? "/site-images/youversion-bible-zh-hans-276dd2bd3799.webp"
+    : slug === "wedevote-bible" ? "/site-images/wedevote-bible-zh-hans-f75288bab7e0.webp" : undefined;
+  const item = cover ? `json_set(${detail}, '$.imagePath', CASE WHEN s.image_path = ? THEN ? ELSE COALESCE(NULLIF(json_extract(s.image_paths, '$[0]'), ''), NULLIF(s.image_path, '')) END,
+    '$.imagePaths', CASE WHEN s.image_path = ? THEN json_array(?) ELSE json(CASE WHEN s.image_paths <> '[]' THEN s.image_paths
+      WHEN NULLIF(s.image_path, '') IS NOT NULL THEN json_array(s.image_path) ELSE '[]' END) END)` : detail;
+  const params = cover ? [`/site-images/${slug}.webp`, cover, `/site-images/${slug}.webp`, cover, slug] : [slug];
+  const row = await one<{ item: string }>(sql(`SELECT ${item} AS item
     FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join}
-    WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`, slug));
+    WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`, ...params));
   return row?.item;
 }
 

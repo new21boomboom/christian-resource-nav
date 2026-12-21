@@ -113,7 +113,9 @@ export async function catalogSql() {
     statements.push(upsert("sites", {
       id: site.id, slug: site.slug, name_zh: site.nameZh, name_original: site.nameOriginal,
       url: publicUrl(site.url), short_description: site.shortDescription, description: site.description,
-      logo_path: assetPath(site.logoPath), image_path: assetPath(site.imagePath), category_id: site.categoryId,
+      logo_path: assetPath(site.logoPath), image_path: assetPath(site.imagePath),
+      image_paths: JSON.stringify((site.imagePaths?.length ? site.imagePaths : site.imagePath ? [site.imagePath] : []).map(assetPath)),
+      category_id: site.categoryId,
       google_play_url: publicUrl(site.googlePlayUrl), app_store_url: publicUrl(site.appStoreUrl),
       availability_status: knownStatuses[site.mainlandAccessStatus], mainland_access_status: site.mainlandAccessStatus,
       availability_checked_at: site.mainlandAccessCheckedAt, availability_note: site.mainlandAccessNote,

@@ -9,7 +9,7 @@ Group=gracemap
 WorkingDirectory=/srv/gracemap
 EnvironmentFile=/etc/gracemap.env
 ExecStart=/usr/local/bin/node --max-old-space-size=144 server.cjs $task
-ReadWritePaths=/var/lib/gracemap"
+ReadWritePaths=/var/lib/gracemap /srv/gracemap/web"
   case "$task" in
     serve) type=simple; run="$run
 Restart=on-failure

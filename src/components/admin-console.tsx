@@ -9,12 +9,14 @@ import {
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import { CategoryIcon } from "@/components/category-icon";
-import { SiteBoard, SortableAdminList } from "@/components/admin-sortables";
+import { AdminSiteTable } from "./admin-site-table";
+import { SortableAdminList } from "@/components/admin-sortables";
 import { broadcastHealthChange } from "@/lib/health-refresh";
 import type { AdminSite, AvailabilityCheck, Category, SiteDetail, SiteSettings, Tag, TagGroup } from "@/lib/types";
 
 const CommentModeration = dynamic(() => import("@/components/comment-moderation").then((module) => module.CommentModeration));
 const SiteFormModal = dynamic(() => import("@/components/site-form-modal").then((module) => module.SiteFormModal));
+const MainlandAccessPanel = dynamic(() => import("../../edge/mainland-access-panel").then((module) => module.default));
 
 interface DashboardData {
   settings: SiteSettings;
@@ -23,7 +25,7 @@ interface DashboardData {
   sites: AdminSite[];
 }
 
-type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "comments";
+type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "moderation" | "connectivity";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...init });
@@ -32,14 +34,17 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return body.data;
 }
 
-export function AdminConsole({ initialDashboard, cloudflare }: { initialDashboard: DashboardData; cloudflare: boolean }) {
+export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = false, probeSource, runtimeLabel }: { initialDashboard: DashboardData; cloudflare: boolean; archiveBackup?: boolean; probeSource?: string; runtimeLabel?: string }) {
   const router = useRouter();
   const [dashboard, setDashboard] = useState<DashboardData>(initialDashboard);
   const [tab, setTab] = useState<Tab>("sites");
+  const [reviewType, setReviewType] = useState<"comments" | "suggestions">("comments");
+  const [ordering, setOrdering] = useState(false);
   const [editingSite, setEditingSite] = useState<SiteDetail | null | undefined>(undefined);
   const [checkingIds, setCheckingIds] = useState<number[]>([]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const probeOrigin = probeSource ?? (cloudflare ? "Cloudflare 网络" : "当前电脑网络");
 
   async function load() {
     setError("");
@@ -74,10 +79,11 @@ export function AdminConsole({ initialDashboard, cloudflare }: { initialDashboar
 
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
     { id: "sites", label: "网站管理", icon: <LayoutDashboard /> },
+    { id: "connectivity", label: "连接状态", icon: <Wifi /> },
     { id: "categories", label: "分类排序", icon: <FolderTree /> },
     { id: "tags", label: "标签管理", icon: <Tags /> },
+    { id: "moderation", label: "内容审核", icon: <MessageSquare /> },
     { id: "settings", label: "网站设置", icon: <Settings /> },
-    { id: "comments", label: "留言审核", icon: <MessageSquare /> },
     { id: "backup", label: "备份迁移", icon: <DatabaseBackup /> },
   ];
 
@@ -90,13 +96,20 @@ export function AdminConsole({ initialDashboard, cloudflare }: { initialDashboar
       </aside>
 
       <main className="admin-main">
-        <header className="admin-topbar"><div><span>{cloudflare ? "CLOUDFLARE ADMIN" : "LOCAL ADMIN"}</span><h1>{tabs.find((item) => item.id === tab)?.label}</h1></div>{tab === "sites" && <button className="primary-button" type="button" onClick={() => setEditingSite(null)}><Plus />新增网站</button>}</header>
+        <header className="admin-topbar"><div><span>{runtimeLabel ?? (cloudflare ? "CLOUDFLARE ADMIN" : "LOCAL ADMIN")}</span><h1>{tabs.find((item) => item.id === tab)?.label}{tab === "sites" && <small className="ledger-count">{dashboard.sites.filter(s=>!s.deletedAt).length}</small>}</h1></div>{tab === "sites" && <div className="ledger-top"><button className="ledger-order" onClick={()=>setOrdering(!ordering)}>{ordering?"返回列表":"排序管理"}</button><button className="primary-button" type="button" onClick={() => setEditingSite(null)}><Plus />新增网站</button></div>}</header>
         {error && <div className="admin-alert error"><span role="alert">{error}</span><button type="button" aria-label="关闭错误提示" onClick={() => setError("")}>×</button></div>}
         {notice && <div className="admin-alert success"><span role="status">{notice}</span><button type="button" aria-label="关闭操作提示" onClick={() => setNotice("")}>×</button></div>}
 
-        {tab === "comments" && <CommentModeration />}
-        {tab === "sites" && <p className="admin-probe-note">已发布的网站每 24 小时自动探测一次，从{cloudflare ? " Cloudflare 网络" : "当前电脑"}发出请求，收到 HTTP 响应即视为可用。</p>}
-        {tab === "sites" && <SiteBoard
+        {tab === "moderation" && <>
+          <div className="admin-section-switch" role="group" aria-label="审核内容类型">
+            <button type="button" className="comment-secondary" aria-pressed={reviewType === "comments"} onClick={() => setReviewType("comments")}>留言审核</button>
+            <button type="button" className="comment-secondary" aria-pressed={reviewType === "suggestions"} onClick={() => setReviewType("suggestions")}>投稿审核</button>
+          </div>
+          <CommentModeration key={reviewType} suggestions={reviewType === "suggestions"} />
+        </>}
+        {tab === "connectivity" && <MainlandAccessPanel />}
+        {tab === "sites" && <p className="admin-probe-note">已发布的网站每 24 小时自动探测一次，从{probeOrigin}发出请求，收到 HTTP 响应即视为可用。</p>}
+        {tab === "sites" && <AdminSiteTable ordering={ordering}
           categories={dashboard.categories}
           sites={dashboard.sites}
           checkingIds={checkingIds}
@@ -146,7 +159,7 @@ export function AdminConsole({ initialDashboard, cloudflare }: { initialDashboar
         {tab === "categories" && <CategoryManager dashboard={dashboard} setDashboard={setDashboard} mutate={mutate} setNotice={setNotice} />}
         {tab === "tags" && <TagManager dashboard={dashboard} setDashboard={setDashboard} mutate={mutate} reload={load} setNotice={setNotice} />}
         {tab === "settings" && <SettingsManager settings={dashboard.settings} onSaved={async () => { await load(); setNotice("网站设置已保存"); }} mutate={mutate} />}
-        {tab === "backup" && <BackupManager cloudflare={cloudflare} reload={load} setNotice={setNotice} setError={setError} />}
+        {tab === "backup" && <BackupManager cloudflare={cloudflare} archive={archiveBackup} reload={load} setNotice={setNotice} setError={setError} />}
       </main>
 
       {editingSite !== undefined && <SiteFormModal site={editingSite} categories={dashboard.categories} tagGroups={dashboard.tagGroups} onClose={() => setEditingSite(undefined)} onSaved={load} />}
@@ -201,14 +214,36 @@ function SettingsManager({ settings, mutate, onSaved }: { settings: SiteSettings
   return <section className="admin-panel settings-panel"><div className="panel-heading"><div><h2>前台品牌与说明</h2><p>修改后会立即反映到首页、关于页和浏览器标题。</p></div></div><form onSubmit={async (event) => { event.preventDefault(); await mutate("/api/admin/settings", "PUT", form); document.title = form.siteName.trim(); await onSaved(); }}><div className="form-grid two"><label><span>网站名称</span><input value={form.siteName} onChange={(event) => setForm({ ...form, siteName: event.target.value })} required /></label><label><span>主题颜色</span><input type="color" value={form.primaryColor} onChange={(event) => setForm({ ...form, primaryColor: event.target.value })} /></label></div><label><span>副标题</span><input value={form.subtitle} onChange={(event) => setForm({ ...form, subtitle: event.target.value })} required /></label><label><span>首页介绍</span><textarea rows={3} value={form.heroText} onChange={(event) => setForm({ ...form, heroText: event.target.value })} required /></label><label><span>关于本站</span><textarea rows={8} value={form.aboutText} onChange={(event) => setForm({ ...form, aboutText: event.target.value })} required /></label><button className="primary-button" type="submit"><Save />保存设置</button></form></section>;
 }
 
-function BackupManager({ cloudflare, reload, setNotice, setError }: { cloudflare: boolean; reload: () => Promise<void>; setNotice: (value: string) => void; setError: (value: string) => void }) {
+function BackupManager({ cloudflare, archive, reload, setNotice, setError }: { cloudflare: boolean; archive: boolean; reload: () => Promise<void>; setNotice: (value: string) => void; setError: (value: string) => void }) {
+  const [busy, setBusy] = useState(false);
   async function importFile(file: File) {
-    if (!window.confirm("导入会替换当前的分类、标签和网站数据，管理员账号不会改变。继续吗？")) return;
+    const json = !archive || /.json$/i.test(file.name);
+    const limit = json ? 4 : 32;
+    setError("");
+    setNotice("");
+    if (archive && file.size > limit * 1024 * 1024) { setError("备份文件不能超过 " + limit + " MiB"); return; }
+    if (!window.confirm("导入将替换备份所包含的网站数据，管理员账号不会改变。继续吗？")) return;
+    setBusy(true);
     try {
-      const data = JSON.parse(await file.text());
-      await api("/api/admin/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const response = await fetch("/api/admin/import", { method: "POST", headers: { "Content-Type": json ? "application/json" : "application/zip" }, body: file });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.ok) throw new Error(result?.error?.message || "导入失败（HTTP " + response.status + ")");
       await reload(); setNotice("备份数据已导入");
     } catch (reason) { setError(reason instanceof Error ? reason.message : "导入失败"); }
+    finally { setBusy(false); }
   }
-  return <section className="admin-panel backup-panel"><div className="panel-heading"><div><h2>数据备份与迁移</h2><p>JSON备份包含设置、分类、标签和网站；请同时备份{cloudflare ? " R2 图片桶" : " data/uploads"}。</p></div></div><div className="backup-cards"><a className="backup-card" href="/api/admin/export"><Download /><strong>导出 JSON 备份</strong><span>下载当前结构化数据，便于恢复或迁移。</span></a><label className="backup-card"><Upload /><strong>导入 JSON 备份</strong><span>导入前会校验格式，并要求再次确认。</span><input type="file" accept="application/json,.json" onChange={(event) => event.target.files?.[0] && void importFile(event.target.files[0])} /></label><div className="backup-card"><Wifi /><strong>网站探测</strong><span>在线探测使用{cloudflare ? " Cloudflare 网络" : "运行本站的电脑网络"}，可否直连由管理员填写。</span></div></div></section>;
+  return <section className="admin-panel backup-panel">
+    <div className="panel-heading"><div><h2>数据备份与迁移</h2><p>{archive ? "备份包含网站数据、Logo、封面和上传图片。" : "备份不包含上传图片，请另行备份 " + (cloudflare ? "R2 图片桶。" : "data/uploads。")}</p></div></div>
+    <div className="backup-cards">
+      <a className="backup-card" href={archive ? "/api/admin/backup" : "/api/admin/export"}>
+        <span className="backup-card-head"><Download /><strong>导出备份</strong></span>
+        <span className="backup-card-desc">{archive ? "下载 ZIP 备份文件。" : "下载备份文件。"}</span>
+      </a>
+      <label className="backup-card">
+        <span className="backup-card-head"><Upload /><strong>{busy ? "正在恢复…" : "导入备份"}</strong></span>
+        <span className="backup-card-desc">{archive ? "ZIP 格式，最大 32 MiB，兼容旧版备份。" : "选择备份文件。"}</span>
+        <input type="file" disabled={busy} accept={archive ? ".zip,.json" : ".json"} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void importFile(file); }} />
+      </label>
+    </div>
+  </section>;
 }

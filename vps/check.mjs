@@ -22,6 +22,28 @@ try{
  assert.equal((await api('admin/comments','GET',null,{cookie})).status,200)
  assert.equal((await api('admin/comments')).status,401)
  console.log('Isolated login, origin, admin session OK');
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jMioAAAAASUVORK5CYII=','base64');
+ const upload=(name,bytes,headers={cookie})=>{
+  const body=new FormData();
+  body.set('file',new Blob([bytes],{type:'image/png'}),name);
+  return fetch('http://127.0.0.1:3097/api/admin/upload',{method:'POST',headers:{'CF-Connecting-IP':'192.0.2.8',Origin:env.PUBLIC_ORIGIN,...headers},body});
+ };
+ assert.equal((await upload('logo.png',png,{})).status,401);
+ const paths=new Set();
+ for(const name of ['logo.png','resource.png']){
+  const result=await upload(name,png);
+  assert.equal(result.status,201);
+  const {data}=await result.json();
+  paths.add(data.path);
+  const image=await api(data.path.slice('/api/'.length));
+  assert.equal(image.headers.get('content-type'),'image/png');
+  assert.deepEqual(Buffer.from(await image.arrayBuffer()),png);
+ }
+ assert.equal(paths.size,2);
+ const oversized=await upload('large.png',Buffer.alloc(2*1024*1024+1));
+ assert.equal(oversized.status,400);
+ assert.equal((await oversized.json()).error.code,'FILE_TOO_LARGE');
+ console.log('Isolated logo and resource image uploads, downloads and size limit OK');
  for(const path of ['v1/suggestions','v1/sites/youversion-bible/comments']){
  const c=await api(path+'/challenge');assert.equal(c.status,200);
  const {data}=await c.json();assert(data.image.startsWith('data:image/png;base64,'));

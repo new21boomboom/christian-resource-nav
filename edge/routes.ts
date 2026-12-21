@@ -7,6 +7,25 @@ import * as AdminAuthLogin from "@/app/api/admin/auth/login/route";
 import * as AdminAuthLogout from "@/app/api/admin/auth/logout/route";
 import * as AdminAuthPassword from "@/app/api/admin/auth/password/route";
 import * as AdminAuthStatus from "@/app/api/admin/auth/status/route";
+import * as AdminDashboard from "@/app/api/admin/dashboard/route";
+import * as AdminAuthSetup from "@/app/api/admin/auth/setup/route";
+import * as AdminCategories from "@/app/api/admin/categories/route";
+import * as AdminCategoriesReorder from "@/app/api/admin/categories/reorder/route";
+import * as AdminCategoryId from "@/app/api/admin/categories/[id]/route";
+import * as AdminSettings from "@/app/api/admin/settings/route";
+import * as AdminSites from "@/app/api/admin/sites/route";
+import * as AdminSitesReorder from "@/app/api/admin/sites/reorder/route";
+import * as AdminSiteId from "@/app/api/admin/sites/[id]/route";
+import * as AdminSiteCheck from "@/app/api/admin/sites/[id]/check/route";
+import * as AdminUpload from "@/app/api/admin/upload/route";
+import * as AdminExport from "@/app/api/admin/export/route";
+import * as AdminImport from "@/app/api/admin/import/route";
+import * as AdminTagGroups from "@/app/api/admin/tag-groups/route";
+import * as AdminTagGroupsReorder from "@/app/api/admin/tag-groups/reorder/route";
+import * as AdminTagGroupId from "@/app/api/admin/tag-groups/[id]/route";
+import * as AdminTags from "@/app/api/admin/tags/route";
+import * as AdminTagsReorder from "@/app/api/admin/tags/reorder/route";
+import * as AdminTagId from "@/app/api/admin/tags/[id]/route";
 import * as AdminMainlandAccess from "@/app/api/admin/mainland-access/route";
 import * as AdminMainlandAccessId from "@/app/api/admin/mainland-access/[id]/route";
 import * as AdminFeatured from "@/app/api/admin/featured/route";
@@ -43,6 +62,24 @@ const routes = [
   route("/api/admin/auth/logout", AdminAuthLogout),
   route("/api/admin/auth/password", AdminAuthPassword),
   route("/api/admin/auth/status", AdminAuthStatus),
+  route("/api/admin/auth/setup", AdminAuthSetup),
+  route("/api/admin/dashboard", AdminDashboard),
+  route("/api/admin/categories/reorder", AdminCategoriesReorder),
+  route("/api/admin/categories", AdminCategories),
+  route("/api/admin/categories/:id", AdminCategoryId),
+  route("/api/admin/sites/reorder", AdminSitesReorder),
+  route("/api/admin/sites/:id/check", AdminSiteCheck),
+  route("/api/admin/sites", AdminSites),
+  route("/api/admin/sites/:id", AdminSiteId),
+  route("/api/admin/upload", AdminUpload),
+  route("/api/admin/export", AdminExport),
+  route("/api/admin/import", AdminImport),
+  route("/api/admin/tag-groups/reorder", AdminTagGroupsReorder),
+  route("/api/admin/tag-groups", AdminTagGroups),
+  route("/api/admin/tag-groups/:id", AdminTagGroupId),
+  route("/api/admin/tags/reorder", AdminTagsReorder),
+  route("/api/admin/tags", AdminTags),
+  route("/api/admin/tags/:id", AdminTagId),
   route("/api/admin/comments", AdminComments),
   route("/api/admin/mainland-access", AdminMainlandAccess),
   route("/api/admin/mainland-access/:id", AdminMainlandAccessId),

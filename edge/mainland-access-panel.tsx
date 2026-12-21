@@ -46,44 +46,51 @@ function StatusRow({ site }: { site: MainlandAccessEntry }) {
     }
   }
 
-  return <li className="admin-site-list-row admin-connection-row">
-    <div className="admin-site-list-resource">
-      <a href={`/sites/${encodeURIComponent(site.slug)}`} target="_blank" rel="noreferrer">{site.name}</a>
-      <small>{site.url}</small>
+  const effectiveHealth = current.manualHealthStatus ?? current.autoHealthStatus;
+  return <tr>
+    <td>
+      <a className="connection-name" href={`/sites/${site.slug}`} target="_blank" rel="noreferrer">{site.name}</a>
+      <small className="connection-url" title={site.url}>{site.url}</small>
       {feedback && <small className={feedback.error ? "comment-error" : "comment-notice"} role={feedback.error ? "alert" : "status"}>{feedback.text}</small>}
-    </div>
-    <div className="admin-connection-options">
-      <form className="admin-site-list-edit" onSubmit={(event) => void save(event, { status: mainland })}>
-        <div className="admin-connection-label"><strong>大陆直连</strong><span data-status={current.status}>{mainlandLabel} · {current.manual ? "人工" : "自动"}</span></div>
-        <select aria-label={`${site.name}的大陆直连状态`} value={mainland} disabled={busy} onChange={(event) => setMainland(event.target.value as MainlandChoice)}>
-          <option value="AUTO">使用自动结果</option>
-          {mainlandAccessStatuses.map((value) => <option key={value} value={value}>人工 · {mainlandAccessLabels[value]}</option>)}
-        </select>
-        <button className="comment-secondary" disabled={busy} type="submit">保存</button>
-        <div className="admin-site-list-meta">
-          {current.checkedAt && <span>生效时间 · <StatusTime value={current.checkedAt} /></span>}
-          <span>官网自动判定：{current.autoStatus ? mainlandAccessLabels[current.autoStatus] : pendingMainlandLabel}{current.autoCheckedAt && <> · <StatusTime value={current.autoCheckedAt} /></>}</span>
-          {current.probeSummary && <span>{current.probeSummary}{current.probeCheckedAt && <> · <StatusTime value={current.probeCheckedAt} /></>}</span>}
-        </div>
-      </form>
+    </td>
+    <td>
+      <span className="connection-caption">网站在线</span>
+      <span data-state={effectiveHealth}>{healthLabels[effectiveHealth]} · {current.manualHealthStatus ? "人工" : "自动"}</span>
       <form className="admin-site-list-edit" onSubmit={(event) => void save(event, { healthStatus: health })}>
-        <div className="admin-connection-label"><strong>网站在线</strong><span data-status={current.manualHealthStatus ?? current.autoHealthStatus}>{healthLabels[current.manualHealthStatus ?? current.autoHealthStatus]} · {current.manualHealthStatus ? "人工" : "自动"}</span></div>
         <select aria-label={`${site.name}的网站在线状态`} value={health} disabled={busy} onChange={(event) => setHealth(event.target.value as HealthChoice)}>
           <option value="AUTO">使用自动结果</option>
           <option value="UP">人工 · 在线</option>
           <option value="DOWN">人工 · 不可用</option>
         </select>
-        <button className="comment-secondary" disabled={busy} type="submit">保存</button>
-        <div className="admin-site-list-meta">
-          {current.manualHealthCheckedAt && <span>生效时间 · <StatusTime value={current.manualHealthCheckedAt} /></span>}
-          <span>自动探测：{healthLabels[current.autoHealthStatus]}{current.autoHealthCheckedAt && <> · <StatusTime value={current.autoHealthCheckedAt} /></>}</span>
-        </div>
+        <button className="comment-secondary" aria-label="保存在线状态" disabled={busy} type="submit">保存</button>
       </form>
-    </div>
-  </li>;
+    </td>
+    <td>
+      <span className="connection-caption">大陆直连</span>
+      <span data-state={current.status}>{mainlandLabel} · {current.manual ? "人工" : "自动"}</span>
+      <form className="admin-site-list-edit" onSubmit={(event) => void save(event, { status: mainland })}>
+        <select aria-label={`${site.name}的大陆直连状态`} value={mainland} disabled={busy} onChange={(event) => setMainland(event.target.value as MainlandChoice)}>
+          <option value="AUTO">使用自动结果</option>
+          {mainlandAccessStatuses.map((value) => <option key={value} value={value}>人工 · {mainlandAccessLabels[value]}</option>)}
+        </select>
+        <button className="comment-secondary" aria-label="保存大陆直连状态" disabled={busy} type="submit">保存</button>
+      </form>
+    </td>
+    <td>
+      <details className="connection-details">
+        <summary>探测详情</summary>
+        <p>在线自动探测：{healthLabels[current.autoHealthStatus]}{current.autoHealthCheckedAt && <> · <StatusTime value={current.autoHealthCheckedAt} /></>}</p>
+        {current.manualHealthCheckedAt && <p>在线标注生效：<StatusTime value={current.manualHealthCheckedAt} /></p>}
+        <p>大陆直连自动判定：{current.autoStatus ? mainlandAccessLabels[current.autoStatus] : pendingMainlandLabel}{current.autoCheckedAt && <> · <StatusTime value={current.autoCheckedAt} /></>}</p>
+        {current.checkedAt && <p>直连状态生效：<StatusTime value={current.checkedAt} /></p>}
+        {current.probeSummary && <p>{current.probeSummary}{current.probeCheckedAt && <> · <StatusTime value={current.probeCheckedAt} /></>}</p>}
+      </details>
+    </td>
+  </tr>;
 }
 
 export default function MainlandAccessPanel() {
   return <AdminSiteList<MainlandAccessEntry> endpoint={endpoint}
+    headers={["网站名称", "网站在线", "大陆直连", "探测记录"]}
     renderRow={(site) => <StatusRow key={site.id} site={site} />} />;
 }

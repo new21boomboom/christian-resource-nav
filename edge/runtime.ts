@@ -61,3 +61,6 @@ export async function cookies() {
 export const NextResponse = Response;
 export const connection = async () => {};
 export const unstable_rethrow = () => {};
+export { usePathname, useSearchParams, useRouter } from "./navigation";
+export const notFound = () => { throw new Error("NOT_FOUND"); };
+export const redirect = (url: string) => { window.location.replace(url); };

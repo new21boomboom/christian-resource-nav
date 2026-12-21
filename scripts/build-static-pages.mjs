@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import sharp from "sharp";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { buildCatalogDatabase } from "./static-catalog.mjs";
@@ -10,6 +11,25 @@ const out = new URL("../.edge-static/", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL(".vite/manifest.json", out), "utf8"));
 const bundle = manifest["edge/browser.tsx"];
 if (!bundle?.isEntry) throw new Error("Missing static browser entry bundle");
+
+// Variant URLs include the source fingerprint. Bump card-v1 if the recipe changes.
+const logos = new URL("site-logos/", out);
+await mkdir(new URL("card-v1/", logos), { recursive: true });
+for (const name of await readdir(logos)) {
+  if (!/^[\w-]+-[a-f0-9]{12}\.webp$/.test(name)) continue;
+  const original = await readFile(new URL(name, logos));
+  let image = original;
+  if (original.length > 2048) {
+    const pipeline = sharp(original);
+    const { width, height } = await pipeline.metadata();
+    if (Math.max(width, height) > 108) {
+      const resized = await pipeline.resize(108, 108, { fit: "inside" })
+        .webp({ quality: 92, smartSubsample: true, effort: 5 }).toBuffer();
+      if (resized.length < original.length) image = resized;
+    }
+  }
+  await writeFile(new URL("card-v1/" + name, logos), image);
+}
 
 const catalog = await catalogAssets(bundle);
 const api = await createServer({

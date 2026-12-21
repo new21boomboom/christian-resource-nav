@@ -28,11 +28,11 @@ export function SiteCard({ site, eagerLogo = false, onOpen }: { site: SiteCardDa
       </div>
       <p className="site-summary">{site.shortDescription}</p>
       <div className="tag-row" data-tags={site.tags.map(tag => tag.id).join(",")}>
-        {site.categories.map((category) => <span key={category.id} className="mini-tag category-tag" style={{ color: category.color }}>{t(category.name)}</span>)}
+        {site.categories.map((category) => <span key={category.id} className="mini-tag category-tag" style={{ "--category-tag-color": category.color } as React.CSSProperties}>{t(category.name)}</span>)}
         {site.tags.slice(0, 4).map((tag) => <span className="mini-tag" key={tag.id}>{t(tag.name)}</span>)}
       </div>
       <footer className="site-card-footer">
-        <HealthIndicator site={site} compact />
+        <HealthIndicator site={site} showTime={false} />
         <span className="mainland-access-label">
           {site.mainlandAccessStatus !== "UNTESTED" && (
             <i className="mainland-access-dot" data-access={site.mainlandAccessStatus} aria-hidden="true" />

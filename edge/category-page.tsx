@@ -1,5 +1,5 @@
 import { categoryOrders } from "./catalog-snapshot";
-import { Filter, X } from "lucide-react";
+import { ArrowUp, Filter, Info, Search, X } from "lucide-react";
 import { mainlandAccessLabels } from "@/lib/site-status";
 import { PublicFooter } from "@/components/public-footer";
 import { CategoryIcon } from "@/components/category-icon";
@@ -86,5 +86,13 @@ export function CategoryPage({ tagGroups, category, categories, sites, settings,
       </div>
     </main>
     <PublicFooter siteName={settings.siteName} />
+    <nav className="bottom-nav" aria-label={t("移动端导航")}>
+      <button type="button" data-scroll-top aria-label={t("回到页面顶部")}><ArrowUp aria-hidden="true" /><span>{t("回到顶部")}</span></button>
+      <button type="button" aria-haspopup="dialog" aria-controls="mobile-filters" aria-expanded="false">
+        <Filter aria-hidden="true" /><span>{t("筛选")}</span>
+      </button>
+      <button type="button" data-focus-search><Search aria-hidden="true" /><span>{t("搜索")}</span></button>
+      <a href={localePath("/about", locale)}><Info aria-hidden="true" /><span>{t("关于")}</span></a>
+    </nav>
   </div>;
 }

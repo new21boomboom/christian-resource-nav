@@ -1,8 +1,11 @@
 // Pre-render the expensive React markup at build time. Cron only selects fragments.
 export function catalogTemplate(html, source, candidates, renderCard) {
   const grid = '<div class="card-grid">';
-  const start = html.indexOf(grid) + grid.length;
-  const end = html.indexOf("</footer></a></div>", start) + "</footer></a>".length;
+  const gridStart = html.indexOf(grid);
+  const gridEnd = html.indexOf("</footer></a></div>", gridStart + grid.length);
+  if (gridStart < 0 || gridEnd < 0) throw new Error("Missing catalog grid boundaries");
+  const start = gridStart + grid.length;
+  const end = gridEnd + "</footer></a>".length;
   const initial = structuredClone(source);
   const { locale } = initial;
   const category = initial.page.kind === "category";
