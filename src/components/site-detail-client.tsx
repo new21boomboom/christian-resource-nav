@@ -21,6 +21,12 @@ import { mainlandAccessLabels } from "@/lib/site-status";
 import type { Category, SiteDetail, SiteSettings } from "@/lib/types";
 
 const noReturnPath = () => null;
+const englishAccessLabels = {
+  ACCESSIBLE: "Direct",
+  PARTIAL: "Partial",
+  INACCESSIBLE: "No Direct",
+  UNTESTED: "Not Tested",
+};
 
 export function SiteDetailClient({ initialSite, categories, returnTo: fallback, settings, refreshInClient = true, categoryHref }: {
   initialSite: SiteDetail;
@@ -163,7 +169,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
                   <dd className="detail-access-value">
                     <span className="detail-access-label">
                       <i className="mainland-access-dot" data-access={site.mainlandAccessStatus} aria-hidden="true" />
-                      {t(mainlandAccessLabels[site.mainlandAccessStatus])}
+                      {locale === "en" ? englishAccessLabels[site.mainlandAccessStatus] : t(mainlandAccessLabels[site.mainlandAccessStatus])}
                     </span>
                     {site.mainlandAccessCheckedAt && <StatusTime value={site.mainlandAccessCheckedAt} />}
                   </dd>

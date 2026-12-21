@@ -570,11 +570,11 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 :lang(en) .header-category > span { width: 23px; height: 23px; }
 :lang(en) .filter-group { grid-template-columns: minmax(95px, 9%) minmax(0, 1fr); }
 :lang(en) .site-card-footer { flex-wrap: wrap; }
+:lang(en) .detail-page .status-card .detail-access-value { flex-wrap: nowrap; }
 :lang(en) .mainland-access-label, :lang(en) .health-indicator { white-space: nowrap; }
 :lang(en) :is(.site-title-wrap, .detail-heading) { min-width: 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
   :lang(en) :is(.header-inner, .about-page > header) .brand-copy small { font-size: .57rem; letter-spacing: 0; }
-  :lang(en) .detail-access-value { flex-wrap: wrap; }
 }
 @media (max-width: 420px) {
   :is(.header-inner, .about-page > header) .language-switcher { max-width: 6rem; }
