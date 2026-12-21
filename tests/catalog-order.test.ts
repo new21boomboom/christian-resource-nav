@@ -1,0 +1,150 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { getDb } from "@/lib/db";
+import { reorderSites } from "@/lib/repositories/admin";
+import { getSiteBySlug, listAdminSites, listSiteCards, listSites } from "@/lib/repositories/catalog";
+
+const fixtureDir = mkdtempSync(join(tmpdir(), "nav-catalog-order-"));
+
+beforeAll(() => {
+  vi.stubEnv("DATA_DIR", fixtureDir);
+  vi.stubEnv("DATABASE_PATH", join(fixtureDir, "navigation.db"));
+  getDb().exec(`
+    INSERT INTO categories (id, name, icon, color, position) VALUES
+      (1, 'Earlier category', 'book', '#001', 0),
+      (2, 'Selected category', 'book', '#001', 1);
+    INSERT INTO sites (id, slug, name_zh, url, short_description, description, category_id, position, featured, published) VALUES
+      (1, 'secondary', 'A', 'https://example.com/secondary', 'summary', 'about', 1, 0, 1, 1),
+      (2, 'first', 'B', 'https://example.com/first', 'summary', 'about', 2, 0, 0, 1),
+      (3, 'featured', 'C', 'https://example.com/featured', 'summary', 'about', 2, 1, 1, 1),
+      (4, 'draft', 'D', 'https://example.com/draft', 'summary', 'about', 2, 2, 0, 0),
+      (5, 'second', 'E', 'https://example.com/second', 'summary', 'about', 2, 3, 0, 1),
+      (6, 'secondary-plain', 'F', 'https://example.com/secondary-plain', 'summary', 'about', 1, 1, 0, 1);
+    INSERT INTO site_extra_categories (site_id, category_id) VALUES (1, 2), (6, 2);
+  `);
+});
+
+afterAll(() => {
+  getDb().close();
+  vi.unstubAllEnvs();
+  rmSync(fixtureDir, { recursive: true, force: true });
+});
+
+describe("分类资源编辑排序", () => {
+  it("保留推荐优先，同一优先级的主分类资源按后台顺序排列，再显示跨分类资源", async () => {
+    const adminIds = (await listAdminSites())
+      .filter((site) => site.category.id === 2 && site.published)
+      .map(({ id }) => id);
+    expect(adminIds).toEqual([2, 3, 5]);
+    const first = await listSites({ categoryId: 2, sort: "curated", pageSize: 3 });
+    expect(first.items.map(({ id }) => id)).toEqual([3, 1, 2]);
+    expect(first.total).toBe(5);
+    const second = await listSites({ categoryId: 2, sort: "curated", pageSize: 3, page: 2 });
+    expect(second.items.map(({ id }) => id)).toEqual([5, 6]);
+    expect((await listSites({ categoryId: 2, sort: "name" })).items.map(({ id }) => id)).toEqual([1, 2, 3, 5, 6]);
+
+    await reorderSites([{ categoryId: 2, siteIds: [5, 2, 3, 4] }]);
+    expect((await listSites({ categoryId: 2 })).items.map(({ id }) => id)).toEqual([3, 1, 5, 2, 6]);
+  });
+
+  it("列表与详情使用相同的字段和可见分类", async () => {
+    getDb().exec("UPDATE categories SET enabled = 0 WHERE id = 1");
+    try {
+      const { items, total } = await listSites({ categoryId: 2 });
+      expect(total).toBe(5);
+      const crossListed = items.find((item) => item.slug === "secondary");
+      expect(crossListed?.categories.map(({ id }) => id)).toEqual([2]);
+      expect(crossListed).toEqual(await getSiteBySlug("secondary"));
+      expect((await listSites({ categoryId: 2, page: 99 })).items).toEqual([]);
+    } finally {
+      getDb().exec("UPDATE categories SET enabled = 1 WHERE id = 1");
+    }
+  });
+
+  it("卡片接口仅传送前四个标签，但仍可按其他标签筛选", async () => {
+    const db = getDb();
+    db.exec(`
+      INSERT INTO tag_groups (id, name) VALUES (101, '卡片测试');
+      INSERT INTO tags (id, group_id, name) VALUES
+        (101, 101, '甲'), (102, 101, '乙'), (103, 101, '丙'), (104, 101, '丁'), (105, 101, '戊');
+      INSERT INTO site_tags (site_id, tag_id) VALUES (1, 101), (1, 102), (1, 103), (1, 104), (1, 105);
+    `);
+    try {
+      const options = { categoryId: 2, tagIds: [105] };
+      const full = await listSites(options);
+      const cards = await listSiteCards(options);
+      expect(full.total).toBe(1);
+      expect(cards.total).toBe(full.total);
+      expect(cards.items[0]).toMatchObject({
+        id: full.items[0].id, slug: full.items[0].slug,
+        categories: full.items[0].categories.map(({ id, name, color }) => ({ id, name, color })),
+        tags: full.items[0].tags.slice(0, 4).map(({ id, name }) => ({ id, name })),
+      });
+      expect(cards.items[0]).not.toHaveProperty("description");
+      expect(cards.items[0].tags).toHaveLength(4);
+    } finally {
+      db.exec("DELETE FROM site_tags WHERE tag_id BETWEEN 101 AND 105; DELETE FROM tags WHERE group_id = 101; DELETE FROM tag_groups WHERE id = 101;");
+    }
+  });
+
+  it("教会与机构和神学院校按地区排序，默认保留推荐优先", async () => {
+    const db = getDb();
+    db.exec(`
+      INSERT OR IGNORE INTO categories (id, name, icon, color) VALUES (3, 'Organizations', 'book', '#001'), (4, 'Seminaries', 'book', '#001');
+      INSERT INTO tag_groups (id, name) VALUES (202, '所在地区');
+      INSERT INTO tags (id, group_id, name) VALUES
+        (201, 202, '中国大陆'), (202, 202, '港澳台'), (203, 202, '亚洲其他'),
+        (204, 202, '欧洲'), (205, 202, '北美'), (206, 202, '国际');
+      INSERT INTO sites (id, slug, name_zh, url, short_description, description, category_id, position, featured) VALUES
+        (201, 'far', 'A', 'https://example.com/far', 'regional sample', 'about', 3, 0, 0),
+        (202, 'europe', 'B', 'https://example.com/europe', 'regional sample', 'about', 3, 1, 0),
+        (203, 'asia', 'C', 'https://example.com/asia', 'regional sample', 'about', 3, 2, 0),
+        (204, 'near', 'D', 'https://example.com/near', 'regional sample', 'about', 4, 3, 0),
+        (205, 'mainland', 'E', 'https://example.com/mainland', 'regional sample', 'about', 3, 4, 0),
+        (206, 'featured-far', 'F', 'https://example.com/featured-far', 'regional sample', 'about', 3, 5, 1),
+        (207, 'international', 'G', 'https://example.com/international', 'regional sample', 'about', 3, 6, 0),
+        (208, 'unknown', 'H', 'https://example.com/unknown', 'regional sample', 'about', 3, 7, 0);
+      INSERT INTO site_tags (site_id, tag_id) VALUES
+        (201, 205), (202, 204), (203, 203), (204, 202), (204, 205), (205, 201), (206, 205), (207, 206);
+      INSERT INTO site_extra_categories (site_id, category_id) VALUES
+        (204, 3), (201, 4), (202, 4), (203, 4), (205, 4), (206, 4), (207, 4), (208, 4);
+    `);
+    try {
+      for (const categoryId of [3, 4]) {
+        const options = { categoryId, query: "regional sample", pageSize: 4 };
+        expect((await listSiteCards(options)).items.map(({ id }) => id)).toEqual([206, 205, 204, 203]);
+        expect((await listSiteCards({ ...options, page: 2 })).items.map(({ id }) => id)).toEqual([202, 201, 207, 208]);
+      }
+      expect((await listSites({ categoryId: 3, query: "regional sample", sort: "name" })).items.map(({ id }) => id))
+        .toEqual([201, 202, 203, 204, 205, 206, 207, 208]);
+    } finally {
+      db.exec("DELETE FROM sites WHERE id BETWEEN 201 AND 208; DELETE FROM tags WHERE group_id = 202; DELETE FROM tag_groups WHERE id = 202; DELETE FROM categories WHERE id IN (3, 4);");
+    }
+  });
+
+  it("按推荐、大陆直连状态与语言排序", async () => {
+    getDb().exec(`
+      INSERT INTO categories (id, name, icon, color) VALUES (3, 'Language category', 'book', '#001');
+      INSERT INTO tag_groups (id, name) VALUES (1, '语言');
+      INSERT INTO tags (id, group_id, name) VALUES (1, 1, '中文'), (2, 1, '英文'), (3, 1, '中英双语'), (4, 1, '多语言');
+      INSERT INTO sites (id, slug, name_zh, url, short_description, description, category_id, position, featured) VALUES
+        (10, 'english-example', 'A', 'https://example.com/en', 'language sample', 'about', 3, 0, 0),
+        (11, 'chinese-example', 'B', 'https://example.com/zh', 'language sample', 'about', 3, 1, 0),
+        (12, 'multilingual-example', 'C', 'https://example.com/multi', 'language sample', 'about', 3, 2, 0),
+        (13, 'bilingual-example', 'D', 'https://example.com/bilingual', 'language sample', 'about', 3, 3, 0),
+        (14, 'untagged-example', 'E', 'https://example.com/any', 'language sample', 'about', 3, 4, 0),
+        (15, 'featured-english-example', 'F', 'https://example.com/featured-en', 'language sample', 'about', 3, 5, 1),
+        (16, 'chinese-direct-example', 'G', 'https://example.com/direct-zh', 'language sample', 'about', 3, 6, 0);
+      INSERT INTO site_tags (site_id, tag_id) VALUES (10, 2), (11, 1), (11, 2), (12, 2), (12, 4), (13, 3), (15, 2), (16, 1);
+      UPDATE sites SET mainland_access_status = 'ACCESSIBLE' WHERE id IN (10, 16);
+      UPDATE sites SET mainland_access_status = 'PARTIAL' WHERE id IN (11, 12);
+      UPDATE sites SET mainland_access_status = 'INACCESSIBLE' WHERE id IN (13, 15);
+    `);
+    const expected = [15, 16, 11, 10, 12, 14, 13];
+    expect((await listSites({ categoryId: 3 })).items.map(({ id }) => id)).toEqual(expected);
+    expect((await listSites({ query: "language sample" })).items.map(({ id }) => id)).toEqual(expected);
+    expect((await listSites({ categoryId: 3, sort: "name" })).items.map(({ id }) => id)).toEqual([10, 11, 12, 13, 14, 15, 16]);
+  });
+});

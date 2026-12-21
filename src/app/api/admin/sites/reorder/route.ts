@@ -6,7 +6,7 @@ import { siteReorderSchema } from "@/lib/validation";
 export async function POST(request: Request) {
   return adminRoute(request, async () => {
     const input = siteReorderSchema.parse(await parseJson(request));
-    reorderSites(input.groups);
+    await reorderSites(input.groups);
     return ok({ reordered: true });
   }, { mutate: true });
 }

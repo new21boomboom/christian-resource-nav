@@ -2,9 +2,9 @@ import { getDb, transaction } from "@/lib/db";
 
 const categories = [
   ["圣经与查经", "BookOpen", "#35b8ca", "在线圣经、原文工具、注释与研经资源"],
-  ["在线课程", "GraduationCap", "#8b79e8", "圣经课程、神学教育与开放学习资源"],
+  ["在线学习", "GraduationCap", "#8b79e8", "圣经课程、神学教育、电子书与教会历史资料"],
   ["教会与机构", "Church", "#f48b62", "教会、宗派、宣教和跨机构资源"],
-  ["院校与图书馆", "Library", "#e0aa38", "神学院、大学与数字图书馆"],
+  ["神学院校", "Library", "#e0aa38", "神学院、大学神学系与院校相关资源"],
   ["APP与软件", "Smartphone", "#59b978", "圣经APP、桌面软件和在线工具"],
   ["媒体与社区", "Radio", "#e76f9f", "新闻、电视、播客和交流社区"],
   ["赞美诗歌", "Music", "#bf6aa7", "赞美敬拜、诗歌目录与会众歌唱资源"],
@@ -14,7 +14,7 @@ const tagGroups = [
   {
     name: "语言",
     mode: "multiple",
-    tags: ["中文", "英文", "中英双语", "多语言"],
+    tags: ["中文", "英文", "多语言"],
     color: "#4aaec0",
   },
   {
@@ -64,7 +64,7 @@ const sites: SeedSite[] = [
     url: "https://www.bible.com/zh-CN",
     short: "支持多语言译本、读经计划和有声圣经的综合平台。",
     description: "YouVersion 提供网页版和移动端圣经阅读，包含多种语言译本、读经计划、书签与音频功能。不同地区可用的译本会因授权而有所不同。",
-    tags: ["中文", "多语言", "北美", "网站", "APP", "机构", "免费"],
+    tags: ["中文", "英文", "多语言", "北美", "网站", "APP", "机构", "免费"],
     featured: true,
   },
   {
@@ -89,7 +89,7 @@ const sites: SeedSite[] = [
     tags: ["英文", "北美", "网站", "在线工具", "机构", "免费"],
   },
   {
-    category: "在线课程",
+    category: "在线学习",
     nameZh: "第三千禧年神学教育",
     original: "Third Millennium Ministries",
     slug: "thirdmill",
@@ -100,7 +100,7 @@ const sites: SeedSite[] = [
     featured: true,
   },
   {
-    category: "在线课程",
+    category: "在线学习",
     nameZh: "圣经项目",
     original: "BibleProject",
     slug: "bible-project",
@@ -111,7 +111,7 @@ const sites: SeedSite[] = [
     featured: true,
   },
   {
-    category: "在线课程",
+    category: "在线学习",
     nameZh: "圣经培训",
     original: "BiblicalTraining",
     slug: "biblical-training",
@@ -151,7 +151,7 @@ const sites: SeedSite[] = [
     tags: ["中文", "中国大陆", "网站", "官方", "免费"],
   },
   {
-    category: "院校与图书馆",
+    category: "神学院校",
     nameZh: "耶鲁神学院图书馆",
     original: "Yale Divinity Library",
     slug: "yale-divinity-library",
@@ -161,7 +161,7 @@ const sites: SeedSite[] = [
     tags: ["英文", "北美", "网站", "官方", "部分免费"],
   },
   {
-    category: "院校与图书馆",
+    category: "神学院校",
     nameZh: "普林斯顿神学院",
     original: "Princeton Theological Seminary",
     slug: "princeton-theological-seminary",
@@ -171,7 +171,7 @@ const sites: SeedSite[] = [
     tags: ["英文", "北美", "网站", "官方", "部分免费"],
   },
   {
-    category: "院校与图书馆",
+    category: "神学院校",
     nameZh: "中国神学研究院",
     original: "China Graduate School of Theology",
     slug: "china-graduate-school-of-theology",

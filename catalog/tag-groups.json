@@ -1,0 +1,215 @@
+[
+  {
+    "id": 1,
+    "name": "语言",
+    "selectionMode": "multiple",
+    "enabled": true,
+    "position": 0,
+    "tags": [
+      {
+        "id": 1,
+        "groupId": 1,
+        "name": "中文",
+        "color": "#4aaec0",
+        "enabled": true,
+        "position": 0
+      },
+      {
+        "id": 3,
+        "groupId": 1,
+        "name": "英文",
+        "color": "#4aaec0",
+        "enabled": true,
+        "position": 1
+      },
+      {
+        "id": 5,
+        "groupId": 1,
+        "name": "多语言",
+        "color": "#4aaec0",
+        "enabled": true,
+        "position": 2
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "所在地区",
+    "selectionMode": "multiple",
+    "enabled": true,
+    "position": 1,
+    "tags": [
+      {
+        "id": 6,
+        "groupId": 2,
+        "name": "中国大陆",
+        "color": "#7d78dd",
+        "enabled": true,
+        "position": 0
+      },
+      {
+        "id": 7,
+        "groupId": 2,
+        "name": "港澳台",
+        "color": "#7d78dd",
+        "enabled": true,
+        "position": 1
+      },
+      {
+        "id": 8,
+        "groupId": 2,
+        "name": "北美",
+        "color": "#7d78dd",
+        "enabled": true,
+        "position": 2
+      },
+      {
+        "id": 9,
+        "groupId": 2,
+        "name": "欧洲",
+        "color": "#7d78dd",
+        "enabled": true,
+        "position": 3
+      },
+      {
+        "id": 10,
+        "groupId": 2,
+        "name": "亚洲其他",
+        "color": "#7d78dd",
+        "enabled": true,
+        "position": 4
+      },
+      {
+        "id": 11,
+        "groupId": 2,
+        "name": "国际",
+        "color": "#7d78dd",
+        "enabled": true,
+        "position": 5
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "资源形式",
+    "selectionMode": "multiple",
+    "enabled": true,
+    "position": 2,
+    "tags": [
+      {
+        "id": 12,
+        "groupId": 3,
+        "name": "网站",
+        "color": "#ef865f",
+        "enabled": true,
+        "position": 0
+      },
+      {
+        "id": 13,
+        "groupId": 3,
+        "name": "在线工具",
+        "color": "#ef865f",
+        "enabled": true,
+        "position": 1
+      },
+      {
+        "id": 14,
+        "groupId": 3,
+        "name": "APP",
+        "color": "#ef865f",
+        "enabled": true,
+        "position": 2
+      },
+      {
+        "id": 15,
+        "groupId": 3,
+        "name": "桌面软件",
+        "color": "#ef865f",
+        "enabled": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "来源性质",
+    "selectionMode": "multiple",
+    "enabled": true,
+    "position": 3,
+    "tags": [
+      {
+        "id": 16,
+        "groupId": 4,
+        "name": "官方",
+        "color": "#4ba873",
+        "enabled": true,
+        "position": 0
+      },
+      {
+        "id": 17,
+        "groupId": 4,
+        "name": "机构",
+        "color": "#4ba873",
+        "enabled": true,
+        "position": 1
+      },
+      {
+        "id": 18,
+        "groupId": 4,
+        "name": "个人",
+        "color": "#4ba873",
+        "enabled": true,
+        "position": 2
+      },
+      {
+        "id": 19,
+        "groupId": 4,
+        "name": "开源项目",
+        "color": "#4ba873",
+        "enabled": true,
+        "position": 3
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "费用",
+    "selectionMode": "single",
+    "enabled": true,
+    "position": 4,
+    "tags": [
+      {
+        "id": 20,
+        "groupId": 5,
+        "name": "免费",
+        "color": "#c78b2a",
+        "enabled": true,
+        "position": 0
+      },
+      {
+        "id": 21,
+        "groupId": 5,
+        "name": "部分免费",
+        "color": "#c78b2a",
+        "enabled": true,
+        "position": 1
+      },
+      {
+        "id": 22,
+        "groupId": 5,
+        "name": "付费",
+        "color": "#c78b2a",
+        "enabled": true,
+        "position": 2
+      },
+      {
+        "id": 23,
+        "groupId": 5,
+        "name": "未确认",
+        "color": "#c78b2a",
+        "enabled": true,
+        "position": 3
+      }
+    ]
+  }
+]

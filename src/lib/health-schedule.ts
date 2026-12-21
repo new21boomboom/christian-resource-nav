@@ -1,5 +1,6 @@
 export const initialCheckDelayMs = 30_000;
-export const checkIntervalMs = 60 * 60 * 1000;
+export const checkIntervalMs = 24 * 60 * 60 * 1000;
+export const workerDispatchIntervalMs = 5 * 60 * 1000;
 
 export function scheduleChecks(run: () => Promise<void>, onError: (error: unknown) => void) {
   let running = false;

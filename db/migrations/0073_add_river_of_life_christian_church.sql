@@ -1,0 +1,9 @@
+-- Add River of Life Christian Church to Churches and Organizations.
+INSERT INTO sites (id, slug, name_zh, name_original, url, short_description, description, logo_path, image_path, category_id, position, availability_status, mainland_access_status, featured, published, created_at, updated_at)
+SELECT 180, 'river-of-life-christian-church', '矽谷生命河灵粮堂', 'River of Life Christian Church', 'https://rolcc.net/rolcc2/', '美国加州圣克拉拉的华语教会，提供主日影音、小组查经材料和装备课程。', '矽谷生命河灵粮堂位于美国加州圣克拉拉。官网汇集华语主日影音、小组查经材料、儿童教材和装备课程，可查阅教会的[信仰宣言](https://rolcc.net/rolcc2/about/ourbelief/)。', '/site-logos/river-of-life-christian-church.png', '/site-images/river-of-life-christian-church.webp', c.id, 41, 'UNTESTED', 'UNTESTED', 0, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM categories c WHERE c.id = 3
+ON CONFLICT (slug) DO NOTHING;
+INSERT OR IGNORE INTO site_tags (site_id, tag_id) SELECT sites.id, tags.id FROM sites JOIN tags ON tags.id IN (1, 8, 12, 16, 17) WHERE sites.slug = 'river-of-life-christian-church';
+INSERT INTO site_translations (slug, locale, display_name, short_description, description) VALUES
+('river-of-life-christian-church', 'zh-Hant', '矽谷生命河靈糧堂', '美國加州聖克拉拉的華語教會，提供主日影音、小組查經材料和裝備課程。', '矽谷生命河靈糧堂位於美國加州聖克拉拉。官網匯集華語主日影音、小組查經材料、兒童教材和裝備課程，可查閱教會的[信仰宣言](https://rolcc.net/rolcc2/about/ourbelief/)。'),
+('river-of-life-christian-church', 'en', 'River of Life Christian Church', 'A Chinese-speaking church in Santa Clara, California, with Sunday messages, small-group Bible studies and training courses.', 'River of Life Christian Church is based in Santa Clara, California. Its website offers Chinese-language Sunday messages, small-group Bible study materials, children’s resources and training courses. See its [statement of faith](https://rolcc.net/rolcc2/about/ourbelief/).')
+ON CONFLICT (slug, locale) DO UPDATE SET display_name=excluded.display_name, short_description=excluded.short_description, description=excluded.description;

@@ -5,7 +5,7 @@ import { reorderSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
   return adminRoute(request, async () => {
-    reorderRows("categories", reorderSchema.parse(await parseJson(request)).ids);
+    await reorderRows("categories", reorderSchema.parse(await parseJson(request)).ids);
     return ok({ reordered: true });
   }, { mutate: true });
 }

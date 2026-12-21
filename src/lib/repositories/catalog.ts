@@ -1,7 +1,9 @@
 import "server-only";
 
+import type { TranslatedLocale } from "@/lib/i18n/locales";
+
 import { defaultPageSize, maxPageSize } from "@/lib/constants";
-import { getDb } from "@/lib/db";
+import { all, batch, one, sql } from "@/lib/data";
 import type {
   AdminSite,
   AvailabilityStatus,
@@ -11,6 +13,7 @@ import type {
   Category,
   Paginated,
   SiteAvailabilityFilter,
+  SiteCardData,
   SiteDetail,
   SiteSettings,
   SiteSummary,
@@ -57,15 +60,15 @@ function mapTag(row: Row): Tag {
   };
 }
 
-export function getSettings() {
-  const row = getDb().prepare("SELECT * FROM site_settings WHERE id = 1").get() as Row;
+export async function getSettings() {
+  const row = await one(sql("SELECT * FROM site_settings WHERE id = 1"));
+  if (!row) throw new Error("Site settings have not been initialized");
   return mapSettings(row);
 }
 
-export function getCategories(options?: { includeDisabled?: boolean }) {
+export async function getCategories(options?: { includeDisabled?: boolean }) {
   const includeDisabled = options?.includeDisabled ?? false;
-  const rows = getDb()
-    .prepare(`
+  const rows = await all(sql(`
       SELECT c.*,
         COUNT(CASE WHEN s.published = 1 AND s.deleted_at IS NULL THEN 1 END) AS site_count
       FROM categories c
@@ -78,29 +81,20 @@ export function getCategories(options?: { includeDisabled?: boolean }) {
       ${includeDisabled ? "" : "WHERE c.enabled = 1"}
       GROUP BY c.id
       ORDER BY c.position, c.id
-    `)
-    .all() as Row[];
+    `));
   return rows.map(mapCategory);
 }
 
-export function getTagGroups(options?: { includeDisabled?: boolean }) {
+export async function getTagGroups(options?: { includeDisabled?: boolean }) {
   const includeDisabled = options?.includeDisabled ?? false;
-  const db = getDb();
-  const groups = db
-    .prepare(`
-      SELECT * FROM tag_groups
-      ${includeDisabled ? "" : "WHERE enabled = 1"}
-      ORDER BY position, id
-    `)
-    .all() as Row[];
-  const tags = db
-    .prepare(`
-      SELECT t.* FROM tags t
-      INNER JOIN tag_groups g ON g.id = t.group_id
+  const [groupResult, tagResult] = await batch([
+    sql(`SELECT * FROM tag_groups ${includeDisabled ? "" : "WHERE enabled = 1"} ORDER BY position, id`),
+    sql(`SELECT t.* FROM tags t INNER JOIN tag_groups g ON g.id = t.group_id
       ${includeDisabled ? "" : "WHERE t.enabled = 1 AND g.enabled = 1"}
-      ORDER BY g.position, t.position, t.id
-    `)
-    .all() as Row[];
+      ORDER BY g.position, t.position, t.id`),
+  ]);
+  const groups = groupResult.results;
+  const tags = tagResult.results;
   const tagsByGroup = new Map<number, Tag[]>();
   for (const row of tags) {
     const tag = mapTag(row);
@@ -116,19 +110,16 @@ export function getTagGroups(options?: { includeDisabled?: boolean }) {
   }));
 }
 
-function loadSiteTags(siteIds: number[]) {
+async function loadSiteTags(siteIds: number[]) {
   if (siteIds.length === 0) return new Map<number, Tag[]>();
-  const placeholders = siteIds.map(() => "?").join(",");
-  const rows = getDb()
-    .prepare(`
+  const rows = await all(sql(`
       SELECT st.site_id, t.*
       FROM site_tags st
       INNER JOIN tags t ON t.id = st.tag_id
       INNER JOIN tag_groups g ON g.id = t.group_id
-      WHERE st.site_id IN (${placeholders})
+      WHERE st.site_id IN (SELECT value FROM json_each(?))
       ORDER BY g.position, t.position, t.id
-    `)
-    .all(...siteIds) as Row[];
+    `, JSON.stringify(siteIds)));
   const map = new Map<number, Tag[]>();
   for (const row of rows) {
     const siteId = Number(row.site_id);
@@ -137,14 +128,14 @@ function loadSiteTags(siteIds: number[]) {
   return map;
 }
 
-function loadExtraCategories(ids: number[], publicOnly: boolean) {
+async function loadExtraCategories(ids: number[], publicOnly: boolean) {
   const bySite = new Map<number, Category[]>();
   if (!ids.length) return bySite;
-  const rows = getDb().prepare(`
+  const rows = await all(sql(`
     SELECT e.site_id, c.* FROM site_extra_categories e JOIN categories c ON c.id = e.category_id
-    WHERE e.site_id IN (${ids.map(() => "?").join(",")}) ${publicOnly ? "AND c.enabled = 1" : ""}
+    WHERE e.site_id IN (SELECT value FROM json_each(?)) ${publicOnly ? "AND c.enabled = 1" : ""}
     ORDER BY c.position, c.id
-  `).all(...ids) as Row[];
+  `, JSON.stringify(ids)));
   for (const row of rows) {
     const id = Number(row.site_id);
     const categories = bySite.get(id) ?? [];
@@ -152,6 +143,10 @@ function loadExtraCategories(ids: number[], publicOnly: boolean) {
     bySite.set(id, categories);
   }
   return bySite;
+}
+
+function dateOrNull(value: unknown) {
+  return value ? String(value) : null;
 }
 
 function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = false): SiteDetail {
@@ -176,9 +171,9 @@ function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = fal
     googlePlayUrl: row.google_play_url ? String(row.google_play_url) : null,
     appStoreUrl: row.app_store_url ? String(row.app_store_url) : null,
     tags,
-    healthStatus: row.health_status as HealthStatus,
-    healthCheckedAt: row.health_checked_at ? String(row.health_checked_at) : null,
-    healthLastSuccessAt: row.health_last_success_at ? String(row.health_last_success_at) : null,
+    healthStatus: (row.health_manual_status ?? row.health_status) as HealthStatus,
+    healthCheckedAt: dateOrNull(row.health_manual_at ?? row.health_checked_at),
+    healthLastSuccessAt: dateOrNull(row.health_manual_status === "UP" ? row.health_manual_at : row.health_last_success_at),
     mainlandAccessStatus: row.mainland_access_status as MainlandAccessStatus,
     mainlandAccessCheckedAt: row.availability_checked_at ? String(row.availability_checked_at) : null,
     mainlandAccessNote: String(row.availability_note ?? ""),
@@ -208,21 +203,23 @@ const siteSelect = `
   INNER JOIN categories c ON c.id = s.category_id
 `;
 
-const visibleMembership = `(c.enabled = 1 OR EXISTS (
+export const visibleMembership = `(c.enabled = 1 OR EXISTS (
   SELECT 1 FROM site_extra_categories e JOIN categories ec ON ec.id = e.category_id
   WHERE e.site_id = s.id AND ec.enabled = 1
 ))`;
 
-export function countPublicSites() {
-  const row = getDb().prepare(`SELECT COUNT(*) AS count FROM sites s JOIN categories c ON c.id = s.category_id
-    WHERE s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`).get();
+export async function countPublicSites() {
+  const row = await one(sql(`SELECT COUNT(*) AS count FROM sites s JOIN categories c ON c.id = s.category_id
+    WHERE s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`));
   return Number(row?.count ?? 0);
 }
 
 export interface SiteListOptions {
+  locale?: TranslatedLocale;
   query?: string;
   categoryId?: number;
   tagIds?: number[];
+  categorySnapshot?: boolean;
   availability?: SiteAvailabilityFilter;
   mainlandAccess?: MainlandAccessFilter;
   sort?: "curated" | "newest" | "checked" | "name";
@@ -242,8 +239,70 @@ export function groupTagIdsByGroup(
   return byGroup;
 }
 
-export function listSites(options: SiteListOptions = {}): Paginated<SiteSummary> {
-  const db = getDb();
+// Keep the public list serialized through D1 so large pages do not require the
+// Worker to decode hundreds of relation rows and serialize the objects again.
+function categoryJson(alias: "c" | "ec", cards: boolean) {
+  const label = `'id', ${alias}.id, 'name', ${alias}.name, 'color', ${alias}.color`;
+  if (cards) return `json_object(${label})`;
+  return `json_object(${label}, 'icon', ${alias}.icon, 'description', ${alias}.description,
+    'enabled', json(CASE WHEN ${alias}.enabled = 1 THEN 'true' ELSE 'false' END), 'position', ${alias}.position)`;
+}
+
+function listedSiteJson(publicOnly: boolean, cards = false, localized = false, categorySnapshot = false) {
+  const categories = `(SELECT json_group_array(json(item)) FROM (
+    SELECT ${categoryJson("c", cards)} AS item, 0 AS priority, c.position AS position, c.id AS id
+    ${publicOnly ? "WHERE c.enabled = 1" : ""}
+    UNION ALL
+    SELECT ${categoryJson("ec", cards)}, 1, ec.position, ec.id
+    FROM site_extra_categories e JOIN categories ec ON ec.id = e.category_id
+    WHERE e.site_id = s.id AND ec.id <> c.id ${publicOnly ? "AND ec.enabled = 1" : ""}
+    ORDER BY priority, position, id
+  ))`;
+  const tagFields = cards ? "'id', t.id, 'name', t.name" : `'id', t.id, 'groupId', t.group_id, 'name', t.name,
+    'color', t.color, 'enabled', json(CASE WHEN t.enabled = 1 THEN 'true' ELSE 'false' END), 'position', t.position`;
+  const fullFields = cards ? (categorySnapshot ? ", 'createdAt', s.created_at" : "") : `,
+    'url', s.url, 'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'}, 'imagePath', NULLIF(s.image_path, ''),
+    'category', json_extract(${categories}, '$[0]'),
+    'googlePlayUrl', NULLIF(s.google_play_url, ''), 'appStoreUrl', NULLIF(s.app_store_url, ''),
+    'mainlandAccessCheckedAt', NULLIF(s.availability_checked_at, ''), 'mainlandAccessNote', s.availability_note,
+    'availabilityStatus', s.availability_status, 'availabilityCheckedAt', NULLIF(s.availability_checked_at, ''),
+    'availabilityNote', s.availability_note, 'published', json(CASE WHEN s.published = 1 THEN 'true' ELSE 'false' END),
+    'position', s.position, 'deletedAt', NULLIF(s.deleted_at, ''), 'createdAt', s.created_at, 'updatedAt', s.updated_at`;
+  return `json_object(
+    'id', s.id, 'slug', s.slug, 'nameZh', s.name_zh, 'nameOriginal', NULLIF(s.name_original, ''),
+    'shortDescription', ${localized ? 'COALESCE(l.short_description, s.short_description)' : 's.short_description'},
+    ${localized ? "'displayName', COALESCE(l.display_name, s.name_zh)," : ''} 'logoPath', NULLIF(s.logo_path, ''),
+    'categories', json(${categories}),
+    'tags', json((SELECT json_group_array(json(item)) FROM (
+      SELECT json_object(${tagFields}) AS item
+      FROM site_tags st JOIN tags t ON t.id = st.tag_id JOIN tag_groups g ON g.id = t.group_id
+      WHERE st.site_id = s.id ORDER BY g.position, t.position, t.id ${cards && !categorySnapshot ? "LIMIT 4" : ""}
+    ))),
+    'healthStatus', COALESCE(s.health_manual_status, s.health_status),
+    'healthCheckedAt', NULLIF(COALESCE(s.health_manual_at, s.health_checked_at), ''),
+    'healthLastSuccessAt', NULLIF(CASE WHEN s.health_manual_status = 'UP' THEN s.health_manual_at ELSE s.health_last_success_at END, ''), 'mainlandAccessStatus', s.mainland_access_status,
+    'featured', json(CASE WHEN s.featured = 1 THEN 'true' ELSE 'false' END)${fullFields}
+  )`;
+}
+
+export async function listSites(options: SiteListOptions = {}): Promise<Paginated<SiteSummary>> {
+  const { itemsJson, ...meta } = await listSitesJson(options);
+  return { ...meta, items: JSON.parse(itemsJson) as SiteSummary[] };
+}
+
+export async function listSiteCards(options: SiteListOptions = {}): Promise<Paginated<SiteCardData>> {
+  const { itemsJson, ...meta } = await listSitesJson(options, "cards");
+  return { ...meta, items: JSON.parse(itemsJson) as SiteCardData[] };
+}
+
+function translationJoin(locale?: TranslatedLocale) {
+  if (locale !== "en" && locale !== "zh-Hant") return "";
+  return `LEFT JOIN site_translations l ON l.slug = s.slug AND l.locale = '${locale}'`;
+}
+
+export async function listSitesJson(options: SiteListOptions = {}, view?: "cards") {
+  const join = translationJoin(options.locale);
+  const localized = Boolean(join);
   const where: string[] = [];
   const params: Array<string | number> = [];
   const publicOnly = options.publicOnly ?? true;
@@ -253,12 +312,18 @@ export function listSites(options: SiteListOptions = {}): Paginated<SiteSummary>
     where.push("s.deleted_at IS NULL");
   }
   if (options.query?.trim()) {
-    where.push(`(
-      s.name_zh LIKE ? OR COALESCE(s.name_original, '') LIKE ? OR
-      s.short_description LIKE ? OR s.description LIKE ? OR s.url LIKE ?
-    )`);
-    const like = `%${options.query.trim()}%`;
-    params.push(like, like, like, like, like);
+    const terms = [...new Set(options.query.trim().split(/\s+/).filter(Boolean))].slice(0, 8);
+    const searchableFields = [
+      "s.name_zh", "COALESCE(s.name_original, '')", "s.short_description", "s.description", "s.url",
+      ...(localized ? ["l.display_name", "l.short_description", "l.description"] : []),
+    ];
+    // Every word must match somewhere in the resource text. This also lets
+    // searches such as "h land" match names written as "H.Land".
+    where.push(`(${terms.map(() => `(${searchableFields.map((field) => `${field} LIKE ?`).join(" OR ")})`).join(" AND ")})`);
+    for (const term of terms) {
+      const like = `%${term.slice(0, 80)}%`;
+      params.push(...searchableFields.map(() => like));
+    }
   }
   if (options.categoryId) {
     where.push(`EXISTS (SELECT 1 FROM categories fc WHERE fc.id = ? ${publicOnly ? "AND fc.enabled = 1" : ""}
@@ -281,44 +346,86 @@ export function listSites(options: SiteListOptions = {}): Paginated<SiteSummary>
 
   const selectedTagIds = [...new Set(options.tagIds ?? [])];
   if (selectedTagIds.length) {
-    const placeholders = selectedTagIds.map(() => "?").join(",");
-    const tagRows = db
-      .prepare(`SELECT id, group_id FROM tags WHERE id IN (${placeholders})`)
-      .all(...selectedTagIds) as Row[];
-    const byGroup = groupTagIdsByGroup(
-      tagRows.map((row) => ({ id: Number(row.id), groupId: Number(row.group_id) })),
-    );
-    for (const ids of byGroup.values()) {
-      where.push(
-        `EXISTS (SELECT 1 FROM site_tags st WHERE st.site_id = s.id AND st.tag_id IN (${ids.map(() => "?").join(",")}))`,
-      );
-      params.push(...ids);
-    }
+    // One bound JSON value works for large selections and stays within D1's parameter limit.
+    where.push(`NOT EXISTS (
+      SELECT t.group_id FROM tags t WHERE t.id IN (SELECT value FROM json_each(?))
+      GROUP BY t.group_id
+      HAVING NOT EXISTS (
+        SELECT 1 FROM site_tags st JOIN tags matched ON matched.id = st.tag_id
+        WHERE st.site_id = s.id AND matched.group_id = t.group_id
+          AND matched.id IN (SELECT value FROM json_each(?))
+      )
+    )`);
+    const selection = JSON.stringify(selectedTagIds);
+    params.push(selection, selection);
   }
 
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
-  const orderBy =
-    options.sort === "newest"
-      ? "s.created_at DESC, s.id DESC"
-      : options.sort === "checked"
-        ? "s.health_checked_at IS NULL, s.health_checked_at DESC, s.id"
-        : options.sort === "name"
-          ? "s.name_zh COLLATE NOCASE, s.id"
-          : "s.featured DESC, c.position, s.position, s.id";
+  const orderParams: number[] = [];
+  let orderBy: string;
+  switch (options.sort) {
+    case "newest":
+      orderBy = "s.created_at DESC, s.id DESC";
+      break;
+    case "checked":
+      orderBy = "COALESCE(s.health_manual_at, s.health_checked_at) IS NULL, COALESCE(s.health_manual_at, s.health_checked_at) DESC, s.id";
+      break;
+    case "name":
+      orderBy = `${localized ? "COALESCE(l.display_name, s.name_zh)" : "s.name_zh"} COLLATE NOCASE, s.id`;
+      break;
+    default: {
+      // Access tiers precede region and editorial position in every category.
+      const accessPriority = `CASE
+        WHEN s.featured = 1 THEN 0
+        WHEN s.mainland_access_status = 'INACCESSIBLE' THEN 6
+        WHEN s.mainland_access_status = 'UNTESTED' THEN 5
+        ELSE COALESCE((
+          SELECT MIN(CASE
+            WHEN t.name IN ('中文', '中英双语') THEN
+              CASE s.mainland_access_status WHEN 'ACCESSIBLE' THEN 1 ELSE 2 END
+            WHEN t.name = '英文' AND s.mainland_access_status = 'ACCESSIBLE' THEN 3
+          END)
+          FROM site_tags st
+          INNER JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
+          INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '语言'
+          WHERE st.site_id = s.id
+        ), 4)
+      END`;
+      const categoryPriority = options.categoryId ? "(s.category_id <> ?), c.position, c.id" : "c.position";
+      if (options.categoryId) orderParams.push(options.categoryId);
+      // Keep PerfectCast at the end of its priority tier in Apps & Software.
+      const categoryTail = options.categoryId === 5 ? "(s.slug = 'perfectcast-projection'), " : "";
+      // Both categories use the nearest enabled region tag when a resource has several.
+      const regionPriority = options.categoryId === 3 || options.categoryId === 4 ? `COALESCE((
+        SELECT MIN(CASE t.name
+          WHEN '中国大陆' THEN 0
+          WHEN '港澳台' THEN 1
+          WHEN '亚洲其他' THEN 2
+          WHEN '欧洲' THEN 3
+          WHEN '北美' THEN 4
+        END)
+        FROM site_tags st
+        INNER JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
+        INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '所在地区'
+        WHERE st.site_id = s.id
+      ), 5), ` : "";
+      orderBy = `${accessPriority}, ${categoryTail}${regionPriority}${categoryPriority}, s.position, s.id`;
+      break;
+    }
+  }
   const pageSize = clamp(options.pageSize ?? defaultPageSize, 1, maxPageSize);
   const page = Math.max(options.page ?? 1, 1);
-  const totalRow = db
-    .prepare(`SELECT COUNT(*) AS count FROM sites s INNER JOIN categories c ON c.id = s.category_id ${whereSql}`)
-    .get(...params) as Row;
-  const total = Number(totalRow.count);
-  const rows = db
-    .prepare(`${siteSelect} ${whereSql} ORDER BY ${orderBy} LIMIT ? OFFSET ?`)
-    .all(...params, pageSize, (page - 1) * pageSize) as Row[];
-  const tagMap = loadSiteTags(rows.map((row) => Number(row.id)));
-  const extras = loadExtraCategories(rows.map((row) => Number(row.id)), publicOnly);
-  const items = rows.map((row) => mapSite(row, tagMap.get(Number(row.id)) ?? [], extras.get(Number(row.id)), publicOnly));
+  const from = `FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join} ${whereSql}`;
+  const [totalResult, siteResult] = await batch([
+    sql(`SELECT COUNT(*) AS count ${from}`, ...params),
+    sql(`SELECT json_group_array(json(item)) AS items FROM (
+      SELECT ${listedSiteJson(publicOnly, view === "cards", localized, options.categorySnapshot)} AS item ${from}
+      ORDER BY ${orderBy} LIMIT ? OFFSET ?
+    )`, ...params, ...orderParams, pageSize, (page - 1) * pageSize),
+  ]);
+  const total = Number(totalResult.results[0].count);
   return {
-    items,
+    itemsJson: String(siteResult.results[0].items),
     page,
     pageSize,
     total,
@@ -326,28 +433,45 @@ export function listSites(options: SiteListOptions = {}): Paginated<SiteSummary>
   };
 }
 
-export function listAdminSites(): AdminSite[] {
-  const rows = getDb().prepare(`${siteSelect} ORDER BY s.featured DESC, c.position, s.position, s.id`).all() as Row[];
+export async function listAdminSites(): Promise<AdminSite[]> {
+  const rows = await all(sql(`${siteSelect} ORDER BY c.position, c.id, s.position, s.id`));
   const ids = rows.map((row) => Number(row.id));
-  const tags = loadSiteTags(ids);
-  const extras = loadExtraCategories(ids, false);
+  const [tags, extras] = await Promise.all([loadSiteTags(ids), loadExtraCategories(ids, false)]);
   return rows.map((row) => ({
     ...mapSite(row, tags.get(Number(row.id)) ?? [], extras.get(Number(row.id))),
     healthConsecutiveFailures: Number(row.health_consecutive_failures),
   }));
 }
 
-export function getSiteBySlug(slug: string, publicOnly = true) {
-  const row = getDb()
-    .prepare(`${siteSelect} WHERE s.slug = ? ${publicOnly ? `AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}` : ""}`)
-    .get(slug) as Row | undefined;
-  if (!row) return null;
-  const tags = loadSiteTags([Number(row.id)]).get(Number(row.id)) ?? [];
-  return mapSite(row, tags, loadExtraCategories([Number(row.id)], publicOnly).get(Number(row.id)), publicOnly);
+async function loadSiteRelations(row: Row, publicOnly: boolean) {
+  const id = Number(row.id);
+  const [tags, extras] = await Promise.all([loadSiteTags([id]), loadExtraCategories([id], publicOnly)]);
+  return mapSite(row, tags.get(id) ?? [], extras.get(id), publicOnly);
 }
 
-export function getSiteById(id: number): AdminSite | null {
-  const row = getDb().prepare(`${siteSelect} WHERE s.id = ?`).get(id) as Row | undefined;
+export async function getPublicSiteJson(slug: string, locale?: TranslatedLocale) {
+  const join = translationJoin(locale);
+  const detail = listedSiteJson(true, false, Boolean(join));
+  // Use localized screenshots only while the original shared cover is in use.
+  // A subsequent cover change in the admin takes precedence.
+  const cover = locale ? undefined : slug === "youversion-bible"
+    ? "/site-images/youversion-bible-zh-hans-276dd2bd3799.webp"
+    : slug === "wedevote-bible" ? "/site-images/wedevote-bible-zh-hans-f75288bab7e0.webp" : undefined;
+  const item = cover ? `json_set(${detail}, '$.imagePath', CASE WHEN s.image_path = ? THEN ? ELSE NULLIF(s.image_path, '') END)` : detail;
+  const params = cover ? [`/site-images/${slug}.webp`, cover, slug] : [slug];
+  const row = await one<{ item: string }>(sql(`SELECT ${item} AS item
+    FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join}
+    WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`, ...params));
+  return row?.item;
+}
+
+export async function getSiteBySlug(slug: string, publicOnly = true) {
+  const row = await one(sql(`${siteSelect} WHERE s.slug = ? ${publicOnly ? `AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}` : ""}`, slug));
+  return row ? loadSiteRelations(row, publicOnly) : null;
+}
+
+export async function getSiteById(id: number): Promise<AdminSite | null> {
+  const row = await one(sql(`${siteSelect} WHERE s.id = ?`, id));
   if (!row) return null;
-  return { ...mapSite(row, loadSiteTags([id]).get(id) ?? [], loadExtraCategories([id], false).get(id)), healthConsecutiveFailures: Number(row.health_consecutive_failures) };
+  return { ...await loadSiteRelations(row, false), healthConsecutiveFailures: Number(row.health_consecutive_failures) };
 }

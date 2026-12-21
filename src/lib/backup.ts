@@ -2,8 +2,19 @@ import "server-only";
 
 import { z } from "zod";
 import { ApiError } from "@/lib/api";
-import { getDb, transaction } from "@/lib/db";
+import { commentBodyLimit, commentNameLimit, commentStatuses } from "@/lib/comment-types";
+import { batch, sql, type SqlRow, type Statement } from "@/lib/data";
 import { mainlandFromLegacy } from "@/lib/site-status";
+
+const commentBackupRow = z.object({
+  id: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
+  site_slug: z.string().min(1),
+  name: z.string().min(1).max(commentNameLimit),
+  body: z.string().min(1).max(commentBodyLimit),
+  status: z.enum(commentStatuses),
+  created_at: z.number().int().min(1_000_000_000_000).max(9_999_999_999_999),
+  reviewed_at: z.number().int().min(1_000_000_000_000).max(9_999_999_999_999).nullable(),
+}).refine((row) => row.status === "PENDING" ? row.reviewed_at === null : row.reviewed_at !== null);
 
 const backupSchema = z.object({
   schemaVersion: z.literal(1),
@@ -16,6 +27,7 @@ const backupSchema = z.object({
     sites: z.array(z.record(z.string(), z.unknown())),
     site_tags: z.array(z.record(z.string(), z.unknown())),
     site_extra_categories: z.array(z.record(z.string(), z.unknown())).optional(),
+    resource_comments: z.array(commentBackupRow).optional(),
   }),
 });
 
@@ -29,14 +41,27 @@ const exportTables = [
   "site_extra_categories",
 ] as const;
 
-export function exportData() {
-  const db = getDb();
+const commentSelect = `SELECT c.id, s.slug AS site_slug, c.name, c.body, c.status, c.created_at, c.reviewed_at
+    FROM resource_comments c JOIN sites s ON s.id = c.site_id`;
+
+export async function exportData() {
+  const results = await batch([
+    ...exportTables.map((table) => sql(`SELECT * FROM ${table}`)),
+    sql(`${commentSelect} ORDER BY c.id`),
+  ]);
+  const catalogTables = Object.fromEntries(exportTables.map((table, index) => [table, results[index].results])) as Record<(typeof exportTables)[number], SqlRow[]>;
+  for (const site of catalogTables.sites) {
+    delete site.health_last_auto_round;
+    delete site.health_auto_http_status;
+    delete site.mainland_last_auto_round;
+  }
   return {
     schemaVersion: 1 as const,
     exportedAt: new Date().toISOString(),
-    tables: Object.fromEntries(
-      exportTables.map((table) => [table, db.prepare(`SELECT * FROM ${table}`).all()]),
-    ),
+    tables: {
+      ...catalogTables,
+      resource_comments: results[exportTables.length].results as Array<z.infer<typeof commentBackupRow>>,
+    },
   };
 }
 
@@ -44,37 +69,83 @@ export function validateBackupPayload(input: unknown) {
   return backupSchema.safeParse(input);
 }
 
-export function importData(input: unknown) {
+function chunkRows<T>(rows: T[]) {
+  const chunks: string[] = [];
+  let entries: string[] = [];
+  let bytes = 2;
+  for (const row of rows) {
+    const entry = JSON.stringify(row);
+    const size = Buffer.byteLength(entry) + 1;
+    if (size > 120_000) throw new ApiError(400, "INVALID_BACKUP", "备份中的单条记录过大");
+    if (bytes + size > 120_000) {
+      chunks.push(`[${entries.join(",")}]`);
+      entries = [];
+      bytes = 2;
+    }
+    entries.push(entry);
+    bytes += size;
+  }
+  if (entries.length) chunks.push(`[${entries.join(",")}]`);
+  return chunks;
+}
+
+function insertRows(table: string, rows: SqlRow[], allowed: Set<string>): Statement[] {
+  const byColumns = new Map<string, { columns: string[]; values: unknown[][] }>();
+  for (const row of rows) {
+    const columns = Object.keys(row).sort();
+    if (!columns.length) continue;
+    if (columns.some((column) => !allowed.has(column) || (row[column] !== null && !["string", "number"].includes(typeof row[column])))) {
+      throw new ApiError(400, "INVALID_BACKUP", "备份包含无法识别的数据字段");
+    }
+    const key = columns.join(",");
+    const group = byColumns.get(key) ?? { columns, values: [] };
+    group.values.push(columns.map((column) => row[column]));
+    byColumns.set(key, group);
+  }
+  return [...byColumns.values()].flatMap(({ columns, values }) => chunkRows(values).map((json) =>
+    sql(`INSERT INTO ${table} (${columns.map((name) => `"${name}"`).join(",")})
+      SELECT ${columns.map((_, index) => `json_extract(value, '$[${index}]')`).join(",")} FROM json_each(?)`, json)));
+}
+
+export async function importData(input: unknown) {
   const parsed = validateBackupPayload(input);
   if (!parsed.success) {
     throw new ApiError(400, "INVALID_BACKUP", "备份文件格式不正确", parsed.error.flatten());
   }
   const { tables } = parsed.data;
-  transaction(() => {
-    const db = getDb();
-    db.exec("DELETE FROM site_tags; DELETE FROM availability_checks; DELETE FROM sites; DELETE FROM tags; DELETE FROM tag_groups; DELETE FROM categories; DELETE FROM site_settings;");
-    const insertRows = (table: string, rows: Array<Record<string, unknown>>) => {
-      const allowed = new Set((db.prepare(`PRAGMA table_info(${table})`).all()).map((column) => String(column.name)));
-      for (const row of rows) {
-        const columns = Object.keys(row);
-        if (columns.some((column) => !allowed.has(column))) {
-          throw new ApiError(400, "INVALID_BACKUP", "备份包含无法识别的数据字段");
-        }
-        if (!columns.length) continue;
-        const statement = db.prepare(`INSERT INTO ${table} (${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")})`);
-        statement.run(...columns.map((column) => row[column] as string | number | null));
-      }
-    };
-    insertRows("site_settings", tables.site_settings);
-    insertRows("categories", tables.categories);
-    insertRows("tag_groups", tables.tag_groups);
-    insertRows("tags", tables.tags);
-    insertRows("sites", tables.sites.map((row) => ({
+  const restore = {
+    ...tables,
+    sites: tables.sites.map((row) => ({
       ...row,
       mainland_access_status: row.mainland_access_status ?? mainlandFromLegacy(row.availability_status),
-    })));
-    insertRows("site_tags", tables.site_tags);
-    insertRows("site_extra_categories", tables.site_extra_categories ?? []);
-  });
+      mainland_access_manual: row.mainland_access_manual ?? Number((row.mainland_access_status ?? mainlandFromLegacy(row.availability_status)) !== "UNTESTED"),
+    })),
+    site_extra_categories: tables.site_extra_categories ?? [],
+  };
+  const comments = tables.resource_comments;
+  if (comments) {
+    const slugs = new Set(tables.sites.map(({ slug }) => slug));
+    if (new Set(comments.map(({ id }) => id)).size !== comments.length || comments.some(({ site_slug }) => !slugs.has(site_slug))) {
+      throw new ApiError(400, "INVALID_BACKUP", "备份中的留言关联无效");
+    }
+  }
+  const schema = await batch(exportTables.map((table) => sql(`PRAGMA table_info(${table})`)));
+  const writes = exportTables.flatMap((table, index) => insertRows(table, restore[table],
+    new Set(schema[index].results.map(({ name }) => String(name)))));
+  await batch([
+    ...(comments === undefined ? [sql(`INSERT INTO backup_preserved_comments ${commentSelect}`)] : []),
+    sql("DELETE FROM availability_checks"),
+    ...[...exportTables].reverse().map((table) => sql(`DELETE FROM ${table}`)),
+    ...writes,
+    ...(comments === undefined ? [
+      sql(`INSERT INTO resource_comments (id, site_id, name, body, status, created_at, reviewed_at)
+        SELECT c.id, s.id, c.name, c.body, c.status, c.created_at, c.reviewed_at
+        FROM backup_preserved_comments c JOIN sites s ON s.slug = c.site_slug`),
+      sql("DELETE FROM backup_preserved_comments"),
+    ] : chunkRows(comments).map((json) => sql(`INSERT INTO resource_comments (id, site_id, name, body, status, created_at, reviewed_at)
+      SELECT json_extract(row.value, '$.id'), s.id, json_extract(row.value, '$.name'), json_extract(row.value, '$.body'),
+        json_extract(row.value, '$.status'), json_extract(row.value, '$.created_at'), json_extract(row.value, '$.reviewed_at')
+      FROM json_each(?) row JOIN sites s ON s.slug = json_extract(row.value, '$.site_slug')`, json))),
+  ]);
   return { imported: true, exportedAt: parsed.data.exportedAt };
 }

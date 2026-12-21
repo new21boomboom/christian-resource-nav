@@ -2,8 +2,8 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { getDb, transaction } from "../src/lib/db";
 
-const schoolCategory = "院校与图书馆";
-const courseCategory = "在线课程";
+const schoolCategory = "神学院校";
+const courseCategory = "在线学习";
 
 const appCategory = "APP与软件";
 const bibleCategory = "圣经与查经";
@@ -48,13 +48,6 @@ const resources: Resource[] = [
     tags: ["中文", "北美", "网站", "机构"],
   },
   {
-    slug: "alpha-taiwan", name: "启发 Alpha（台湾中文站）", original: "Alpha Taiwan",
-    url: "https://taiwan.alpha.org/", category: courseCategory,
-    short: "可查找或开办以人生、信仰和意义为主题的讨论课程。",
-    description: "启发课程为期 11 周，可由小组通过线上或实体方式举办。台湾中文站提供参加和开办课程的入口，也有华人启发的介绍。",
-    tags: ["中文", "港澳台", "网站", "机构"],
-  },
-  {
     slug: "zhunei-zhongwen", name: "主内中文",
     url: "https://znzw.org/", category: courseCategory,
     short: "面向儿童的中文教育教材与延伸学习资源。",
@@ -80,7 +73,7 @@ const resources: Resource[] = [
     url: "https://www.intouchchinese.org/", category: mediaCategory,
     short: "史丹理博士的中文广播、节目表与信仰资源。",
     description: "与神同行福音传道机构的中文站提供线上广播、各地播出时间和历年节目，内容涉及圣经讲解及信仰生活。",
-    tags: ["中文", "北美", "网站", "机构"],
+    tags: ["中文", "英文", "北美", "网站", "机构"],
   },
   {
     slug: "zanmei-ipraise", name: "赞！赞美诗歌", original: "iPraise",
@@ -131,7 +124,7 @@ const resources: Resource[] = [
     url: "https://cn.9marks.org/core-seminar", category: courseCategory,
     short: "九标志中文核心课程，适合教会小组和主日学参考。",
     description: "课程入口汇集教会可采用的中文教学材料，涵盖信仰基础、教会生活和门徒训练等主题。可按主题浏览课程。",
-    tags: ["中文", "北美", "网站", "机构"],
+    tags: ["中文", "英文", "北美", "网站", "机构"],
   },
   {
     slug: "comprehensive-biblical-meditation", name: "圣经综合解读", original: "Comprehensive Biblical Meditation & Commentary",
@@ -145,7 +138,7 @@ const resources: Resource[] = [
     url: "https://www.ccbiblestudy.org/index-S.htm", category: bibleCategory,
     short: "可按经卷查阅中文注解、纲目与查经参考资料。",
     description: "简体中文入口按旧约和新约列出各卷资料。书卷页汇集不同作者的注解、例证及信息纲目。",
-    tags: ["中文", "网站", "免费"],
+    tags: ["中文", "英文", "网站", "免费"],
   },
   {
     slug: "holy-light-bible-geography", name: "圣光圣经地理", original: "Holy Light Bible Geography",
@@ -159,7 +152,7 @@ const resources: Resource[] = [
     url: "https://home.newheartmusic.org/NewHeart/Page/56", category: musicCategory,
     short: "新心音乐事工的官方页面，汇集敬拜诗歌和专辑。",
     description: "官网提供专辑、音乐视频和串流平台入口，也设有敬拜相关的培训及资料栏目。",
-    tags: ["中文", "北美", "网站", "机构"],
+    tags: ["中文", "英文", "北美", "网站", "机构"],
   },
   {
     slug: "aizanmei", name: "爱赞美",
@@ -177,17 +170,17 @@ const resources: Resource[] = [
   },
   {
     slug: "china-christianity-database", name: "中国基督教历史资料库", original: "China Historical Christian Database",
-    url: "https://chcdatabase.com/zh/", category: schoolCategory,
+    url: "https://chcdatabase.com/zh/", category: courseCategory,
     short: "利用数据库与地图呈现中国基督教历史资料。",
     description: "项目官网介绍中国基督教历史资料库，可进入地图及查询入口，探索历史人物、机构与地点之间的关系。",
-    tags: ["中英双语", "网站", "在线工具", "机构"],
+    tags: ["中文", "英文", "网站", "在线工具", "机构"],
   },
   {
     slug: "biographical-dictionary-chinese-christianity", name: "华人基督教史人物传记", original: "Biographical Dictionary of Chinese Christianity",
-    url: "https://www.bdcconline.net/zh-hant", category: schoolCategory,
+    url: "https://www.bdcconline.net/zh-hant", category: courseCategory,
     short: "收录华人基督徒与在华事工人员的历史传记。",
     description: "可按人物检索生平条目，阅读与中国基督教史有关的人物经历，网站同时提供英文入口。",
-    tags: ["中英双语", "网站", "免费"],
+    tags: ["中文", "英文", "网站", "免费"],
   },
   {
     slug: "behold-magazine", name: "《举目》杂志", original: "Behold",
@@ -211,25 +204,18 @@ const resources: Resource[] = [
     tags: ["中文", "网站"],
   },
   {
-    slug: "acts29", name: "Acts 29 植堂网络", original: "Acts 29",
-    url: "https://www.acts29.com/", category: organizationCategory,
-    short: "为教会植堂团队提供评估、训练和伙伴支持的国际网络。",
-    description: "Acts 29 官网介绍其植堂培训、申请与评估流程，并提供活动信息、地区联系入口与教会事工资源。",
-    tags: ["英文", "国际", "网站", "机构"],
-  },
-  {
     slug: "gospel-operation-international", name: "华人福音普传会", original: "Gospel Operation International",
     url: "https://gointl.org/index.php", category: organizationCategory,
     short: "华人跨文化宣教机构，设有中文和英文入口。",
     description: "华传官方网站汇集宣教事工、组织联系和参与信息。可由首页进入中文或英文站点。",
-    tags: ["中英双语", "国际", "网站", "机构"],
+    tags: ["中文", "英文", "国际", "网站", "机构"],
   },
   {
     slug: "stream-of-praise", name: "赞美之泉", original: "Stream of Praise",
     url: "https://sop.org/", category: musicCategory, extra: [appCategory],
     short: "华语敬拜音乐事工，提供诗歌目录、专辑与敬拜活动资讯。",
     description: `赞美之泉官方站点可浏览其华语敬拜作品、专辑、音乐事工与活动。配套应用的下载入口来自事工官网。\n\n${childrenMinistryLink}`,
-    tags: ["中文", "北美", "网站", "APP", "机构"],
+    tags: ["中文", "英文", "北美", "网站", "APP", "机构"],
     stores: stores("com.sop.stream_of_praise_flutter", 6758221729),
   },
   {
@@ -241,7 +227,7 @@ const resources: Resource[] = [
   },
   {
     slug: "hymnary", name: "Hymnary 诗歌档案", original: "Hymnary.org",
-    url: "https://hymnary.org/", category: musicCategory, extra: ["院校与图书馆"],
+    url: "https://hymnary.org/", category: musicCategory, extra: [schoolCategory],
     short: "可按歌词、曲调、作者和诗歌集查找圣诗。",
     description: "Hymnary 整理不同版本的诗歌集、歌词和曲调资料，可据此追查一首诗歌的来源和收录版本。",
     tags: ["英文", "北美", "网站", "在线工具", "机构", "免费"],
@@ -272,7 +258,7 @@ const resources: Resource[] = [
     url: "https://www.gotquestions.org/Chinese/", category: bibleCategory, extra: [courseCategory],
     short: "以主题问答整理圣经经文、基督教信仰与生活问题。",
     description: "中文入口提供按主题整理的问答，可查找信仰、经文理解和教会生活相关条目。",
-    tags: ["中文", "国际", "网站", "机构", "免费"],
+    tags: ["中文", "英文", "国际", "网站", "机构", "免费"],
   },
   {
     slug: "ligonier-ministries", name: "利戈尼尔事工", original: "Ligonier Ministries",
@@ -286,7 +272,7 @@ const resources: Resource[] = [
     url: "https://www.hkbs.org.hk/", category: "教会与机构", extra: [bibleCategory],
     short: "介绍中文圣经翻译、出版与推广事工。",
     description: "官网可查阅公会的圣经译本、出版资源与活动资讯。",
-    tags: ["中文", "港澳台", "网站", "机构"],
+    tags: ["中文", "英文", "港澳台", "网站", "机构"],
   },
   {
     slug: "world-evangelical-alliance", name: "世界福音联盟", original: "World Evangelical Alliance",
@@ -297,10 +283,10 @@ const resources: Resource[] = [
   },
   {
     slug: "alliance-bible-seminary", name: "建道神学院", original: "Alliance Bible Seminary",
-    url: "https://www.abs.edu/", category: "院校与图书馆", extra: [courseCategory],
+    url: "https://www.abs.edu/", category: schoolCategory, extra: [courseCategory],
     short: "香港建道神学院的课程、招生与图书馆资讯。",
     description: "官网提供神学课程、招生、院校动态和图书馆入口，可查阅各课程的官方要求。",
-    tags: ["中文", "港澳台", "网站", "机构"],
+    tags: ["中文", "英文", "港澳台", "网站", "机构"],
   },
   {
     slug: "our-daily-bread-sg", name: "灵命日粮 新加坡", original: "Our Daily Bread Singapore",
@@ -314,7 +300,7 @@ const resources: Resource[] = [
     url: "https://www.wedevote.com/", category: appCategory, extra: [bibleCategory],
     short: "华语圣经阅读应用，提供读经计划和有声内容。",
     description: "微读圣经的官方应用入口。可用译本、读经计划和音频内容可在产品官网或应用商店查看。",
-    tags: ["中文", "APP", "机构"],
+    tags: ["中文", "英文", "APP", "机构"],
     stores: stores("com.aquila.bible", 6764468782),
   },
   {
@@ -322,7 +308,7 @@ const resources: Resource[] = [
     url: "https://www.bible.com/kids", category: appCategory, extra: [bibleCategory],
     short: "YouVersion 提供的儿童互动圣经故事应用。",
     description: "通过图画、配音与互动活动呈现圣经故事，适合家庭亲子阅读。官网提供 iOS 与 Android 的下载入口。",
-    tags: ["多语言", "北美", "APP", "机构", "免费"],
+    tags: ["英文", "多语言", "北美", "APP", "机构", "免费"],
     stores: stores("com.bible.kids", 668692393),
   },
   {
@@ -330,12 +316,12 @@ const resources: Resource[] = [
     url: "https://www.bible.is/", category: appCategory, extra: [bibleCategory],
     short: "Faith Comes By Hearing 提供的多语言圣经音频与视频。",
     description: "Bible.is 提供有声圣经，可按语言查找经文录音，部分语言另有圣经故事视频。",
-    tags: ["多语言", "国际", "APP", "网站", "机构", "免费"],
+    tags: ["英文", "多语言", "国际", "APP", "网站", "机构", "免费"],
     stores: stores("com.faithcomesbyhearing.android.bibleis", 378075859),
   },
 ];
 
-const theologySchools: Array<[slug: string, name: string, original: string, url: string, languages: string, region: string | null, short: string, description: string]> = [
+const theologySchools: Array<[slug: string, name: string, original: string, url: string, languages: string | string[], region: string | null, short: string, description: string]> = [
   ["oxford-theology", "牛津大学神学与宗教学院", "University of Oxford Faculty of Theology and Religion", "https://www.theology.ox.ac.uk/", "英文", "欧洲",
     "牛津大学的神学与宗教研究院系。", "官网提供神学与宗教研究的本科及研究生课程、师资、招生和研究项目介绍，涵盖圣经研究、教会史和宗教哲学等方向。"],
   ["cambridge-divinity", "剑桥大学神学院", "University of Cambridge Faculty of Divinity", "https://www.divinity.cam.ac.uk/", "英文", "欧洲",
@@ -360,9 +346,9 @@ const theologySchools: Array<[slug: string, name: string, original: string, url:
     "海德堡大学神学院的英文官网。", "可查看神学院课程、师资与研究资讯，了解圣经、教会史、系统神学及实践神学等领域。"],
   ["toronto-school-of-theology", "多伦多神学院联盟", "Toronto School of Theology", "https://www.tst.edu/", "英文", "北美",
     "与多伦多大学合作的跨宗派神学院联盟。", "官网介绍成员神学院、学位项目及申请流程，并列出与多伦多大学合作开设的学位。"],
-  ["cuhk-chung-chi-divinity-school", "香港中文大学崇基学院神学院", "Divinity School of Chung Chi College, The Chinese University of Hong Kong", "https://www.theology.cuhk.edu.hk/", "中英双语", "港澳台",
+  ["cuhk-chung-chi-divinity-school", "香港中文大学崇基学院神学院", "Divinity School of Chung Chi College, The Chinese University of Hong Kong", "https://www.theology.cuhk.edu.hk/", ["中文", "英文"], "港澳台",
     "香港中文大学崇基学院的基督教神学与教牧教育。", "中英双语官网可查阅神道学硕士、神学硕士、基督教研究等项目，以及招生、师资和活动资料。"],
-  ["yonsei-college-of-theology", "延世大学神学院", "Yonsei University College of Theology", "https://yis.yonsei.ac.kr/theology/index.do", "多语言", "亚洲其他",
+  ["yonsei-college-of-theology", "延世大学神学院", "Yonsei University College of Theology", "https://yis.yonsei.ac.kr/theology/index.do", ["英文", "多语言"], "亚洲其他",
     "韩国延世大学的神学教育和研究机构。", "院系官网主要使用韩语。可从校方的全球神学研究院查阅英语授课的研究生项目。"],
   ["pretoria-theology", "比勒陀利亚大学神学与宗教学院", "University of Pretoria Faculty of Theology and Religion", "https://www.up.ac.za/faculty-of-theology-and-religion", "英文", null,
     "南非比勒陀利亚大学的神学与宗教学院。", "研究与教学涵盖新旧约、系统与历史神学、实践神学与宣教。官网提供院系、课程和招生相关资讯。"],
@@ -372,7 +358,7 @@ const theologySchools: Array<[slug: string, name: string, original: string, url:
 
 for (const [slug, name, original, url, language, region, short, description] of theologySchools) {
   resources.push({ slug, name, original, url, category: schoolCategory, extra: [courseCategory], short, description,
-    tags: [language, ...(region ? [region] : []), "网站", "机构"],
+    tags: [...(typeof language === "string" ? [language] : language), ...(region ? [region] : []), "网站", "机构"],
   });
 }
 

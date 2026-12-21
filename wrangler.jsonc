@@ -1,0 +1,55 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aifamily-local",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "AIFAMILY_RUNTIME": "workers",
+    "AIFAMILY_LOCAL": "1",
+    "NEXT_MINIMAL": "1"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "aifamily-local",
+      "database_id": "00000000-0000-0000-0000-000000000001",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "aifamily-local-uploads"
+    }
+  ],
+  "queues": {
+    "producers": [
+      {
+        "binding": "PROBES",
+        "queue": "aifamily-local-probes"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "aifamily-local-probes",
+        "max_batch_size": 1,
+        "max_retries": 2
+      }
+    ]
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
+}

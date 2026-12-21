@@ -51,4 +51,18 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 /.playwright-cli/
-/output/playwright/
+/output/
+
+# Cloudflare build artifacts and machine-specific secrets
+/.open-next/
+/.wrangler/
+/.dev.vars*
+/wrangler.*.local.jsonc
+/wrangler.staging.jsonc
+/wrangler.production.jsonc
+/wrangler.static-staging.jsonc
+/wrangler.legacy-redirect.jsonc
+
+__pycache__/
+.edge-static/
+.edge-dist/

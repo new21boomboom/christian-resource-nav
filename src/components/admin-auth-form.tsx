@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 
-export function AdminAuthForm({ mode, siteName }: { mode: "login" | "setup"; siteName: string }) {
+export function AdminAuthForm({ mode, siteName, moderationOnly = false, passwordChanged = false }: { mode: "login" | "setup"; siteName: string; moderationOnly?: boolean; passwordChanged?: boolean }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -38,22 +38,19 @@ export function AdminAuthForm({ mode, siteName }: { mode: "login" | "setup"; sit
   }
 
   return (
-    <main className="auth-page">
-      <div className={setup ? "auth-card" : "auth-card auth-card--login"}>
+    <main className={moderationOnly ? "auth-page workspace-auth" : "auth-page"}>
+      <div className={setup ? "auth-card" : "auth-card auth-card-login"}>
         <BrandMark name={siteName} />
-        <div className="auth-heading">
-          {setup && <span>FIRST SETUP</span>}
-          <h1>{setup ? "创建管理员" : "登录管理后台"}</h1>
-          {setup && <p>首次启动只需创建一个本地管理员账号。</p>}
-        </div>
+        <div className="auth-heading"><h1>{setup ? "创建管理员" : "登录管理后台"}</h1>{setup && <p>请创建一个本地管理员账号。</p>}</div>
+        {passwordChanged && <p className="comment-notice" role="status">密码已修改，请用新密码登录。</p>}
         <form onSubmit={submit}>
           <label><span>用户名</span><div><UserRound size={18} /><input value={username} onChange={(event) => setUsername(event.target.value)} required minLength={setup ? 3 : 1} autoComplete="username" /></div></label>
           <label><span>密码</span><div><KeyRound size={18} /><input type="password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={setup ? 10 : 1} autoComplete={setup ? "new-password" : "current-password"} /></div></label>
           {setup && <label><span>再次输入密码</span><div><KeyRound size={18} /><input type="password" value={confirm} onChange={(event) => setConfirm(event.target.value)} required minLength={10} autoComplete="new-password" /></div></label>}
-          {error && <p className="form-error">{error}</p>}
-          <button type="submit" disabled={busy}>{busy && <LoaderCircle className="spin" size={18} />}{setup ? "创建并进入后台" : "登录"}</button>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button type="submit" disabled={busy}>{busy && <LoaderCircle className="spin" size={18} />}{setup ? "创建并进入后台" : "登录管理后台"}</button>
         </form>
-        <Link href="/">← 返回首页</Link>
+        <Link href="/">← 返回公开首页</Link>
       </div>
     </main>
   );

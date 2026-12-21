@@ -6,14 +6,14 @@ import { tagGroupInputSchema } from "@/lib/validation";
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   return adminRoute(request, async () => {
     const { id } = await context.params;
-    return ok(updateTagGroup(Number(id), tagGroupInputSchema.parse(await parseJson(request))));
+    return ok(await updateTagGroup(Number(id), tagGroupInputSchema.parse(await parseJson(request))));
   }, { mutate: true });
 }
 
 export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   return adminRoute(request, async () => {
     const { id } = await context.params;
-    deleteTagGroup(Number(id));
+    await deleteTagGroup(Number(id));
     return ok({ deleted: true });
   }, { mutate: true });
 }

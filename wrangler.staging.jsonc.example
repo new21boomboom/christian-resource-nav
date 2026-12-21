@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "example-christian-nav-staging",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "AIFAMILY_RUNTIME": "workers",
+    "NEXT_MINIMAL": "1",
+    "AIFAMILY_MODERATION_ORIGIN": "https://moderation.example.com"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "example-christian-nav-staging",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "db/migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "example-christian-nav-staging-uploads"
+    }
+  ],
+  "triggers": {
+    "crons": []
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}

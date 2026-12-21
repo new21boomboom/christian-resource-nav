@@ -66,12 +66,12 @@ if ($Rebuild -or -not (Test-Path -LiteralPath $buildId)) {
 }
 
 $nodePath = (Get-Command node.exe -ErrorAction Stop).Source
-$nextPath = Join-Path $projectRoot "node_modules\next\dist\bin\next"
+$serverPath = Join-Path $projectRoot "scripts\web-server.mjs"
 $listenAddress = if ($Lan) { "0.0.0.0" } else { "127.0.0.1" }
 $env:LOCAL_HTTP = "1"
 
 $process = Start-Process -FilePath $nodePath `
-  -ArgumentList @(('"' + $nextPath + '"'), "start", "-H", $listenAddress, "-p", [string]$Port) `
+  -ArgumentList @(('"' + $serverPath + '"'), "-H", $listenAddress, "-p", [string]$Port) `
   -WorkingDirectory $projectRoot `
   -WindowStyle Hidden `
   -RedirectStandardOutput $stdoutPath `

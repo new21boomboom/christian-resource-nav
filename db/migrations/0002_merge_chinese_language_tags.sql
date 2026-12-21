@@ -1,7 +1,7 @@
 -- Merge the former Simplified Chinese and Traditional Chinese language tags
 -- into a single Chinese tag while preserving existing site associations.
 
-CREATE TEMP TABLE _language_tag_target (
+CREATE TABLE _language_tag_target (
   tag_id INTEGER PRIMARY KEY
 );
 

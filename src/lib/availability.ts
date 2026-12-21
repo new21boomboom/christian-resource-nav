@@ -3,33 +3,11 @@ import { lookup } from "node:dns/promises";
 import { request as requestHttp } from "node:http";
 import { request as requestHttps } from "node:https";
 import { isIP } from "node:net";
-import ipaddr from "ipaddr.js";
 import { ApiError } from "./api-error";
-import { getDb, transaction } from "./db";
+import { getDb, transaction } from "@/lib/db";
 import type { AvailabilityCheck, CheckTrigger, HealthStatus } from "./types";
-
-const requestTimeoutMs = 8_000;
-const probeTimeoutMs = 30_000;
-const redirects = new Set([301, 302, 303, 307, 308]);
-
-export type ProbeResult = Pick<AvailabilityCheck, "httpStatus" | "finalUrl" | "durationMs" | "errorMessage">;
-type Health = Pick<AvailabilityCheck, "healthStatus" | "healthCheckedAt" | "healthLastSuccessAt" | "healthConsecutiveFailures">;
-
-export function isSuccessfulStatus(status: number | null) {
-  return status !== null && status >= 100 && status <= 999;
-}
-
-export function nextHealth(current: Health, trigger: CheckTrigger, success: boolean, checkedAt: string): Health {
-  if (success) return { healthStatus: "UP", healthCheckedAt: checkedAt, healthLastSuccessAt: checkedAt, healthConsecutiveFailures: 0 };
-  if (trigger === "MANUAL") return current;
-  const failures = current.healthConsecutiveFailures + 1;
-  return {
-    ...current,
-    healthStatus: failures >= 3 ? "DOWN" : current.healthStatus,
-    healthCheckedAt: checkedAt,
-    healthConsecutiveFailures: failures,
-  };
-}
+import { autoScope, isSuccessfulStatus, nextHealth, parseProbeUrl, probeTimeoutMs, redirects, requestTimeoutMs, requirePublicAddress, type ProbeResult } from "./probe-policy";
+export { isSuccessfulStatus, nextHealth, type ProbeResult } from "./probe-policy";
 
 function withAbort<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {
@@ -41,26 +19,11 @@ function withAbort<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 async function resolveExternalUrl(value: string, signal: AbortSignal) {
-  let url: URL;
-  try { url = new URL(value); }
-  catch { throw new ApiError(400, "INVALID_URL", "网址格式不正确"); }
-  if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new ApiError(400, "UNSUPPORTED_PROTOCOL", "只允许检测 HTTP 或 HTTPS 地址");
-  }
-  if (url.username || url.password) throw new ApiError(400, "INVALID_URL", "检测地址不能包含登录凭据");
-  const hostname = url.hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();
-  if (hostname === "localhost" || hostname.endsWith(".localhost") || hostname.endsWith(".local")) {
-    throw new ApiError(400, "PRIVATE_ADDRESS", "不能检测本机或局域网地址");
-  }
+  const { url, hostname } = parseProbeUrl(value);
   const family = isIP(hostname);
   const addresses = family ? [{ address: hostname, family }] : await withAbort(lookup(hostname, { all: true }), signal);
   if (!addresses.length) throw new ApiError(400, "DNS_FAILED", "域名没有可用的解析结果");
-  for (const { address } of addresses) {
-    const parsed = ipaddr.process(address);
-    if (parsed.range() !== "unicast" || (parsed instanceof ipaddr.IPv6 && !parsed.match(ipaddr.IPv6.parse("2000::"), 3))) {
-      throw new ApiError(400, "PRIVATE_ADDRESS", "不能检测本机、局域网或非公网地址");
-    }
-  }
+  for (const { address } of addresses) requirePublicAddress(address);
   const target = addresses.find((entry) => entry.family === 4) ?? addresses[0];
   return { url, target };
 }
@@ -73,12 +36,16 @@ async function requestWithSafeRedirects(
   initial: string,
   method: "HEAD" | "GET",
   probeSignal: AbortSignal,
+  blockedHosts: string[],
   recordResponse: (status: number, url: string) => void,
 ) {
   let current = initial;
   for (let hops = 0; hops <= 5; hops++) {
     const signal = AbortSignal.any([probeSignal, AbortSignal.timeout(requestTimeoutMs)]);
     const { url, target } = await resolveExternalUrl(current, signal);
+    if (blockedHosts.includes(url.hostname.toLowerCase().replace(/\.$/, "")) || (blockedHosts.length && url.port)) {
+      throw new ApiError(400, "UNSUPPORTED_TARGET", "不能检测本站入口或非标准端口");
+    }
     const transport = url.protocol === "https:" ? requestHttps : requestHttp;
     const { status, location } = await new Promise<{ status: number; location?: string }>((resolve, reject) => {
       const request = transport(url, {
@@ -105,7 +72,7 @@ async function requestWithSafeRedirects(
   throw new ApiError(400, "TOO_MANY_REDIRECTS", "网站重定向次数过多");
 }
 
-export async function probeWebsite(url: string): Promise<ProbeResult> {
+export async function probeWebsite(url: string, blockedHosts: string[] = []): Promise<ProbeResult> {
   const startedAt = Date.now();
   const signal = AbortSignal.timeout(probeTimeoutMs);
   const lastResponse: Pick<ProbeResult, "httpStatus" | "finalUrl"> = { httpStatus: null, finalUrl: null };
@@ -115,8 +82,8 @@ export async function probeWebsite(url: string): Promise<ProbeResult> {
     lastResponse.finalUrl = url;
   };
   try {
-    const status = await requestWithSafeRedirects(url, "HEAD", signal, recordResponse);
-    if ([403, 405, 501].includes(status)) await requestWithSafeRedirects(url, "GET", signal, recordResponse);
+    const status = await requestWithSafeRedirects(url, "HEAD", signal, blockedHosts, recordResponse);
+    if ([403, 405, 501].includes(status)) await requestWithSafeRedirects(url, "GET", signal, blockedHosts, recordResponse);
   } catch (error) {
     // A later redirect or fallback may fail after the origin has already responded.
     if (lastResponse.httpStatus !== null) {
@@ -138,11 +105,6 @@ type CheckableSite = {
   health_last_success_at: string | null;
   health_consecutive_failures: number;
 };
-
-const autoScope = `published = 1 AND (
-  category_id IN (SELECT id FROM categories WHERE enabled = 1)
-  OR id IN (SELECT e.site_id FROM site_extra_categories e JOIN categories c ON c.id = e.category_id WHERE c.enabled = 1)
-)`;
 
 export function listAutomaticCheckIds() {
   return getDb().prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope} ORDER BY id`)
@@ -179,14 +141,11 @@ export async function checkSiteAvailability(siteId: number, trigger: CheckTrigge
         healthLastSuccessAt: current.health_last_success_at,
         healthConsecutiveFailures: current.health_consecutive_failures,
       }, trigger, success, checkedAt);
-      const history = db.prepare(`INSERT INTO availability_checks
-        (site_id, checked_at, http_status, final_url, duration_ms, error_message, success, trigger)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).run(siteId, checkedAt, result.httpStatus, result.finalUrl, result.durationMs, result.errorMessage, Number(success), trigger);
       if (success || trigger === "AUTO") {
         db.prepare(`UPDATE sites SET health_status = ?, health_checked_at = ?, health_last_success_at = ?,
           health_consecutive_failures = ? WHERE id = ?`).run(health.healthStatus, health.healthCheckedAt, health.healthLastSuccessAt, health.healthConsecutiveFailures, siteId);
       }
-      return { id: Number(history.lastInsertRowid), siteId, checkedAt, ...result, success, trigger, ...health };
+      return { id: Date.parse(checkedAt), siteId, checkedAt, ...result, success, trigger, ...health };
     });
   } finally {
     db.prepare("DELETE FROM site_check_leases WHERE site_id = ? AND token = ?").run(siteId, token);

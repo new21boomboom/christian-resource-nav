@@ -9,24 +9,43 @@ test("公开导航、移动筛选和管理后台完整流程", async ({ page, re
   await expect(page.getByRole("search").getByRole("textbox", { name: "搜索资源" })).toBeVisible();
   await expect(page.locator(".hero-section")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /赞美诗歌/ })).toBeVisible();
-  await expect(page.getByText("编辑推荐")).toBeVisible();
-  expect(await page.locator(".site-card").count()).toBeGreaterThanOrEqual(20);
+  await expect(page.getByRole("heading", { name: "编辑推荐" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "全部资源" })).toBeVisible();
+  const cards = page.locator(".site-list-section .site-card");
+  await expect(cards.first().locator(".featured-ribbon")).toHaveText("推荐");
+  const links = await cards.evaluateAll((items) => items.map((item) => item.getAttribute("href")));
+  expect(links.length).toBeGreaterThanOrEqual(20);
+  expect(new Set(links).size).toBe(links.length);
   await expect(page.locator(".site-card .health-indicator[data-health=UNKNOWN]").first()).toHaveText("尚未探测");
-  await expect(page.locator(".site-card .mainland-access-label").first()).toHaveText("大陆未测试");
+  await expect(page.locator(".site-card .mainland-access-label").first()).toHaveText("未测试");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).resolves.toBe(true);
-  await page.getByRole("button", { name: /筛选/ }).click();
-  await expect(page.locator(".filter-drawer").getByText("筛选资源")).toBeVisible();
-  await page.locator(".filter-drawer").getByRole("button", { name: "中文" }).click();
+  const filterEntry = page.getByRole("navigation", { name: "移动端导航" }).getByRole("button", { name: "筛选" });
+  const drawer = page.getByRole("dialog", { name: "筛选资源" });
+  const closeFilters = drawer.getByRole("button", { name: "关闭筛选" });
+  await filterEntry.focus();
+  await page.keyboard.press("Enter");
+  await expect(drawer).toBeVisible();
+  await expect(closeFilters).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(filterEntry).toBeFocused();
+  await page.keyboard.press("Enter");
+  const chineseFilter = drawer.getByRole("button", { name: "中文", exact: true });
+  await expect(chineseFilter).toHaveAttribute("aria-pressed", "false");
+  await chineseFilter.press("Space");
+  await expect(chineseFilter).toHaveAttribute("aria-pressed", "true");
   await expect(page).toHaveURL(/tags=/);
   const filteredUrl = page.url();
-  await page.locator(".filter-drawer .drawer-backdrop").click({ position: { x: 5, y: 5 } });
+  await closeFilters.press("Enter");
+  await expect(filterEntry).toBeFocused();
   await page.locator(".site-list-section .site-card").first().click();
   await expect(page).toHaveURL(/\/sites\//);
   await expect(page.getByRole("heading", { name: "资源介绍" })).toBeVisible();
   await expect(page.getByText("网站在线状态", { exact: true })).toBeVisible();
-  await expect(page.getByText("大陆能否访问", { exact: true })).toBeVisible();
+  await expect(page.getByRole("main").getByText("可否直连", { exact: true })).toBeVisible();
+  await expect(page.getByText("尚未在当前网络人工确认", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "返回导航" }).click();
   await expect(page).toHaveURL(filteredUrl);
 
@@ -71,12 +90,31 @@ test("公开导航、移动筛选和管理后台完整流程", async ({ page, re
   const createdRow = page.locator(".admin-site-row").filter({ hasText: "验收测试资源" });
   await createdRow.getByTitle("编辑").click();
   await expect(page.getByLabel("访问状态", { exact: true })).toHaveCount(0);
-  await page.getByLabel("大陆能否访问").selectOption("ACCESSIBLE");
-  await page.getByLabel("大陆访问说明").fill("端到端测试已人工确认。 ");
+  await page.getByLabel("可否直连").selectOption({ label: "大陆部分直连" });
+  await page.getByLabel("直连说明").fill("端到端测试已人工确认。 ");
   await page.locator(".tag-checkbox").filter({ hasText: "中文" }).click();
+  await page.getByRole("button", { name: "保存网站" }).click();
+  await expect(page.getByLabel("可否直连")).toHaveCount(0);
+
+  const filtered = await page.context().newPage();
+  await filtered.goto("/?q=验收测试资源");
+  await filtered.getByRole("button", { name: "大陆部分直连", exact: true }).click();
+  await expect(filtered).toHaveURL(/mainlandAccess=PARTIAL/);
+  const partialCard = filtered.locator(".site-card").filter({ hasText: "验收测试资源" });
+  await expect(partialCard.locator(".mainland-access-label")).toHaveText("大陆部分直连");
+  await partialCard.click();
+  await expect(filtered.locator(".detail-access-value")).toContainText("大陆部分直连");
+  await expect(filtered.locator(".detail-access-value time")).toBeVisible();
+  await expect(filtered.getByText("直连说明", { exact: true })).toHaveCount(0);
+  await expect(filtered.getByText("端到端测试已人工确认。", { exact: true })).toHaveCount(0);
+  await filtered.close();
+
+  await createdRow.getByTitle("编辑").click();
+  await expect(page.getByLabel("可否直连")).toHaveValue("PARTIAL");
+  await expect(page.getByLabel("直连说明")).toHaveValue("端到端测试已人工确认。");
   await page.getByLabel("公开发布").uncheck();
   await page.getByRole("button", { name: "保存网站" }).click();
-  await expect(page.locator(".admin-site-row").filter({ hasText: "验收测试资源" })).toContainText("未发布");
+  await expect(createdRow).toContainText("未发布");
 
   const publicSites = await request.get("/api/v1/sites?q=验收测试资源&pageSize=100");
   expect(publicSites.ok()).toBe(true);
@@ -87,8 +125,8 @@ test("公开导航、移动筛选和管理后台完整流程", async ({ page, re
   expect(dashboardResponse.ok()).toBe(true);
   const dashboard = (await dashboardResponse.json()).data;
   const editedSite = dashboard.sites.find((site: { nameZh: string }) => site.nameZh === "验收测试资源");
-  expect(editedSite.availabilityStatus).toBe("DIRECT");
-  expect(editedSite.mainlandAccessStatus).toBe("ACCESSIBLE");
+  expect(editedSite.availabilityStatus).toBe("PARTIAL");
+  expect(editedSite.mainlandAccessStatus).toBe("PARTIAL");
 
   await page.route(`**/api/admin/sites/${editedSite.id}/check`, async (route) => {
     const checkedAt = new Date().toISOString();
@@ -121,4 +159,67 @@ test("公开导航、移动筛选和管理后台完整流程", async ({ page, re
   await expect(destinationColumn).toContainText("验收测试资源");
   await page.reload();
   await expect(page.locator(".site-board-column").nth(1)).toContainText("验收测试资源");
+
+  const firstCategory = dashboard.categories[0];
+  const moveResource = page.getByRole("combobox", { name: "移动 验收测试资源 到分类" });
+  await moveResource.focus();
+  await moveResource.selectOption(String(firstCategory.id));
+  const firstColumn = page.locator(".site-board-column").first();
+  const names = firstColumn.locator(".admin-site-copy strong");
+  await expect(names.last()).toHaveText("验收测试资源");
+  await expect(moveResource).toBeFocused();
+  const precedingName = await names.nth(-2).textContent();
+  await page.getByRole("button", { name: "上移 验收测试资源" }).press("Enter");
+  await expect(names.last()).toHaveText(precedingName!);
+  await page.reload();
+  await expect(names.nth(-2)).toHaveText("验收测试资源");
+
+  const [firstGroup, secondGroup] = dashboard.tagGroups;
+  const [firstTag, secondTag] = firstGroup.tags;
+  await page.getByRole("button", { name: "分类排序", exact: true }).click();
+  await page.getByRole("button", { name: `下移 ${firstCategory.name}`, exact: true }).press("Enter");
+  await expect(page.getByText("分类顺序已保存")).toBeVisible();
+  await page.getByRole("button", { name: "标签管理", exact: true }).click();
+  await page.getByRole("button", { name: `上移 ${secondGroup.name}`, exact: true }).press("Enter");
+  await expect(page.getByText("标签组顺序已保存")).toBeVisible();
+  await page.getByRole("button", { name: `上移 ${secondTag.name}`, exact: true }).press("Enter");
+  await expect(page.getByText("标签顺序已保存")).toBeVisible();
+  await page.reload();
+  const savedDashboard = (await (await adminRequest.get("/api/admin/dashboard")).json()).data;
+  expect(savedDashboard.categories[1].id).toBe(firstCategory.id);
+  expect(savedDashboard.tagGroups[0].id).toBe(secondGroup.id);
+  expect(savedDashboard.tagGroups[1].tags.slice(0, 2).map((tag: { id: number }) => tag.id)).toEqual([secondTag.id, firstTag.id]);
+});
+
+test("手机离线时从详情返回已筛选的列表和原来的位置", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "移动端导航" }).getByRole("button", { name: "筛选" }).click();
+  await page.locator(".filter-drawer").getByRole("button", { name: "中文", exact: true }).click();
+  await expect(page).toHaveURL(/tags=/);
+  await page.getByRole("button", { name: "关闭筛选" }).click();
+  const catalogUrl = page.url();
+  const card = page.locator(".site-list-section .site-card").last();
+  await card.scrollIntoViewIfNeeded();
+  const name = await card.getByRole("heading").textContent();
+  const scrollY = await page.evaluate(() => window.scrollY);
+  expect(scrollY).toBeGreaterThan(600);
+  await card.click();
+  await expect(page.getByRole("heading", { name: "资源介绍" })).toBeVisible();
+  const detailUrl = page.url();
+
+  await context.setOffline(true);
+  try {
+    await page.getByRole("link", { name: "返回导航" }).click();
+    await expect(page).toHaveURL(catalogUrl);
+    await expect(card.getByRole("heading")).toHaveText(name!);
+    await expect.poll(async () => Math.abs(await page.evaluate(() => window.scrollY) - scrollY)).toBeLessThan(5);
+  } finally {
+    await context.setOffline(false);
+  }
+
+  const directPage = await context.newPage();
+  await directPage.goto(detailUrl);
+  await directPage.getByRole("link", { name: "返回导航" }).click();
+  await expect(directPage).toHaveURL(catalogUrl);
 });

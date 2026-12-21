@@ -1,11 +1,11 @@
-import { ok, handleRouteError } from "@/lib/api";
+import { publicCachedOk, handleRouteError } from "@/lib/api";
 import { getTagGroups } from "@/lib/repositories/catalog";
 import { connection } from "next/server";
 
 export async function GET() {
   try {
     await connection();
-    return ok(getTagGroups());
+    return publicCachedOk(await getTagGroups(), 120);
   } catch (error) {
     return handleRouteError(error);
   }

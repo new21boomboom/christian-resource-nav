@@ -1,0 +1,8 @@
+INSERT INTO sites (id,slug,name_zh,name_original,url,short_description,description,logo_path,image_path,category_id,position,created_at,updated_at)
+SELECT 259, 'scripture-union-taiwan', '国际读经会台湾总会', 'Scripture Union Taiwan', 'https://www.su101.net/', '台湾读经事工，提供中文研经季刊、家庭灵修与儿童读经节目。', '国际读经会台湾总会提供[线上读经刊物](https://www.su101.net/readonline)、[家庭灵修资源](https://www.su101.net/family-altar)和儿童读经内容，也发布事工消息与播客。部分刊物可在线试阅或另行订阅。', '/site-logos/scripture-union-taiwan-6c4940e3d72b.webp', '/site-images/scripture-union-taiwan-ef0d382df3af.webp', 6, 38, '2026-12-19 13:08:36', '2026-12-19 13:08:36'
+WHERE EXISTS (SELECT 1 FROM categories WHERE id=6) ON CONFLICT(slug) DO NOTHING;
+INSERT OR IGNORE INTO site_tags (site_id,tag_id)
+SELECT sites.id,tags.id FROM sites JOIN tags ON tags.id IN (1,12,17) WHERE sites.slug='scripture-union-taiwan';
+INSERT INTO site_translations (slug,locale,display_name,short_description,description) VALUES
+  ('scripture-union-taiwan', 'zh-Hant', '國際讀經會台灣總會', '台灣讀經事工，提供中文研經季刊、家庭靈修與兒童讀經節目。', '國際讀經會台灣總會提供[線上讀經刊物](https://www.su101.net/readonline)、[家庭靈修資源](https://www.su101.net/family-altar)和兒童讀經內容，也發布事工消息與 Podcast。部分刊物可線上試閱或另行訂閱。'),
+  ('scripture-union-taiwan', 'en', 'Scripture Union Taiwan', 'Chinese Bible reading publications, family devotionals, and resources for children.', 'Scripture Union Taiwan publishes [Bible reading materials](https://www.su101.net/readonline), [family devotionals](https://www.su101.net/family-altar), and resources for children. Its website also shares ministry news and podcasts. Some publications offer previews or require a subscription.') ON CONFLICT(slug,locale) DO NOTHING;

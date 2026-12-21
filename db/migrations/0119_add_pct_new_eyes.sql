@@ -1,0 +1,9 @@
+INSERT INTO sites (id,slug,name_zh,name_original,url,short_description,description,logo_path,image_path,category_id,position,created_at,updated_at,google_play_url,app_store_url)
+SELECT 260, 'pct-new-eyes', '新眼光读经', 'Reading the Bible with New Eyes', 'https://www.pct.org.tw/neweyes.aspx', '台湾基督长老教会的读经资源，提供每日和每周灵修及手机 App。', '台湾基督长老教会总会提供[每日新眼光](https://www.pct.org.tw/neweyes_daily.aspx)和[每周新眼光](https://www.pct.org.tw/neweyes_weekly.aspx)，收录经文、释义、默想和祷告。读经材料由台湾教会公报社提供。也可下载「新眼光读经 Plus」在手机上阅读。', '/site-logos/pct-new-eyes-de0d88718233.webp', NULL, 1, 27, '2026-12-20 15:18:51', '2026-12-20 15:18:51', 'https://play.google.com/store/apps/details?id=com.NewEyesApp', 'https://apps.apple.com/tw/app/id6450735199'
+WHERE EXISTS (SELECT 1 FROM categories WHERE id=1) ON CONFLICT(slug) DO NOTHING;
+INSERT OR IGNORE INTO site_extra_categories (site_id,category_id) SELECT id,5 FROM sites WHERE slug='pct-new-eyes';
+INSERT OR IGNORE INTO site_tags (site_id,tag_id)
+SELECT sites.id,tags.id FROM sites JOIN tags ON tags.id IN (1,7,12,14,16) WHERE sites.slug='pct-new-eyes';
+INSERT INTO site_translations (slug,locale,display_name,short_description,description) VALUES
+  ('pct-new-eyes', 'zh-Hant', '新眼光讀經', '台灣基督長老教會的讀經資源，提供每日和每週靈修及手機 App。', '台灣基督長老教會總會提供[每日新眼光](https://www.pct.org.tw/neweyes_daily.aspx)和[每週新眼光](https://www.pct.org.tw/neweyes_weekly.aspx)，收錄經文、釋義、默想和禱告。讀經材料由台灣教會公報社提供。也可下載「新眼光讀經 Plus」在手機上閱讀。'),
+  ('pct-new-eyes', 'en', 'Reading the Bible with New Eyes', 'Daily and weekly Chinese Bible devotionals from the Presbyterian Church in Taiwan.', 'The Presbyterian Church in Taiwan offers [daily](https://www.pct.org.tw/neweyes_daily.aspx) and [weekly](https://www.pct.org.tw/neweyes_weekly.aspx) readings with Scripture, commentary, reflection and prayer. The Taiwan Church Press provides the materials. The New Eyes Plus mobile app is also available.') ON CONFLICT(slug,locale) DO NOTHING;

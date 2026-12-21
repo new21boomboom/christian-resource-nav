@@ -1,0 +1,218 @@
+// Offline production-bundle smoke test. All requests are intercepted.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+const browser = await chromium.launch({ channel: process.env.TEST_CHANNEL || "msedge" });
+try {
+  const p = await browser.newPage({ viewport: { width: 1229, height: 900 } });
+  p.setDefaultTimeout(3500);
+  const categories = ["圣经与查经", "APP与软件"].map((name, i) => ({
+    name,
+    id: i + 1,
+    enabled: true,
+    position: i,
+  }));
+  const sites = Array.from({ length: 47 }, (_, i) => ({
+    id: i + 1,
+    slug: "example-" + i,
+    nameZh: "圣经资源 " + i,
+    nameOriginal: "English " + i,
+    url: "https://example.org/" + i,
+    category: categories[0],
+    categories: i % 2 ? categories : [categories[0]],
+    tags: [],
+    healthStatus: i % 2 ? "UP" : "UNKNOWN",
+    mainlandAccessStatus: "ACCESSIBLE",
+    published: true,
+    featured: !!(i % 2),
+    position: i,
+    shortDescription: "简介",
+    description: "测试",
+    createdAt: "2026-01-01",
+    healthCheckedAt: "2026-01-02T03:04:00Z",
+    healthConsecutiveFailures: 0,
+  }));
+  const errors = [],
+    orders = [];
+  p.on("pageerror", (e) => {
+    errors.push(e);
+    console.log(e.message);
+  });
+  p.on("dialog", (d) => d.accept());
+  let connection = { id: 1, slug: "example-0", name: "连接测试", url: "https://example.org",
+    status: "PARTIAL", manual: false, autoStatus: "PARTIAL", autoHealthStatus: "UP", probeSummary: "节点探测样本" };
+  await p.route("**/*", (route) => {
+    const req = route.request(),
+      path = new URL(req.url()).pathname,
+      method = req.method();
+    if (!path.startsWith("/api/")) {
+      const file = ".edge-static" + (path === "/admin" ? "/admin.html" : path);
+      return existsSync(file) ? route.fulfill({ path: file }) : route.abort();
+    }
+    let data = {};
+    const site = sites.find((s) => path.split("/")[4] === String(s.id));
+    if (path.endsWith("/status")) data = { authenticated: true };
+    else if (path.endsWith("/dashboard"))
+      data = { categories, sites, tagGroups: [], settings: { siteName: "恩典导航" } };
+    else if (path === "/api/admin/mainland-access") {
+      const query = new URL(req.url()).searchParams;
+      data = { page: 1, nextAfter: null, items: query.has("q") ? [] : [connection] };
+    } else if (path === "/api/admin/mainland-access/1") {
+      const { status, healthStatus } = req.postDataJSON();
+      connection = { ...connection, ...(status ? { status: status === "AUTO" ? connection.autoStatus : status, manual: status !== "AUTO" } :
+        { manualHealthStatus: healthStatus === "AUTO" ? null : healthStatus }) };
+      data = connection;
+    }
+    else if (["/api/admin/comments", "/api/admin/suggestions"].includes(path)) data = { items: [], page: 1, nextCursor: null };
+    else if (path.endsWith("/reorder")) orders.push(req.postDataJSON().groups);
+    else if (path.endsWith("/check"))
+      data = {
+        success: true,
+        healthStatus: "UP",
+        healthCheckedAt: new Date().toISOString(),
+        healthConsecutiveFailures: 0,
+      };
+    else if (method === "PUT") Object.assign(site, req.postDataJSON());
+    else if (method === "POST" && path.endsWith("/sites"))
+      sites.push({ ...sites[0], ...req.postDataJSON(), id: 80, createdAt: "2026-02-01" });
+    else if (method === "DELETE" && req.url().includes("permanent")) sites.splice(sites.indexOf(site), 1);
+    else if (method === "DELETE") site.deletedAt = "2026-02-01";
+    else if (method === "PATCH") site.deletedAt = null;
+    return route.fulfill({ json: { ok: true, data } });
+  });
+  await p.goto("https://admin.test/admin");
+  const rows = p.locator(".ledger-scroll tbody tr"),
+    btn = (name) => p.getByRole("button", { name, exact: true }).first().click();
+  await rows.first().waitFor();
+  assert.equal(await rows.count(), 20);
+  assert.equal(await rows.first().locator("strong").innerText(), "圣经资源 46");
+  async function capture(name) {
+    if (process.env.TABLE_PREVIEW) await p.screenshot({ path: "data/hk/" + name + ".png" });
+  }
+  await capture("ledger");
+  const grip = p.getByRole("separator", { name: "网站名称列宽" });
+  assert.equal(await p.getByRole("separator").count(), 8);
+  const width = async () => Math.round((await rows.first().locator("td").first().boundingBox()).width);
+  const original = await width();
+  for (const delta of [-42, 90]) {
+    const box = await grip.boundingBox();
+    const before = await width();
+    await p.mouse.move(box.x + 4, box.y + 15);
+    await p.mouse.down();
+    await p.mouse.move(box.x + 4 + delta, box.y + 15, { steps: 5 });
+    await p.mouse.up();
+    assert.equal(await width(), before + delta);
+  }
+  await p.reload();
+  await rows.first().waitFor();
+  assert.equal(await width(), original + 48);
+  await grip.dblclick();
+  assert.equal(await width(), original);
+  await grip.press("ArrowRight");
+  await btn("恢复默认列宽");
+  assert.equal(await width(), original);
+  await p.setViewportSize({width:1550,height:900});
+  for (const handle of await p.getByRole("separator").all()) {
+    const cell=handle.locator("..");
+    const start=(await cell.boundingBox()).width;
+    await handle.press((await handle.getAttribute("aria-label"))==="操作列宽"?"ArrowLeft":"ArrowRight");
+    assert(Math.abs((await cell.boundingBox()).width-start-8)<1);
+    await btn("恢复默认列宽");
+  }
+  await p.setViewportSize({width:1229,height:900});
+  await p.getByLabel("搜索网站").fill("ENGLish 45");
+  await p.getByLabel("全部分类").selectOption("2");
+  await p.getByLabel("编辑推荐").selectOption("true");
+  assert.equal(await rows.count(), 1);
+  await btn("重置");
+  await btn("推荐");
+  assert.equal(await rows.first().locator("strong").innerText(), "圣经资源 45");
+  await btn("重置");
+  await btn("最后一页");
+  assert.equal(await rows.count(), 7);
+  await btn("第一页");
+  await btn("下一页");
+  await p.locator(".ledger-scroll").evaluate((el) => (el.scrollTop = 150));
+  await rows.nth(4).getByText("编辑").click();
+  await p.getByLabel("中文名称 *").fill("更新后的名称");
+  await btn("保存网站");
+  await p.getByText("更新后的名称").waitFor();
+  assert.equal(await p.locator(".ledger-scroll").evaluate((el) => el.scrollTop), 150);
+  await btn("探测");
+  await rows.first().getByText("在线", { exact: true }).waitFor();
+  await btn("排序管理");
+  assert.equal(await p.locator(".admin-site-row").count(), 47);
+  await btn("下移 圣经资源 0");
+  await p.waitForFunction(() => document.body.textContent.includes("网站顺序已保存"));
+  assert.equal(orders[0][0].siteIds[0], 2);
+  await p.locator("[data-move-site]").first().selectOption("2");
+  await p.locator(".site-column-list").last().locator("article").waitFor();
+  assert.equal(orders[1].length, 2);
+  const handles = p.locator(".site-column-list").first().locator(".drag-handle");
+  await handles.first().dragTo(handles.nth(2), { steps: 12 });
+  await p.waitForTimeout(300);
+  assert.equal(orders.length, 3);
+  await btn("返回列表");
+  await p.getByText("更新后的名称").waitFor();
+  await btn("更多");
+  await btn("移入回收站");
+  await p.getByRole("button", { name: /回收站 1/ }).click();
+  await btn("恢复");
+  await p.getByRole("button", { name: /全部网站 47/ }).click();
+  await btn("更多");
+  await btn("移入回收站");
+  await p.getByRole("button", { name: /回收站 1/ }).click();
+  await btn("永久删除");
+  await p.getByText("没有符合条件的网站").waitFor();
+  await p.getByRole("button", { name: /全部网站 46/ }).click();
+  await btn("新增网站");
+  for (const [field, value] of [
+    ["中文名称 *", "测试新站"],
+    ["官方网址 *", "https://example.org"],
+    ["一句话简介 *", "简介"],
+    ["详细介绍 *", "介绍"],
+  ])
+    await p.getByLabel(field).fill(value);
+  await btn("保存网站");
+  await p.getByText("测试新站").waitFor();
+  await p.setViewportSize({ width: 390, height: 844 });
+  await capture("mobile-ledger");
+  await btn("筛选");
+  await p.getByLabel("排序方式").selectOption("name:asc");
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await p.getByLabel("每页条数").selectOption("50");
+  assert.equal(await rows.count(), 47);
+  await btn("连接状态");
+  const table = p.getByRole("table", { name: "网站连接状态" });
+  await table.getByText("连接测试").waitFor();
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
+  assert.equal(await table.getByText("节点探测样本").isVisible(), false);
+  await table.getByText("探测详情").click();
+  await table.getByText("节点探测样本").waitFor();
+  await table.getByLabel("连接测试的网站在线状态").selectOption("DOWN");
+  await btn("保存在线状态");
+  await table.getByText("不可用 · 人工").waitFor();
+  await table.getByLabel("连接测试的大陆直连状态").selectOption("INACCESSIBLE");
+  await btn("保存大陆直连状态");
+  await table.getByText(/不可直连 · 人工/).waitFor();
+  await table.getByLabel("连接测试的大陆直连状态").selectOption("AUTO");
+  await btn("保存大陆直连状态");
+  await table.getByText(/部分直连 · 自动/).waitFor();
+  await p.getByLabel("按网站名称或网址搜索").fill("missing");
+  await btn("搜索");
+  await p.getByText("没有找到符合条件的网站。").waitFor();
+  await btn("内容审核");
+  await p.getByText("暂无待审核留言。").waitFor();
+  await btn("已公开");
+  await p.getByText("暂无已公开留言。").waitFor();
+  await btn("投稿审核");
+  await p.getByText("暂无待审核投稿。").waitFor();
+  await btn("已采纳");
+  await p.getByText("暂无已采纳投稿。").waitFor();
+  await btn("留言审核");
+  await p.getByText("暂无待审核留言。").waitFor();
+  assert.deepEqual(errors, []);
+  console.log("Admin table checks passed");
+} finally {
+  await browser.close();
+}

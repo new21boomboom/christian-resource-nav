@@ -115,7 +115,7 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
     <div className="modal-layer" role="dialog" aria-modal="true" aria-label={site ? "编辑网站" : "新增网站"}>
       <button className="modal-backdrop" type="button" onClick={onClose} aria-label="关闭" />
       <form className="site-form-modal" onSubmit={submit}>
-        <header><div><span>SITE EDITOR</span><h2>{site ? "编辑网站" : "新增网站"}</h2></div><button type="button" onClick={onClose}><X /></button></header>
+        <header><div><span>SITE EDITOR</span><h2>{site ? "编辑网站" : "新增网站"}</h2></div><button type="button" aria-label="关闭网站编辑" onClick={onClose}><X /></button></header>
         <div className="form-scroll">
           <div className="form-grid two">
             <label><span>中文名称 *</span><input value={form.nameZh} onChange={(event) => set("nameZh", event.target.value)} required /></label>
@@ -132,10 +132,7 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
               const categoryId = Number(event.target.value);
               setForm((current) => ({ ...current, categoryId, extraCategoryIds: current.extraCategoryIds.filter((id) => id !== categoryId) }));
             }}>{categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}</select></label>
-            <label><span>大陆能否访问</span><select value={form.mainlandAccessStatus} onChange={(event) => set("mainlandAccessStatus", event.target.value as MainlandAccessStatus)}>{Object.entries(mainlandAccessLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
-          </div>
-          <div className="form-grid two">
-            <label><span>大陆访问说明</span><input value={form.mainlandAccessNote} onChange={(event) => set("mainlandAccessNote", event.target.value)} placeholder="例如：首页可打开，视频未验证" /></label>
+            <label><span>可否直连</span><select value={form.mainlandAccessStatus} onChange={(event) => set("mainlandAccessStatus", event.target.value as MainlandAccessStatus)}>{Object.entries(mainlandAccessLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></label>
           </div>
           <fieldset className="extra-category-picker">
             <legend>其他分类（可多选）</legend>

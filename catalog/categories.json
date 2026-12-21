@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "name": "圣经与查经",
+    "icon": "BookOpen",
+    "color": "#35b8ca",
+    "description": "在线圣经、原文工具、注释与研经资源",
+    "enabled": true,
+    "position": 0
+  },
+  {
+    "id": 2,
+    "name": "在线学习",
+    "icon": "GraduationCap",
+    "color": "#8b79e8",
+    "description": "圣经课程、神学教育、电子书与教会历史资料",
+    "enabled": true,
+    "position": 3
+  },
+  {
+    "id": 3,
+    "name": "教会与机构",
+    "icon": "Church",
+    "color": "#f48b62",
+    "description": "教会、宗派、宣教和跨机构资源",
+    "enabled": true,
+    "position": 5
+  },
+  {
+    "id": 4,
+    "name": "神学院校",
+    "icon": "Library",
+    "color": "#e0aa38",
+    "description": "神学院、大学神学系与院校相关资源",
+    "enabled": true,
+    "position": 6
+  },
+  {
+    "id": 5,
+    "name": "APP与软件",
+    "icon": "Smartphone",
+    "color": "#59b978",
+    "description": "圣经APP、桌面软件和在线工具",
+    "enabled": true,
+    "position": 1
+  },
+  {
+    "id": 6,
+    "name": "媒体与社区",
+    "icon": "Radio",
+    "color": "#e76f9f",
+    "description": "新闻、电视、播客和交流社区",
+    "enabled": true,
+    "position": 4
+  },
+  {
+    "id": 7,
+    "name": "赞美诗歌",
+    "icon": "Music",
+    "color": "#bf6aa7",
+    "description": "赞美敬拜、诗歌目录与会众歌唱资源",
+    "enabled": true,
+    "position": 2
+  }
+]

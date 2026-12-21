@@ -2,7 +2,7 @@
 
 **在线演示**：[恩典导航 · gracemap.link](https://gracemap.link/)
 
-本仓库是「爱之家」的 Next.js + SQLite 自托管版，提供 Windows 本机和家庭局域网启动脚本。在线演示「恩典导航」运行在 Cloudflare Workers 上，资源数量、界面和后台功能会随线上版本更新。
+本仓库提供「爱之家」的 Next.js + SQLite 本地版和「恩典导航」的 Vite 静态前台、Node.js + SQLite VPS 服务，以及可选的 Cloudflare Workers 支持。在线演示运行在香港 VPS 上。
 
 ![爱之家本机首页截图](docs/aifamily-homepage.webp)
 
@@ -22,11 +22,11 @@
 - 七个默认分类（含赞美诗歌）、分组标签、访问状态、搜索和排序。
 - 筛选条件保存在 URL 中，可以刷新和分享。
 - 每个资源有独立详情页，再跳转到官方网站。
-- 约 20 条真实初始资源；访问状态默认“尚未测试”，避免猜测。
+- 本地版提供初始资源；VPS/Workers 静态版使用仓库中的目录种子。演示站的线上内容和探测结果会单独更新。
 - 单管理员后台，首次启动创建账号，不开放注册。
 - 网站、分类、标签组和标签的增删改查。资源可设置主分类和多个其他分类，并可填写 Google Play、App Store 链接。
 - 分类、标签和网站拖拽排序，网站可跨分类移动。
-- 回收站、推荐/发布状态、Logo上传。
+- 回收站、表格搜索与筛选、推荐/发布状态，以及网站 Logo 和资源配图上传。
 - 启用本地后台探测进程后，每小时检查已发布且可见的网站。管理后台也可以手动探测单个网站，大陆直连状态由管理员填写。
 - JSON 导入导出，以及本地文件备份脚本。
 - `/api/v1` 公开版本化 API 和 OpenAPI 说明，为未来 APP 复用。
@@ -212,16 +212,13 @@ npx playwright install chromium
 
 浏览器测试使用独立的 `data/e2e` 数据，不会修改正常使用的 `data/navigation.db`。
 
-## 将来部署或开发 APP
+## 部署
 
-当前网页、后台和 API 在同一个 Next.js 项目中，但页面只通过版本化 API 使用业务数据。未来迁移时可以：
+- **Windows 本地或局域网**：使用上面的启动脚本。
+- **Linux VPS**：参阅 [VPS 部署示例](vps/README.md)。Vite 构建静态前台，Nginx 提供公开页面，Node.js 提供 API，SQLite 持久化。
+- **Cloudflare Workers**：从 `wrangler.*.jsonc.example` 复制所需配置为 `wrangler.<用途>.local.jsonc`，填写自己的 D1、R2、队列及域名绑定，部署时显式传 `--config`。示例不绑定演示站。
 
-1. 将 SQLite 仓储实现替换为 PostgreSQL。
-2. 保持 `/api/v1` 响应结构不变。
-3. 让 iOS、Android 或跨平台 APP 直接复用同一 API。
-4. 公网部署时增加 HTTPS、反向代理、持续备份和更严格的后台访问策略。
-
-本仓库提供公开目录和单管理员后台。
+前端和第三方应用应使用 `/api/v1`，不要直接访问 SQLite。
 
 ## 开源许可证
 

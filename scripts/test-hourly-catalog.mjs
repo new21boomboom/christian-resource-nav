@@ -1,0 +1,88 @@
+import { catalogAssets } from "./catalog-assets.mjs";
+import { createServer } from "vite";
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { buildCatalogDatabase } from "./static-catalog.mjs";
+import assert from "node:assert/strict";
+delete process.env.AIFAMILY_RUNTIME;
+const api = await createServer({
+  server: { middlewareMode: true },
+  appType: "custom",
+  resolve: { alias: { "server-only": resolve("edge/server-only.ts") } },
+});
+const db = await buildCatalogDatabase();
+globalThis.__christianNavDb = db;
+try {
+  const { catalogPages, publishCatalog, serveCatalog } = await api.ssrLoadModule("/edge/hourly-catalog.ts");
+  const { renderPage } = await api.ssrLoadModule("/edge/render.tsx");
+  const manifest = JSON.parse(await readFile(".edge-static/.vite/manifest.json", "utf8"))["edge/browser.tsx"];
+  const catalog = await catalogAssets(manifest);
+  const { listSiteCards } = await api.ssrLoadModule("/src/lib/repositories/catalog.ts");
+  const objects = new Map();
+  const env = {
+    VERSION: { id: "test" },
+    ASSETS: { fetch: async (url) => {
+      const path = new URL(url).pathname;
+      return new Response(await readFile(".edge-static" + (path === "/" ? "/index.html" : path)));
+    } },
+    UPLOADS: {
+      put: async (key, html, options) => objects.set(key, { html, ...options }),
+      get: async (key) => {
+        const obj = objects.get(key);
+        return (
+          obj && { body: new Response(obj.html).body, httpEtag: '"ok"', customMetadata: obj.customMetadata }
+        );
+      },
+    },
+  };
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
+  db.exec(
+    "UPDATE sites SET featured=1-featured, health_status=CASE WHEN id%2=0 THEN 'UP' ELSE 'DOWN' END, health_checked_at='2026-12-18T23:19:19.000Z', health_last_success_at='2026-12-17T14:09:40.000Z'",
+  );
+  assert.equal(new Set(catalogPages.map((p) => p.minute)).size, 24);
+  for (const page of catalogPages) {
+    const time = new Date(Date.now() + 3600000);
+    time.setUTCMinutes(page.minute, 0, 0);
+    await publishCatalog({ scheduledTime: time.getTime() }, env);
+    const obj = objects.get(page.key);
+    const { initial: data } = JSON.parse(await readFile(".edge-static" + page.template, "utf8"));
+    const { items } = await listSiteCards({ categorySnapshot: Boolean(page.categoryId), categoryId: page.categoryId || undefined, sort: "curated",
+      locale: page.locale === "zh-Hans" ? undefined : page.locale, pageSize: page.categoryId ? 100 : 24 });
+    if (page.categoryId) {
+      data.page.sites = items;
+      assert.doesNotMatch(obj.html, /id="page-data"|<script[^>]+src=/);
+    } else data.snapshot.results.sites = items;
+    assert.doesNotMatch(obj.html, /rel="stylesheet"/);
+    const expected = renderPage(data, manifest.file, manifest.css, catalog);
+    if (obj.html !== expected) {
+      let i = 0;
+      while (obj.html[i] === expected[i]) i++;
+      throw new Error(
+        page.path + " mismatch " + obj.html.slice(i - 50, i + 130) + " vs " + expected.slice(i - 50, i + 130),
+      );
+    }
+    const r = await serveCatalog(
+      new Request("https://gracemap.link" + page.path),
+      env,
+      { waitUntil() {} },
+      page,
+    );
+    assert.equal((await r.text()) === expected, true);
+    assert.ok(r.headers.get("X-Catalog-Generated"));
+  }
+  const home = catalogPages[0];
+  const previous = objects.get(home.key);
+  const time = new Date(Date.now() + 3600000);
+  time.setUTCMinutes(home.minute, 0, 0);
+  db.exec("UPDATE sites SET published=0");
+  await assert.rejects(publishCatalog({ scheduledTime: time.getTime() }, env), /Unexpected catalog size/);
+  assert.equal(objects.get(home.key), previous);
+  env.VERSION.id = "next-deploy";
+  const fallback = await serveCatalog(new Request("https://gracemap.link/"), env, { waitUntil() {} }, home);
+  assert.equal(fallback.headers.has("X-Catalog-Generated"), false);
+  assert.ok((await fallback.text()) === await readFile(".edge-static/index.html", "utf8"));
+  console.log("All 24 snapshots match React. Incomplete refreshes and version changes fall back safely.");
+} finally {
+  db.close();
+  await api.close();
+}

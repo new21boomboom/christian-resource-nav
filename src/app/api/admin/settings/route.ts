@@ -5,12 +5,12 @@ import { getSettings } from "@/lib/repositories/catalog";
 import { settingsInputSchema } from "@/lib/validation";
 
 export async function GET(request: Request) {
-  return adminRoute(request, () => ok(getSettings()));
+  return adminRoute(request, async () => ok(await getSettings()));
 }
 
 export async function PUT(request: Request) {
   return adminRoute(request, async () => {
     const input = settingsInputSchema.parse(await parseJson(request));
-    return ok(updateSettings({ ...input, logoPath: input.logoPath ?? null }));
+    return ok(await updateSettings({ ...input, logoPath: input.logoPath ?? null }));
   }, { mutate: true });
 }

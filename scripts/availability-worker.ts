@@ -16,10 +16,7 @@ async function runChecks() {
       try {
         const result = await checkSiteAvailability(id, "AUTO");
         if (result.success) succeeded++;
-        else {
-          failed++;
-          console.warn(`Site ${id}: ${result.errorMessage ?? `HTTP ${result.httpStatus}`}`);
-        }
+        else failed++;
       } catch (error) {
         if (error instanceof ApiError && [404, 409].includes(error.status)) skipped++;
         else { errors++; console.error(`Site ${id}: failed to store probe result`, error); }

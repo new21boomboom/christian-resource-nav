@@ -1,0 +1,9 @@
+-- Add Chinese Christian Mission Hong Kong to Churches and Organizations.
+INSERT INTO sites (id, slug, name_zh, name_original, url, short_description, description, logo_path, image_path, category_id, position, availability_status, mainland_access_status, featured, published, created_at, updated_at)
+SELECT 182, 'chinese-christian-mission-hong-kong', '香港中信', 'Chinese Christian Mission (Hong Kong)', 'https://www.ccmhk.org.hk/', '中国信徒布道会香港分会，提供《中信》月刊、《传书》季刊及华语福音与栽培资源。', '香港中信是中国信徒布道会香港分会。官网可查阅《中信》月刊、《传书》季刊、福音小册和宣教资讯，也可了解机构的[信仰立场](https://www.ccmhk.org.hk/content/view?id=54)。', '/site-logos/chinese-christian-mission-hong-kong.png', '/site-images/chinese-christian-mission-hong-kong.webp', c.id, 42, 'UNTESTED', 'UNTESTED', 0, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP FROM categories c WHERE c.id = 3
+ON CONFLICT (slug) DO NOTHING;
+INSERT OR IGNORE INTO site_tags (site_id, tag_id) SELECT sites.id, tags.id FROM sites JOIN tags ON tags.id IN (1, 7, 12, 16, 17) WHERE sites.slug = 'chinese-christian-mission-hong-kong';
+INSERT INTO site_translations (slug, locale, display_name, short_description, description) VALUES
+('chinese-christian-mission-hong-kong', 'zh-Hant', '香港中信', '中國信徒佈道會香港分會，提供《中信》月刊、《傳書》季刊及華語福音與栽培資源。', '香港中信是中國信徒佈道會香港分會。官網可查閱《中信》月刊、《傳書》季刊、福音小冊和宣教資訊，也可了解機構的[信仰立場](https://www.ccmhk.org.hk/content/view?id=54)。'),
+('chinese-christian-mission-hong-kong', 'en', 'Chinese Christian Mission (Hong Kong)', 'Chinese-language magazines, evangelism materials and discipleship resources from CCM Hong Kong.', 'The Hong Kong branch of Chinese Christian Mission provides its monthly and quarterly magazines, gospel booklets and missions updates. See its [statement of faith](https://www.ccmhk.org.hk/content/view?id=54).')
+ON CONFLICT (slug, locale) DO UPDATE SET display_name=excluded.display_name, short_description=excluded.short_description, description=excluded.description;

@@ -8,8 +8,32 @@ export const availabilityStatuses = [
 
 export type AvailabilityStatus = (typeof availabilityStatuses)[number];
 export type SiteAvailabilityFilter = AvailabilityStatus | "OTHER";
-export const mainlandAccessStatuses = ["ACCESSIBLE", "INACCESSIBLE", "UNTESTED"] as const;
+export const mainlandAccessStatuses = ["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "UNTESTED"] as const;
 export type MainlandAccessStatus = (typeof mainlandAccessStatuses)[number];
+export interface MainlandAccessEntry {
+  id: number;
+  slug: string;
+  name: string;
+  url: string;
+  status: MainlandAccessStatus;
+  checkedAt: string | null;
+  manual: number;
+  autoStatus: MainlandAccessStatus | null;
+  autoCheckedAt: string | null;
+  probeSummary: string | null;
+  probeCheckedAt: string | null;
+  autoHealthStatus: HealthStatus;
+  autoHealthCheckedAt: string | null;
+  manualHealthStatus: "UP" | "DOWN" | null;
+  manualHealthCheckedAt: string | null;
+}
+export interface FeaturedEntry {
+  id: number;
+  slug: string;
+  name: string;
+  url: string;
+  featured: boolean;
+}
 export type MainlandAccessFilter = MainlandAccessStatus | "OTHER";
 export type HealthStatus = "UNKNOWN" | "UP" | "DOWN";
 export type CheckTrigger = "AUTO" | "MANUAL";
@@ -55,6 +79,8 @@ export interface TagGroup {
 }
 
 export interface SiteSummary {
+  /** Only returned when a non-default language is explicitly requested. */
+  displayName?: string;
   id: number;
   slug: string;
   nameZh: string;
@@ -84,6 +110,14 @@ export interface SiteSummary {
   createdAt: string;
   updatedAt: string;
 }
+
+export type SiteCardData = Partial<Pick<SiteSummary, "createdAt">> & Pick<SiteSummary,
+  "id" | "slug" | "nameZh" | "nameOriginal" | "displayName" | "shortDescription" | "logoPath" | "featured" |
+  "healthStatus" | "healthCheckedAt" | "healthLastSuccessAt" | "mainlandAccessStatus"
+> & {
+  categories: Array<Pick<Category, "id" | "name" | "color">>;
+  tags: Array<Pick<Tag, "id" | "name">>;
+};
 
 export interface SiteDetail extends SiteSummary {
   description: string;
