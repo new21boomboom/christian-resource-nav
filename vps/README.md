@@ -18,6 +18,11 @@
 - 使用 Debian 的 libnginx-mod-http-brotli-static 和带 gzip_static 的 Nginx。先备份生效配置、web、server.cjs 和 pages。执行 npm run vps:build，核对 Applied live ranking 的数量、三个语言版本和 24 页测试；出现 Using local catalog order 或数量不符时停止发布。
 - 在同文件系统暂存完整 web，保留旧指纹资源。一次性发布整个 .edge-static（包括 site-logos/card-v1、_detail、.br 和 .gz），不可仅覆盖单个 HTML。替换原文时必须同步替换或移除旧压缩文件。卡片压缩规则改变时同时更新客户端、生成器和 Nginx 中的 card-v1 版本号。
 - 同步 data/hk/server.cjs 和 vps/production.conf（生效文件 /etc/nginx/sites-enabled/gracemap-main），nginx -t 后平滑重载。通过 systemctl start gracemap-publish.service 串行重建三语快照，不要同时从命令行运行 publish。核对三种编码解压结果、指纹资源 immutable、管理与 API 缓存头和定时器状态。若常驻 API 代码也有变化，另安排重启 gracemap-serve。
+## 详情页与静态发布
+- VPS 的三语详情页按请求读取公开资源，与详情 API 复用同一查询。只缓存各语言 `_detail/fallback.html` 中的前端资源引用。更新详情前端时同步发布三份模板、对应的指纹资源和服务端程序，重启 `gracemap-serve` 以加载新引用。不要用本地资源快照覆盖线上目录。
+- 管理后台触发的 `publish-catalog` 只更新首页和分类页。每小时的 `publish` 还会更新关于本站、信仰声明和投稿。两者都不写资源详情页，不需要给常驻服务增加模板目录的写权限。
+- 在仓库根目录执行 `npm run vps:build` 后运行 `node scripts/test-live-detail.mjs`，使用临时 SQLite 数据库验证三语首屏、初始化数据、API、图片顺序和下架行为。
+
 ## 备份范围
 - 管理后台 ZIP 备份包含 `backup.json`、`uploads/`，以及数据库当前引用的 `site-images/` 和 `site-logos/` 静态图片；导入时一并恢复这些图片，旧版 JSON 和仅含 `uploads/` 的 ZIP 保持兼容。
 - 每日系统备份包含 SQLite、`uploads/`、`site-images/` 和 `site-logos/`。管理员账号、会话密钥和 Globalping 密钥不在 ZIP 中，必须另行安全保管。

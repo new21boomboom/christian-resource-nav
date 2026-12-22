@@ -1,12 +1,12 @@
 import { createServer } from "node:http";
-import { readFile, mkdir, open, rename, rm, writeFile } from "node:fs/promises";
+import { readFile, mkdir, open, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { publishHtml } from "./compress.mjs";
 import { openDb, jobQueue } from "./sqlite.mjs";
 import worker from "../edge/worker";
-import { publishCatalog, catalogPages } from "../edge/hourly-catalog";
+import { catalogPages } from "../edge/hourly-catalog";
 import { probeWebsite } from "../src/lib/availability";
 import { getCategories, getPublicSiteJson, getSettings, getTagGroups, listSiteCards } from "../src/lib/repositories/catalog";
 import { defaultLocale, locales } from "../src/lib/i18n/locales";
@@ -31,7 +31,9 @@ if (!existsSync(file)) throw Error("Database not provisioned");
 const { db, DB } = openDb(file);
 const pages = new Map(catalogPages.map(page => [page.key, page]));
 const queue = jobQueue(db);
+const detailAssets = new Map();
 const env = {
+  renderDetail,
   AIFAMILY_READ_ONLY: process.env.AIFAMILY_READ_ONLY,
   DB, PROBES:queue, onlineProbe:probeWebsite, PROBE_BLOCKED_HOSTS:"hk.gracemap.link",
   GLOBALPING_TOKEN: process.env.GLOBALPING_TOKEN,
@@ -105,7 +107,27 @@ async function writePublished(path, html) {
   await publishHtml(path, html);
 }
 
-async function publishAll() {
+async function renderDetail(slug, locale, head) {
+  const translated = locale === defaultLocale ? undefined : locale;
+  const json = await getPublicSiteJson(slug, translated);
+  if (!json) return null;
+  if (head) return "";
+
+  // Cache only the release's asset references. Never read a resource snapshot.
+  let assets = detailAssets.get(locale);
+  if (!assets) {
+    const template = resolve("web", "_detail", translated?.toLowerCase() ?? "", "fallback.html");
+    assets = pageAssets(await readFile(template, "utf8"));
+    if (!assets.script || !assets.styles.length) throw Error("Missing detail assets");
+    detailAssets.set(locale, assets);
+  }
+  const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
+  const snapshot = { settings, categories, tagGroups: [], results: { requestKey: "", sites: [], total: 0, page: 1, error: "" } };
+  return renderPage({ locale, snapshot, page: { kind: "detail", live: true, site: JSON.parse(json) } },
+    assets.script, assets.styles, { preload: assets.preload, home: "", category: "", script: "" });
+}
+
+async function publishAll(catalogOnly) {
   return withPublishLock(async () => {
     await inRequest(new Request(origin), env, async () => {
       const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
@@ -119,10 +141,6 @@ async function publishAll() {
         const assets = pageAssets(homeSource);
         const list = { sort: "curated", pageSize: 24, locale: translated };
         const first = await listSiteCards(list);
-        const allSites = [...first.items];
-        for (let page = 2; page <= first.totalPages; page++) {
-          allSites.push(...(await listSiteCards({ ...list, page })).items);
-        }
         const requestKey = homeSiteListParams(new URLSearchParams(), locale).toString();
         const snapshot = { settings, categories, tagGroups, results: { requestKey, sites: first.items, total: first.total, page: 1, error: "" } };
         const catalog = { preload: assets.preload, home: assets.style, category: assets.style, script: assets.inlineScript };
@@ -148,16 +166,8 @@ async function publishAll() {
           await writePublished(resolve(outputRoot, path.slice(1) + ".html"), categoryPublished);
         }
 
-        for (const site of allSites) {
-          const json = await getPublicSiteJson(site.slug, translated);
-          if (!json) continue;
-          const sourcePath = resolve("web", "_detail", base, `site-${site.slug}.html`);
-          const source = await readFile(sourcePath, "utf8");
-          const detailAssets = pageAssets(source);
-          const initial = pageData(source);
-          const detailHtml = renderPage({ ...initial, locale, snapshot: { ...initial.snapshot, settings, categories, tagGroups }, page: { kind: "detail", site: JSON.parse(json) } }, detailAssets.script, detailAssets.styles, { preload: detailAssets.preload, home: detailAssets.style, category: detailAssets.style, script: detailAssets.inlineScript });
-          await writePublished(sourcePath, detailHtml);
-        }
+        // Children of the API service can write pages but not the web release.
+        if (catalogOnly) continue;
 
         for (const [pageName, pageKind] of [["about", "about"], ["faith-statement", "faith-statement"], ["submit", "submit"]]) {
           const sourcePath = resolve("web", base, `${pageName}.html`);
@@ -176,8 +186,11 @@ async function publishAll() {
 function schedulePublish() {
   clearTimeout(publishTimer);
   publishTimer = setTimeout(() => {
-    const child = spawn(process.execPath, [process.argv[1], "publish"], { detached: true, stdio: "ignore", env: process.env });
-    child.unref();
+    const child = spawn(process.execPath, [process.argv[1], "publish-catalog"], { stdio: ["ignore", "ignore", "inherit"] });
+    child.on("error", error => console.error("Catalog publish failed", error));
+    child.on("exit", (code, signal) => {
+      if (code !== 0) console.error("Catalog publish failed", code, signal);
+    });
   }, 1500);
 }
 const store = new Map();
@@ -197,8 +210,8 @@ globalThis.caches = {default:{
 }};
 const command=process.argv[2];
 async function main() {
-  if(command==="publish") {
-    await publishAll();
+  if(command==="publish" || command==="publish-catalog") {
+    if (!await publishAll(command==="publish-catalog")) console.warn("Publish skipped: another publish holds the lock");
     return;
   }
   if(command==="probe-check") {

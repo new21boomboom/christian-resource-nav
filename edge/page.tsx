@@ -45,6 +45,7 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
   const search = useSearchParams();
   const returnTo = catalogReturn(search.get("from"), locale);
   const isDetail = page.kind === "detail" || page.kind === "detail-fallback";
+  const liveDetail = page.kind === "detail" && page.live;
 
   useEffect(() => {
     if (!isDetail) return;
@@ -66,7 +67,7 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
         if (!signal.aborted && !loaded) setError("读取数据失败");
       }).finally(() => { pending = false; });
     }
-    refresh();
+    if (!liveDetail) refresh();
     const onShow = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
     const unsubscribe = subscribeToHealthChanges(refresh, 5 * 60_000);
     window.addEventListener("pageshow", onShow);
@@ -75,7 +76,7 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
       unsubscribe();
       controller.abort();
     };
-  }, [isDetail, page.kind, locale]);
+  }, [isDetail, page.kind, liveDetail, locale]);
 
   useEffect(() => { if (isDetail && site) document.title = resourcePageTitle(site, brandName(settings.siteName, locale)); }, [isDetail, site, settings.siteName, locale]);
 

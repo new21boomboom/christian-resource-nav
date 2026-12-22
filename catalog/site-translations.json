@@ -3059,18 +3059,6 @@
       "description": "Scripture Union Taiwan publishes [Bible reading materials](https://www.su101.net/readonline), [family devotionals](https://www.su101.net/family-altar), and resources for children. Its website also shares ministry news and podcasts. Some publications offer previews or require a subscription."
     }
   },
-  "pct-new-eyes": {
-    "zh-Hant": {
-      "name": "新眼光讀經",
-      "shortDescription": "台灣基督長老教會的讀經資源，提供每日和每週靈修及手機 App。",
-      "description": "台灣基督長老教會總會提供[每日新眼光](https://www.pct.org.tw/neweyes_daily.aspx)和[每週新眼光](https://www.pct.org.tw/neweyes_weekly.aspx)，收錄經文、釋義、默想和禱告。讀經材料由台灣教會公報社提供。也可下載「新眼光讀經 Plus」在手機上閱讀。"
-    },
-    "en": {
-      "name": "Reading the Bible with New Eyes",
-      "shortDescription": "Daily and weekly Chinese Bible devotionals from the Presbyterian Church in Taiwan.",
-      "description": "The Presbyterian Church in Taiwan offers [daily](https://www.pct.org.tw/neweyes_daily.aspx) and [weekly](https://www.pct.org.tw/neweyes_weekly.aspx) readings with Scripture, commentary, reflection and prayer. The Taiwan Church Press provides the materials. The New Eyes Plus mobile app is also available."
-    }
-  },
   "afcspace": {
     "zh-Hant": {
       "name": "使者書房",
@@ -3105,6 +3093,18 @@
       "name": "China Grace Mission",
       "shortDescription": "Chinese Bible studies, resources on salvation and doctrine, and illustrated guides.",
       "description": "China Grace Mission collects Chinese Bible study materials on salvation, difficult Bible passages, and doctrine, along with illustrated guides, Bible stories for children, and Mandarin audio recordings."
+    }
+  },
+  "presbyterian-church-in-taiwan": {
+    "zh-Hant": {
+      "name": "台灣基督長老教會總會",
+      "shortDescription": "介紹台灣基督長老教會的歷史與事工，提供總會消息和教會查詢。",
+      "description": "台灣基督長老教會總會官網介紹教會的歷史、傳道、教育及社會服務，也發布總會與各項事工的消息。可透過官網的[找教會](https://www.pct.org.tw/look4church.aspx)查詢各地堂會。"
+    },
+    "en": {
+      "name": "The Presbyterian Church in Taiwan",
+      "shortDescription": "The General Assembly website offers news, ministry information, and a church directory.",
+      "description": "The official website of the General Assembly of the Presbyterian Church in Taiwan introduces the church’s history, mission, education, and social services. Its [church directory](https://www.pct.org.tw/look4church.aspx) helps visitors find local congregations."
     }
   }
 }
