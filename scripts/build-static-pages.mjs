@@ -8,6 +8,7 @@ import { catalogAssets } from "./catalog-assets.mjs";
 import { catalogTemplate } from "./catalog-template.mjs";
 
 const out = new URL("../.edge-static/", import.meta.url);
+const analytics = process.argv.includes("--analytics");
 const manifest = JSON.parse(await readFile(new URL(".vite/manifest.json", out), "utf8"));
 const bundle = manifest["edge/browser.tsx"];
 if (!bundle?.isEntry) throw new Error("Missing static browser entry bundle");
@@ -76,9 +77,9 @@ try {
     await mkdir(new URL(detailDir, out), { recursive: true });
     if (segment) await mkdir(new URL(base, out), { recursive: true });
     async function save(file, page, data = smallSnapshot) {
-      const html = renderPage({ page, snapshot: data, locale }, bundle.file, bundle.css ?? [], catalog);
+      const html = renderPage({ page, snapshot: data, locale, analytics }, bundle.file, bundle.css ?? [], catalog);
       if (page.kind === "home" || page.kind === "category") {
-        const template = catalogTemplate(html, { page, snapshot: data, locale }, page.sites ?? entries, renderCard);
+        const template = catalogTemplate(html, { page, snapshot: data, locale, analytics }, page.sites ?? entries, renderCard);
         const content = JSON.stringify(template);
         if (snapshotHtml(template, page.sites ?? items) !== html) throw new Error("Snapshot differs from React: " + file);
         await writeFile(new URL(`${detailDir}catalog-${page.category?.id ?? 0}.json`, out), content);

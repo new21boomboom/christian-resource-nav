@@ -79,7 +79,7 @@ function MainlandConnectivity() {
   );
 }
 
-export function AboutContent({ settings }: { settings: SiteSettings }) {
+export function AboutContent({ settings, analytics }: { settings: SiteSettings; analytics?: boolean }) {
 
   const locale = useLocale();
   const t = usePublicText();
@@ -127,6 +127,11 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
           <a href="mailto:contact@gracemap.link">contact@gracemap.link</a>
         </section>
       </div>
+      {analytics && <p className="about-analytics-note">{{
+        "zh-Hans": "本站使用自建的访问统计，以了解资源的使用情况。访客数按天估算，无需追踪 Cookie。IP 地址仅在服务器上临时用于地区识别和每日去重，不保留原始 IP。",
+        "zh-Hant": "本站使用自建的瀏覽統計，以了解資源的使用情況。訪客數按日估算，無需追蹤 Cookie。IP 位址僅在伺服器上暫時用於地區識別及每日去重，不保留原始 IP。",
+        en: "We use first-party analytics to understand how resources are used. Daily visitor counts are estimates and require no tracking cookies. The server uses IP addresses briefly for approximate location and daily deduplication, and does not retain raw addresses.",
+      }[locale]}</p>}
     </main>
   );
 }

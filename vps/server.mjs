@@ -22,6 +22,10 @@ import { adminRoute } from "../src/lib/admin-route";
 import { archiveRequest } from "./backup-archive.mjs";
 import { ApiError, ok, readSmallJson } from "../src/lib/api";
 import { exportData, importData, validateBackupPayload } from "../src/lib/backup";
+import { getSession } from "../src/lib/auth";
+import { sessionCookieName } from "../src/lib/constants";
+import { normalizeIp, openAnalytics } from "./analytics.mjs";
+import { analyticsReport } from "./analytics-report.mjs";
 
 process.env.AIFAMILY_RUNTIME = "workers";
 const dir = process.env.DATA_DIR || "/var/lib/gracemap";
@@ -123,7 +127,7 @@ async function renderDetail(slug, locale, head) {
   }
   const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
   const snapshot = { settings, categories, tagGroups: [], results: { requestKey: "", sites: [], total: 0, page: 1, error: "" } };
-  return renderPage({ locale, snapshot, page: { kind: "detail", live: true, site: JSON.parse(json) } },
+  return renderPage({ locale, snapshot, analytics: true, page: { kind: "detail", live: true, site: JSON.parse(json) } },
     assets.script, assets.styles, { preload: assets.preload, home: "", category: "", script: "" });
 }
 
@@ -144,7 +148,7 @@ async function publishAll(catalogOnly) {
         const requestKey = homeSiteListParams(new URLSearchParams(), locale).toString();
         const snapshot = { settings, categories, tagGroups, results: { requestKey, sites: first.items, total: first.total, page: 1, error: "" } };
         const catalog = { preload: assets.preload, home: assets.style, category: assets.style, script: assets.inlineScript };
-        const homeHtml = renderPage({ locale, snapshot, page: { kind: "home" } }, assets.script, assets.styles, catalog);
+        const homeHtml = renderPage({ locale, snapshot, analytics: true, page: { kind: "home" } }, assets.script, assets.styles, catalog);
         const homeTemplate = catalogTemplate(homeHtml, { locale, snapshot, page: { kind: "home" } }, first.items, renderCard);
         const homePublished = snapshotHtml(homeTemplate, first.items);
         await writePublished(resolve(outputRoot, segment ? `${segment}.html` : "index.html"), homePublished);
@@ -160,7 +164,7 @@ async function publishAll(catalogOnly) {
           const categoryHtmlSource = await readFile(resolve("web", path.slice(1) + ".html"), "utf8");
           const categoryAssets = pageAssets(categoryHtmlSource);
           const categorySource = { settings, categories, tagGroups, results: { requestKey: "", sites: categorySites, total: categorySites.length, page: 1, error: "" } };
-          const categoryHtml = renderPage({ locale, snapshot: categorySource, page: { kind: "category", category, sites: categorySites } }, categoryAssets.script, categoryAssets.styles, { preload: categoryAssets.preload, home: categoryAssets.style, category: categoryAssets.style, script: categoryAssets.inlineScript });
+          const categoryHtml = renderPage({ locale, snapshot: categorySource, analytics: true, page: { kind: "category", category, sites: categorySites } }, categoryAssets.script, categoryAssets.styles, { preload: categoryAssets.preload, home: categoryAssets.style, category: categoryAssets.style, script: categoryAssets.inlineScript });
           const categoryTemplate = catalogTemplate(categoryHtml, { locale, snapshot: categorySource, page: { kind: "category", category, sites: categorySites } }, categorySites, renderCard);
           const categoryPublished = snapshotHtml(categoryTemplate, categorySites);
           await writePublished(resolve(outputRoot, path.slice(1) + ".html"), categoryPublished);
@@ -238,6 +242,44 @@ async function main() {
     return;
   }
   if(command!=="serve" || !process.env.SESSION_SECRET || !process.env.ADMIN_PASSWORD_PEPPER) throw Error("Missing service configuration");
+  let analytics;
+  let analyticsRetryAt = 0;
+  function getAnalytics() {
+    if (!analytics && Date.now() >= analyticsRetryAt) {
+      analyticsRetryAt = Date.now() + 60_000;
+      try { analytics = openAnalytics(dir, db); }
+      catch (error) { console.error("Could not open GraceMap analytics", error.code ?? error.name); }
+    }
+    return analytics;
+  }
+  function excludeAdmin(ip) {
+    try { getAnalytics()?.exclude(ip); }
+    catch (error) { console.error("Could not exclude admin from GraceMap analytics", error.code ?? error.name); }
+  }
+  async function collectAnalytics(request) {
+    const headers = { "Cache-Control": "no-store" };
+    const empty = status => new Response(null, { status, headers });
+    if (request.method !== "POST") return empty(405);
+    if (request.headers.get("origin") !== origin ||
+        (request.headers.get("sec-fetch-site") && request.headers.get("sec-fetch-site") !== "same-origin")) return empty(403);
+    if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) return empty(415);
+    if (request.headers.get("sec-gpc") === "1" || request.headers.get("dnt") === "1") return empty(204);
+    const store = getAnalytics();
+    if (!store) return empty(204);
+    const ip = normalizeIp(request.headers.get("cf-connecting-ip"));
+    try {
+      if (store.exclusionUntil(ip)) return empty(204);
+      const cookie = request.headers.get("cookie") ?? "";
+      if (cookie.split(";").some(value => value.trimStart().startsWith(sessionCookieName + "="))) {
+        const verified = await inRequest(request, env, async () => empty(await getSession() ? 204 : 401));
+        if (verified.ok) { excludeAdmin(ip); return empty(204); }
+      }
+      store.accept(ip, request.headers.get("user-agent") ?? "", await readSmallJson(request, 8192));
+    } catch (error) {
+      return empty(error instanceof ApiError ? error.status : 204);
+    }
+    return empty(204);
+  }
   createServer(async (req,res)=>{
     try {
       const url=new URL(req.url,origin);
@@ -245,18 +287,35 @@ async function main() {
       const write=!["GET","HEAD"].includes(req.method);
       if(write && req.headers.origin && req.headers.origin!==origin) {res.writeHead(403).end();return;}
       const headers=new Headers();
-      for(const name of ["cf-connecting-ip","cookie","content-type","content-length","origin","accept","user-agent"]) {
+      for(const name of ["cf-connecting-ip","cookie","content-type","content-length","origin","accept","user-agent","sec-fetch-site","sec-gpc","dnt"]) {
         if(req.headers[name]) headers.set(name,req.headers[name]);
       }
       const request=new Request(url,{headers,method:req.method,...(write?{body:req,duplex:"half"}:{})});
       const path = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
+      const collect = path === "/api/analytics/collect";
+      const analyticsRead = path === "/api/admin/analytics" || path === "/api/admin/analytics/resources";
       const archive = (req.method === "GET" && (path === "/api/admin/backup" || path === "/api/admin/export")) ||
         (req.method === "POST" && path === "/api/admin/import" && env.AIFAMILY_READ_ONLY !== "1");
-      const result = archive
+      const result = collect ? await collectAnalytics(request)
+        : analyticsRead ? await inRequest(request, env, () => adminRoute(request, () => {
+          if (request.method !== "GET") throw new ApiError(405, "METHOD_NOT_ALLOWED", "不支持此操作");
+          const store = getAnalytics();
+          if (!store) throw new ApiError(503, "ANALYTICS_UNAVAILABLE", "暂时无法读取访问统计");
+          const ip = normalizeIp(request.headers.get("cf-connecting-ip"));
+          excludeAdmin(ip);
+          const data = analyticsReport(store, url.searchParams, ip, path.endsWith("/resources"));
+          if (!data) throw new ApiError(400, "INVALID_RANGE", "请选择 90 天以内的有效日期范围");
+          return ok(data);
+        }))
+        : archive
         ? await inRequest(request, env, () => adminRoute(request, () => archiveRequest(request, dir, db,
           { ApiError, ok, readSmallJson, exportData, importData, validateBackupPayload }), { mutate: write }))
         : await worker.fetch(request,env,{waitUntil:p=>p.catch(console.error)});
-      if (archive) res.setHeader("Cache-Control", "private, no-store");
+      if (archive || analyticsRead) result.headers.set("Cache-Control", "private, no-store");
+      if (result.ok && ((req.method === "POST" && (path === "/api/admin/auth/login" || path === "/api/admin/auth/setup")) ||
+          (req.method === "GET" && path === "/api/admin/dashboard"))) {
+        excludeAdmin(normalizeIp(request.headers.get("cf-connecting-ip")));
+      }
       if(write && url.pathname.startsWith("/api/admin/") && result.ok) schedulePublish();
       result.headers.forEach((v,k)=>{if(k!=="set-cookie") res.setHeader(k,v);});
       const cookies=result.headers.getSetCookie();

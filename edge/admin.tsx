@@ -4,7 +4,7 @@ import type { AdminSite, Category, SiteSettings, TagGroup } from "@/lib/types";
 
 type Dashboard = { settings: SiteSettings; categories: Category[]; tagGroups: TagGroup[]; sites: AdminSite[] };
 
-export default function AdminPage({ siteName }: { siteName: string }) {
+export default function AdminPage({ siteName, analytics }: { siteName: string; analytics?: boolean }) {
   const [dashboard, setDashboard] = useState<Dashboard>();
   const [error, setError] = useState("");
 
@@ -35,5 +35,5 @@ export default function AdminPage({ siteName }: { siteName: string }) {
 
   if (error) return <main className="detail-state"><p role="alert">{error}</p><button className="comment-secondary" type="button" onClick={() => window.location.reload()}>重试</button></main>;
   if (!dashboard) return <main className="detail-state"><p role="status">正在读取后台…</p></main>;
-  return <AdminConsole initialDashboard={dashboard} cloudflare={false} archiveBackup probeSource="香港 VPS" runtimeLabel="HONG KONG VPS ADMIN" />;
+  return <AdminConsole initialDashboard={dashboard} cloudflare={false} archiveBackup analytics={analytics} probeSource="香港 VPS" runtimeLabel="HONG KONG VPS ADMIN" />;
 }

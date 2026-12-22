@@ -8,7 +8,7 @@ const files = await readdir(root, { recursive: true });
 let count = 0;
 for (const name of files) {
   const path = name.replaceAll("\\", "/");
-  if (!/^(?:assets\/[^/]+\.(?:css|js)|brand\/[^/]+\.svg|(?!(?:_detail|admin)\b).+\.html)$/.test(path)) continue;
+  if (!/^(?:analytics-v1\.js|assets\/[^/]+\.(?:css|js)|brand\/[^/]+\.svg|(?!(?:_detail|admin)\b).+\.html)$/.test(path)) continue;
   const file = join(root, name);
   const content = await readFile(file);
   if (content.length < 512) continue;

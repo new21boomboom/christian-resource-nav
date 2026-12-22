@@ -1,0 +1,16 @@
+[Unit]
+Description=Update the GraceMap local IP geography database
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=gracemap
+Group=gracemap
+ExecStart=/bin/sh /srv/gracemap/analytics-geo-update.sh
+ProtectSystem=strict
+ReadWritePaths=/var/lib/gracemap/geoip
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+TimeoutStartSec=220
+MemoryMax=96M

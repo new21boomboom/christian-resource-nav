@@ -1,0 +1,9 @@
+[Unit]
+Description=Daily backup of GraceMap analytics summaries
+
+[Timer]
+OnCalendar=*-*-* 03:45:00 Asia/Hong_Kong
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -109,6 +109,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
           </div>
           <a
             className="visit-button"
+            data-grace-out="official"
             href={site.url}
             target={websiteOpensInNewTab ? "_blank" : undefined}
             rel="noopener noreferrer"
@@ -123,7 +124,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
               <p>{site.description.split(/\[([^\]\r\n]+)\]\((https?:\/\/[^\s)]+)\)/g).map((part, index, parts) => {
                 if (index % 3 === 0) return part;
                 if (index % 3 === 2) return null;
-                return <a key={index} className="resource-description-link" href={parts[index + 1]} target="_blank" rel="noopener noreferrer">{part}</a>;
+                return <a key={index} className="resource-description-link" data-grace-out="description" href={parts[index + 1]} target="_blank" rel="noopener noreferrer">{part}</a>;
               })}</p>
               {(site.imagePaths?.length ? site.imagePaths : site.imagePath ? [site.imagePath] : []).map((imagePath, index) => (
                 <figure className="resource-figure" key={`${imagePath}-${index}`}>
@@ -140,8 +141,8 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
             {(site.googlePlayUrl || site.appStoreUrl) && <section>
               <h2>{t("下载应用")}</h2>
               <div className="store-links">
-                {site.googlePlayUrl && <a href={site.googlePlayUrl} target="_blank" rel="noopener noreferrer"><Smartphone size={16} />Google Play<ArrowUpRight size={15} /></a>}
-                {site.appStoreUrl && <a href={site.appStoreUrl} target="_blank" rel="noopener noreferrer"><Smartphone size={16} />App Store<ArrowUpRight size={15} /></a>}
+                {site.googlePlayUrl && <a data-grace-out="google-play" href={site.googlePlayUrl} target="_blank" rel="noopener noreferrer"><Smartphone size={16} />Google Play<ArrowUpRight size={15} /></a>}
+                {site.appStoreUrl && <a data-grace-out="app-store" href={site.appStoreUrl} target="_blank" rel="noopener noreferrer"><Smartphone size={16} />App Store<ArrowUpRight size={15} /></a>}
               </div>
             </section>}
           </article>

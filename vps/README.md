@@ -26,3 +26,9 @@
 ## 备份范围
 - 管理后台 ZIP 备份包含 `backup.json`、`uploads/`，以及数据库当前引用的 `site-images/` 和 `site-logos/` 静态图片；导入时一并恢复这些图片，旧版 JSON 和仅含 `uploads/` 的 ZIP 保持兼容。
 - 每日系统备份包含 SQLite、`uploads/`、`site-images/` 和 `site-logos/`。管理员账号、会话密钥和 Globalping 密钥不在 ZIP 中，必须另行安全保管。
+
+## 访问统计
+
+- `npm run vps:build` 生成携带访问统计的页面和后台。发布新增的 `analytics-v1.js` 及其压缩版本、Vite 资源、页面模板、`server.cjs` 和生产 Nginx 配置，再重启 API、重建页面。用 `node scripts/test-analytics.mjs` 验证独立测试库、真实 HTTP 请求和后台图表。
+- 安装 Debian 的 `python3-maxminddb`，把 `analytics-geo.py`、`analytics-geo-update.sh` 和 `analytics-backup.sh` 放入 `/srv/gracemap`。创建 `gracemap:gracemap` 可写的 `/var/lib/gracemap/geoip`，安装并启用两个同名 systemd timer 与 service。首次启动 `gracemap` 统计前可手动运行 `analytics-geo.service` 安装 DB-IP City Lite。数据库更新失败时会继续用上次下载成功的文件。
+- `analytics.sqlite` 与业务数据库分开，启动后自行创建。每日摘要备份位于 `/var/backups/gracemap/analytics`，保留 7 天，仅含汇总、采集起点和资源名称。恢复摘要时停止 `gracemap-serve`，归档现有统计库及 WAL/SHM，把核对完整性的摘要文件安装为 `/var/lib/gracemap/analytics.sqlite`（属主 `gracemap`、权限 0600），再启动服务。用户访问摘要和管理员 IP 摘要会从空表重新积累。

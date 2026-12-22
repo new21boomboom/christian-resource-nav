@@ -35,7 +35,7 @@ export function PageView(initial: InitialPage) {
   return <LocaleProvider value={initial.locale}><LocalizedPage {...initial} /></LocaleProvider>;
 }
 
-function LocalizedPage({ page, snapshot, locale }: InitialPage) {
+function LocalizedPage({ page, snapshot, locale, analytics }: InitialPage) {
   const t = publicText(locale);
   const { settings, categories, tagGroups } = snapshot;
   const [site, setSite] = useState<SiteDetail | null>(page.kind === "detail" ? page.site : null);
@@ -82,13 +82,13 @@ function LocalizedPage({ page, snapshot, locale }: InitialPage) {
 
   if (page.kind === "admin") {
     const loading = <main className="detail-state" aria-busy="true" />;
-    return browser ? <Suspense fallback={loading}><AdminPage siteName={settings.siteName} /></Suspense> : loading;
+    return browser ? <Suspense fallback={loading}><AdminPage siteName={settings.siteName} analytics={analytics} /></Suspense> : loading;
   }
   if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} staticCatalog
     categoryHref={(id) => categoryPagePath(id, locale)} />;
   if (page.kind === "category") return <CategoryPage tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
     settings={settings} locale={locale} navigate={router.push} />;
-  if (page.kind === "about") return <AboutContent settings={settings} />;
+  if (page.kind === "about") return <AboutContent settings={settings} analytics={analytics} />;
   if (page.kind === "submit") return <SuggestPage siteName={settings.siteName} />;
   if (page.kind === "faith-statement") return <FaithStatementContent siteName={settings.siteName} />;
   if (page.kind === "login") return <AdminAuthForm mode="login" siteName={settings.siteName} moderationOnly passwordChanged={search.get("passwordChanged") === "1"} />;

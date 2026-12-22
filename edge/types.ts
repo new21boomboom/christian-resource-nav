@@ -12,4 +12,4 @@ export interface Snapshot {
 export type Page = { kind: "home" | "about" | "faith-statement" | "submit" | "login" | "detail-fallback" | "admin" } | { kind: "detail"; site: SiteDetail; live?: boolean }
   | { kind: "category"; category: Category; sites: SiteCardData[] };
 
-export type InitialPage = { snapshot: Snapshot; page: Page; locale: Locale };
+export type InitialPage = { snapshot: Snapshot; page: Page; locale: Locale; analytics?: boolean };

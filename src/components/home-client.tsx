@@ -347,7 +347,8 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
         onCategory={(categoryId) => replaceParams({ category: categoryId && categoryId !== selectedCategory ? String(categoryId) : null })}
       />
       <main>
-        <div className="catalog-shell">
+        <div className="catalog-shell" data-grace-search-count={!loading && !error && searchParams.has("q") ? total : undefined}
+          data-grace-search-query={!loading && !error ? searchParams.get("q") ?? undefined : undefined}>
           <section className="catalog-content">
             <div className="desktop-filters">{filterPanel}</div>
             <section className="site-list-section">

@@ -1,0 +1,13 @@
+[Unit]
+Description=Back up GraceMap analytics summaries
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /srv/gracemap/analytics-backup.sh
+ProtectSystem=strict
+ReadWritePaths=/var/backups/gracemap /var/lib/gracemap
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+UMask=0077
+TimeoutStartSec=120

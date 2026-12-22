@@ -4,7 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
-  DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
+  ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
   LogOut, MessageSquare, Plus, Save, Settings, Tags, Upload, Wifi,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
@@ -17,6 +17,7 @@ import type { AdminSite, AvailabilityCheck, Category, SiteDetail, SiteSettings, 
 const CommentModeration = dynamic(() => import("@/components/comment-moderation").then((module) => module.CommentModeration));
 const SiteFormModal = dynamic(() => import("@/components/site-form-modal").then((module) => module.SiteFormModal));
 const MainlandAccessPanel = dynamic(() => import("../../edge/mainland-access-panel").then((module) => module.default));
+const AnalyticsPanel = dynamic(() => import("../../edge/analytics-panel").then((module) => module.default));
 
 interface DashboardData {
   settings: SiteSettings;
@@ -25,7 +26,7 @@ interface DashboardData {
   sites: AdminSite[];
 }
 
-type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "moderation" | "connectivity";
+type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "moderation" | "connectivity" | "analytics";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...init });
@@ -34,7 +35,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
   return body.data;
 }
 
-export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = false, probeSource, runtimeLabel }: { initialDashboard: DashboardData; cloudflare: boolean; archiveBackup?: boolean; probeSource?: string; runtimeLabel?: string }) {
+export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = false, analytics = false, probeSource, runtimeLabel }: { initialDashboard: DashboardData; cloudflare: boolean; archiveBackup?: boolean; analytics?: boolean; probeSource?: string; runtimeLabel?: string }) {
   const router = useRouter();
   const [dashboard, setDashboard] = useState<DashboardData>(initialDashboard);
   const [tab, setTab] = useState<Tab>("sites");
@@ -80,6 +81,7 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
     { id: "sites", label: "网站管理", icon: <LayoutDashboard /> },
     { id: "connectivity", label: "连接状态", icon: <Wifi /> },
+    ...(analytics ? [{ id: "analytics" as const, label: "访问统计", icon: <ChartNoAxesCombined /> }] : []),
     { id: "categories", label: "分类排序", icon: <FolderTree /> },
     { id: "tags", label: "标签管理", icon: <Tags /> },
     { id: "moderation", label: "内容审核", icon: <MessageSquare /> },
@@ -108,6 +110,7 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
           <CommentModeration key={reviewType} suggestions={reviewType === "suggestions"} />
         </>}
         {tab === "connectivity" && <MainlandAccessPanel />}
+        {analytics && tab === "analytics" && <AnalyticsPanel />}
         {tab === "sites" && <p className="admin-probe-note">已发布的网站每 24 小时自动探测一次，从{probeOrigin}发出请求，收到 HTTP 响应即视为可用。</p>}
         {tab === "sites" && <AdminSiteTable ordering={ordering}
           categories={dashboard.categories}

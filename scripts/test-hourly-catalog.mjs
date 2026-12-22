@@ -50,7 +50,8 @@ try {
       locale: page.locale === "zh-Hans" ? undefined : page.locale, pageSize: page.categoryId ? 100 : 24 });
     if (page.categoryId) {
       data.page.sites = items;
-      assert.doesNotMatch(obj.html, /id="page-data"|<script[^>]+src=/);
+      // Categories are rendered in HTML with a small inline filter script.
+      assert.doesNotMatch(obj.html.replace('<script defer data-page="category" src="/analytics-v1.js"></script>', ""), /id="page-data"|<script[^>]+src=/);
     } else data.snapshot.results.sites = items;
     assert.doesNotMatch(obj.html, /rel="stylesheet"/);
     const expected = renderPage(data, manifest.file, manifest.css, catalog);
