@@ -3106,5 +3106,65 @@
       "shortDescription": "The General Assembly website offers news, ministry information, and a church directory.",
       "description": "The official website of the General Assembly of the Presbyterian Church in Taiwan introduces the church’s history, mission, education, and social services. Its [church directory](https://www.pct.org.tw/look4church.aspx) helps visitors find local congregations."
     }
+  },
+  "bibleeveryone": {
+    "zh-Hant": {
+      "name": "聖經共享",
+      "shortDescription": "用時間軸、地圖和圖表查看聖經人物與事件的背景。",
+      "description": "聖經共享以時間軸和地圖整理聖經人物與歷史背景。可用[列王先知時間軸](https://bibleeveryone.com/kings.php)對照列王與先知的年代，也可從[聖經書卷時間軸](https://bibleeveryone.com/bible-timeline.php)查看主要事件和註釋。站內年代估算僅供參考。"
+    },
+    "en": {
+      "name": "Bible for Everyone",
+      "shortDescription": "Chinese timelines, maps, and charts for exploring the biblical world.",
+      "description": "Bible for Everyone puts biblical people and events in historical context. Compare figures on the [kings and prophets timeline](https://bibleeveryone.com/kings.php), or explore key events and notes on the [Bible books timeline](https://bibleeveryone.com/bible-timeline.php). Dates given are estimates for reference."
+    }
+  },
+  "ezra-scripture-tools": {
+    "zh-Hant": {
+      "name": "Ezra 經文查詢工具",
+      "shortDescription": "按詞義查找相關經文，也能為網頁上的經文引用顯示預覽。",
+      "description": "Ezra 提供[關聯經文搜尋](https://ezra-bible-search.df.r.appspot.com/)和[網頁經文標示](https://kenhung.github.io/Ezra/linkifier/)兩項功能。前者按詞義查找相關經文；後者辨識網頁上的中英文經文引用，滑鼠移入時顯示經文正文。標示功能提供瀏覽器擴充功能和可嵌入網頁的小工具。"
+    },
+    "en": {
+      "name": "Ezra Scripture Tools",
+      "shortDescription": "Find related Bible verses by meaning and preview references on web pages.",
+      "description": "Ezra offers [semantic verse search](https://ezra-bible-search.df.r.appspot.com/) and a [Scripture reference tool](https://kenhung.github.io/Ezra/linkifier/). The latter turns Chinese and English references into hover previews and is available as a browser extension or an embeddable widget."
+    }
+  },
+  "zhagen-voice": {
+    "zh-Hant": {
+      "name": "扎根建基有聲書",
+      "shortDescription": "按主題瀏覽中文基督教有聲書和音訊節目。",
+      "description": "扎根建基收錄中文有聲書，按神學、信仰生活、輔導等主題整理，也提供有聲電台和每日經文等音訊節目。適合想用聽書方式閱讀基督教書籍的讀者。"
+    },
+    "en": {
+      "name": "Zhagen Christian Audiobooks",
+      "shortDescription": "Chinese Christian audiobooks and audio programmes by topic.",
+      "description": "Zhagen Voice offers Chinese audiobooks on theology, Christian living, and counselling, alongside audio programmes and daily Scripture readings."
+    }
+  },
+  "alpha-in-chinese": {
+    "zh-Hant": {
+      "name": "華人啟發課程",
+      "shortDescription": "面向華人慕道者的基督教入門影片與小組討論課程。",
+      "description": "華人啟發用貼近華人生活的訪談和故事，引導小組一起討論生命意義、耶穌和基督教信仰。此入口直達 Alpha 亞太區的簡體中文課程頁，可查看課程介紹與預告。"
+    },
+    "en": {
+      "name": "Alpha in Chinese",
+      "shortDescription": "Video-based introductions to Christianity and small-group discussion for Chinese speakers.",
+      "description": "The Chinese Alpha Film Series uses interviews and stories from Chinese-speaking communities to help small groups explore the meaning of life, Jesus, and the Christian faith. This link opens Alpha Asia Pacific’s course overview and trailer in Simplified Chinese."
+    }
+  },
+  "shepherds-global-classroom": {
+    "zh-Hant": {
+      "name": "Shepherds Global Classroom（SGC）",
+      "shortDescription": "免費聖經與門徒訓練課程，可閱讀繁簡中文教材，並選聽音訊。",
+      "description": "SGC 提供免費的線上神學與門徒訓練課程，涵蓋舊約、新約、基督教信仰和靈命塑造。可瀏覽[繁體中文課程](https://courses.shepherdsglobal.org/traditional-chinese/)、[簡體中文課程](https://courses.shepherdsglobal.org/simplified-chinese/)，或試讀[簡體版《舊約探索》第 2 課：創世記](https://courses.shepherdsglobal.org/simplified-chinese/exploring-the-old-testament/lesson/2-%E5%88%9B%E4%B8%96%E8%AE%B0)。部分課程提供音訊；紙本教材另售。"
+    },
+    "en": {
+      "name": "Shepherds Global Classroom (SGC)",
+      "shortDescription": "Free biblical studies and discipleship courses, with Chinese text lessons and selected audio.",
+      "description": "SGC offers free online courses on the Old and New Testaments, Christian beliefs, and spiritual formation. Explore the [Simplified Chinese courses](https://courses.shepherdsglobal.org/simplified-chinese/) and [Traditional Chinese courses](https://courses.shepherdsglobal.org/traditional-chinese/), or read the [sample Genesis lesson in Simplified Chinese](https://courses.shepherdsglobal.org/simplified-chinese/exploring-the-old-testament/lesson/2-%E5%88%9B%E4%B8%96%E8%AE%B0). Audio is available for selected courses; print editions are sold separately."
+    }
   }
 }

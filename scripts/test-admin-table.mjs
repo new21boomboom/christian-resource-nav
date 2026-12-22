@@ -40,7 +40,7 @@ try {
   });
   p.on("dialog", (d) => d.accept());
   let connection = { id: 1, slug: "example-0", name: "连接测试", url: "https://example.org",
-    status: "PARTIAL", manual: false, autoStatus: "PARTIAL", autoHealthStatus: "UP", probeSummary: "节点探测样本" };
+    status: "PARTIAL", manual: false, autoStatus: "PARTIAL", autoHealthStatus: "UP", probeSummary: "电信 Guilin 未连通 · 本站自动探测（Cloudflare）HTTP 200" };
   await p.route("**/*", (route) => {
     const req = route.request(),
       path = new URL(req.url()).pathname,
@@ -186,9 +186,10 @@ try {
   const table = p.getByRole("table", { name: "网站连接状态" });
   await table.getByText("连接测试").waitFor();
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
-  assert.equal(await table.getByText("节点探测样本").isVisible(), false);
+  const probeSummary = table.getByText("电信 Guilin 未连通 · 本站自动探测HTTP 200", { exact: true });
+  assert.equal(await probeSummary.isVisible(), false);
   await table.getByText("探测详情").click();
-  await table.getByText("节点探测样本").waitFor();
+  await probeSummary.waitFor();
   await table.getByLabel("连接测试的网站在线状态").selectOption("DOWN");
   await btn("保存在线状态");
   await table.getByText("不可用 · 人工").waitFor();

@@ -83,7 +83,7 @@ function StatusRow({ site }: { site: MainlandAccessEntry }) {
         {current.manualHealthCheckedAt && <p>在线标注生效：<StatusTime value={current.manualHealthCheckedAt} /></p>}
         <p>大陆直连自动判定：{current.autoStatus ? mainlandAccessLabels[current.autoStatus] : pendingMainlandLabel}{current.autoCheckedAt && <> · <StatusTime value={current.autoCheckedAt} /></>}</p>
         {current.checkedAt && <p>直连状态生效：<StatusTime value={current.checkedAt} /></p>}
-        {current.probeSummary && <p>{current.probeSummary}{current.probeCheckedAt && <> · <StatusTime value={current.probeCheckedAt} /></>}</p>}
+        {current.probeSummary && <p>{current.probeSummary.replace("本站自动探测（Cloudflare）", "本站自动探测")}{current.probeCheckedAt && <> · <StatusTime value={current.probeCheckedAt} /></>}</p>}
       </details>
     </td>
   </tr>;
