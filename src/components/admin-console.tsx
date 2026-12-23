@@ -12,7 +12,7 @@ import { CategoryIcon } from "@/components/category-icon";
 import { AdminSiteTable } from "./admin-site-table";
 import { SortableAdminList } from "@/components/admin-sortables";
 import { broadcastHealthChange } from "@/lib/health-refresh";
-import type { AdminSite, AvailabilityCheck, Category, SiteDetail, SiteSettings, Tag, TagGroup } from "@/lib/types";
+import type { AdminSite, AvailabilityCheck, Category, SiteSettings, Tag, TagGroup } from "@/lib/types";
 
 const CommentModeration = dynamic(() => import("@/components/comment-moderation").then((module) => module.CommentModeration));
 const SiteFormModal = dynamic(() => import("@/components/site-form-modal").then((module) => module.SiteFormModal));
@@ -41,7 +41,7 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
   const [tab, setTab] = useState<Tab>("sites");
   const [reviewType, setReviewType] = useState<"comments" | "suggestions">("comments");
   const [ordering, setOrdering] = useState(false);
-  const [editingSite, setEditingSite] = useState<SiteDetail | null | undefined>(undefined);
+  const [editingSite, setEditingSite] = useState<AdminSite | null | undefined>(undefined);
   const [checkingIds, setCheckingIds] = useState<number[]>([]);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -244,7 +244,7 @@ function BackupManager({ cloudflare, archive, reload, setNotice, setError }: { c
       </a>
       <label className="backup-card">
         <span className="backup-card-head"><Upload /><strong>{busy ? "正在恢复…" : "导入备份"}</strong></span>
-        <span className="backup-card-desc">{archive ? "ZIP 格式，最大 32 MiB，兼容旧版备份。" : "选择备份文件。"}</span>
+        <span className="backup-card-desc">{archive ? "ZIP 格式，最大 128 MiB，兼容旧版备份。" : "选择备份文件。"}</span>
         <input type="file" disabled={busy} accept={archive ? ".zip,.json" : ".json"} onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ""; if (file) void importFile(file); }} />
       </label>
     </div>

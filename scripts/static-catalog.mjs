@@ -110,11 +110,14 @@ export async function catalogSql() {
     if (![site.categoryId, ...extra].every((id) => categoryIds.has(id)) || !tags.every((id) => tagIds.has(id))) {
       throw new Error(`Unknown category or tag in ${site.slug}`);
     }
+    const chineseImages = site.imagePaths?.length ? site.imagePaths : site.imagePath ? [site.imagePath] : [];
     statements.push(upsert("sites", {
       id: site.id, slug: site.slug, name_zh: site.nameZh, name_original: site.nameOriginal,
       url: publicUrl(site.url), short_description: site.shortDescription, description: site.description,
       logo_path: assetPath(site.logoPath), image_path: assetPath(site.imagePath),
-      image_paths: JSON.stringify((site.imagePaths?.length ? site.imagePaths : site.imagePath ? [site.imagePath] : []).map(assetPath)),
+      image_paths: JSON.stringify(chineseImages.map(assetPath)),
+      image_paths_en: JSON.stringify((site.imagePathsEn ?? []).map(assetPath)),
+      url_en: publicUrl(site.urlEn ?? null),
       category_id: site.categoryId,
       google_play_url: publicUrl(site.googlePlayUrl), app_store_url: publicUrl(site.appStoreUrl),
       availability_status: knownStatuses[site.mainlandAccessStatus], mainland_access_status: site.mainlandAccessStatus,

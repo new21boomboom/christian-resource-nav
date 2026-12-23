@@ -8,7 +8,7 @@
     "shortDescription": "YouVersion 的网页版和圣经 App 提供中文等多语译本、读经计划及有声圣经。",
     "description": "YouVersion 提供网页版和移动端圣经阅读，包含中文在内的多种语言译本、读经计划、书签与音频功能。大陆用户仅可通过网页访问。",
     "logoPath": "/site-logos/youversion-bible-77975ccc2422.webp",
-    "imagePath": "/site-images/youversion-bible.webp",
+    "imagePath": "/site-images/youversion-bible-zh-hans-276dd2bd3799.webp",
     "categoryId": 1,
     "extraCategoryIds": [
       5
@@ -32,7 +32,11 @@
     "published": true,
     "position": 0,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-04 06:03:43"
+    "updatedAt": "2026-12-04 06:03:43",
+    "imagePathsEn": [
+      "/site-images/youversion-bible.webp"
+    ],
+    "urlEn": "https://www.bible.com/"
   },
   {
     "id": 2,
@@ -64,7 +68,10 @@
     "published": true,
     "position": 1,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 16:53:03"
+    "updatedAt": "2026-12-03 16:53:03",
+    "imagePathsEn": [
+      "/site-images/bible-gateway.webp"
+    ]
   },
   {
     "id": 3,
@@ -98,7 +105,10 @@
     "published": true,
     "position": 2,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 16:47:24"
+    "updatedAt": "2026-12-03 16:47:24",
+    "imagePathsEn": [
+      "/site-images/blue-letter-bible.webp"
+    ]
   },
   {
     "id": 4,
@@ -130,7 +140,10 @@
     "published": true,
     "position": 0,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 17:31:06"
+    "updatedAt": "2026-12-03 17:31:06",
+    "imagePathsEn": [
+      "/site-images/thirdmill-en-c00ab10f5799.webp"
+    ]
   },
   {
     "id": 5,
@@ -165,7 +178,11 @@
     "published": true,
     "position": 1,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 16:23:36"
+    "updatedAt": "2026-12-03 16:23:36",
+    "imagePathsEn": [
+      "/site-images/bible-project-en-538c7efb2869.webp"
+    ],
+    "urlEn": "https://bibleproject.com/"
   },
   {
     "id": 6,
@@ -195,7 +212,10 @@
     "published": true,
     "position": 2,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 17:02:31"
+    "updatedAt": "2026-12-03 17:02:31",
+    "imagePathsEn": [
+      "/site-images/biblical-training.webp"
+    ]
   },
   {
     "id": 7,
@@ -227,7 +247,10 @@
     "published": true,
     "position": 0,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 17:05:03"
+    "updatedAt": "2026-12-03 17:05:03",
+    "imagePathsEn": [
+      "/site-images/world-council-of-churches-en-48d9a16aa9e0.webp"
+    ]
   },
   {
     "id": 8,
@@ -258,7 +281,10 @@
     "published": true,
     "position": 7,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 17:05:24"
+    "updatedAt": "2026-12-03 17:05:24",
+    "imagePathsEn": [
+      "/site-images/lausanne-movement-en-9b2fbb65af8d.webp"
+    ]
   },
   {
     "id": 10,
@@ -318,7 +344,10 @@
     "published": true,
     "position": 1,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 17:09:11"
+    "updatedAt": "2026-12-03 17:09:11",
+    "imagePathsEn": [
+      "/site-images/princeton-theological-seminary-cover-39f8d41f91d4.webp"
+    ]
   },
   {
     "id": 12,
@@ -349,7 +378,10 @@
     "published": true,
     "position": 2,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 17:45:36"
+    "updatedAt": "2026-12-03 17:45:36",
+    "imagePathsEn": [
+      "/site-images/china-graduate-school-of-theology-en-a986c2ad6db1.webp"
+    ]
   },
   {
     "id": 13,
@@ -382,7 +414,10 @@
     "published": true,
     "position": 0,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 16:44:54"
+    "updatedAt": "2026-12-03 16:44:54",
+    "imagePathsEn": [
+      "/site-images/logos-bible-software-en-fc07cb43b6e2.webp"
+    ]
   },
   {
     "id": 14,
@@ -413,7 +448,10 @@
     "published": true,
     "position": 1,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 16:46:15"
+    "updatedAt": "2026-12-03 16:46:15",
+    "imagePathsEn": [
+      "/site-images/accordance-bible-software.webp"
+    ]
   },
   {
     "id": 15,
@@ -444,7 +482,10 @@
     "published": true,
     "position": 2,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 16:46:50"
+    "updatedAt": "2026-12-03 16:46:50",
+    "imagePathsEn": [
+      "/site-images/e-sword-b6416fc0f785.webp"
+    ]
   },
   {
     "id": 16,
@@ -476,7 +517,10 @@
     "published": true,
     "position": 3,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-04 05:56:44"
+    "updatedAt": "2026-12-04 05:56:44",
+    "imagePathsEn": [
+      "/site-images/olive-tree-bible-app-en-33840b2be1df.webp"
+    ]
   },
   {
     "id": 17,
@@ -495,7 +539,8 @@
       8,
       12,
       17,
-      21
+      21,
+      3
     ],
     "googlePlayUrl": null,
     "appStoreUrl": null,
@@ -506,7 +551,11 @@
     "published": true,
     "position": 0,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "imagePathsEn": [
+      "/site-images/christianity-today-en-825a00627ee5.webp"
+    ],
+    "urlEn": "https://www.christianitytoday.com/"
   },
   {
     "id": 18,
@@ -536,7 +585,11 @@
     "published": true,
     "position": 1,
     "createdAt": "2026-12-03 05:22:15",
-    "updatedAt": "2026-12-03 17:35:33"
+    "updatedAt": "2026-12-03 17:35:33",
+    "imagePathsEn": [
+      "/site-images/christian-post-en-849963780bee.webp"
+    ],
+    "urlEn": "https://www.christianpost.com/news"
   },
   {
     "id": 19,
@@ -632,7 +685,11 @@
     "published": true,
     "position": 0,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:39:30"
+    "updatedAt": "2026-12-03 16:39:30",
+    "imagePathsEn": [
+      "/site-images/stream-of-praise-en-b3705ff15973.webp"
+    ],
+    "urlEn": "https://sop.org/en/music/"
   },
   {
     "id": 22,
@@ -692,7 +749,10 @@
     "published": true,
     "position": 2,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:55:45"
+    "updatedAt": "2026-12-03 16:55:45",
+    "imagePathsEn": [
+      "/site-images/hymnary.webp"
+    ]
   },
   {
     "id": 24,
@@ -721,7 +781,10 @@
     "published": true,
     "position": 3,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:56:07"
+    "updatedAt": "2026-12-03 16:56:07",
+    "imagePathsEn": [
+      "/site-images/getty-music.webp"
+    ]
   },
   {
     "id": 25,
@@ -751,7 +814,10 @@
     "published": true,
     "position": 4,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:56:27"
+    "updatedAt": "2026-12-03 16:56:27",
+    "imagePathsEn": [
+      "/site-images/sovereign-grace-music-cover-d131d8c9fe56.webp"
+    ]
   },
   {
     "id": 26,
@@ -780,7 +846,10 @@
     "published": true,
     "position": 3,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:53:46"
+    "updatedAt": "2026-12-03 16:53:46",
+    "imagePathsEn": [
+      "/site-images/bible-hub.webp"
+    ]
   },
   {
     "id": 27,
@@ -813,7 +882,10 @@
     "published": true,
     "position": 4,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:32:59"
+    "updatedAt": "2026-12-03 16:32:59",
+    "imagePathsEn": [
+      "/site-images/got-questions-chinese-en-b372cd0af15b.webp"
+    ]
   },
   {
     "id": 28,
@@ -847,7 +919,11 @@
     "published": true,
     "position": 3,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:57:22"
+    "updatedAt": "2026-12-03 16:57:22",
+    "imagePathsEn": [
+      "/site-images/ligonier-ministries-en-e0ffee3fe429.webp"
+    ],
+    "urlEn": "https://www.ligonier.org/"
   },
   {
     "id": 29,
@@ -879,7 +955,11 @@
     "published": true,
     "position": 1,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:52:12"
+    "updatedAt": "2026-12-03 16:52:12",
+    "imagePathsEn": [
+      "/site-images/hong-kong-bible-society-en-ef1b4f8880a7.webp"
+    ],
+    "urlEn": "https://www.hkbs.org.hk/en-us/5"
   },
   {
     "id": 30,
@@ -908,7 +988,10 @@
     "published": true,
     "position": 2,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 17:05:39"
+    "updatedAt": "2026-12-03 17:05:39",
+    "imagePathsEn": [
+      "/site-images/world-evangelical-alliance-en-3225fc3855ab.webp"
+    ]
   },
   {
     "id": 31,
@@ -967,7 +1050,10 @@
     "published": true,
     "position": 4,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 17:35:54"
+    "updatedAt": "2026-12-03 17:35:54",
+    "imagePathsEn": [
+      "/site-images/our-daily-bread-sg-en-9ef9df88bf21.webp"
+    ]
   },
   {
     "id": 33,
@@ -978,7 +1064,7 @@
     "shortDescription": "微读圣经是华语读经 App，提供中文圣经译本、读经计划和音频。",
     "description": "微读圣经的官方应用入口。可用译本、读经计划和音频内容可在产品官网或应用商店查看。\n\n中国大陆用户无法直接访问微读圣经官网。\n\n大陆可用安卓APP官方下载地址 v7.8.2：[安卓安装包](https://d.abideapp.com/apk/wdbiblehd_website_7_8_2.apk)",
     "logoPath": "/site-logos/wedevote-bible-3e34faf380aa.webp",
-    "imagePath": "/site-images/wedevote-bible.webp",
+    "imagePath": "/site-images/wedevote-bible-zh-hans-f75288bab7e0.webp",
     "categoryId": 5,
     "extraCategoryIds": [
       1
@@ -998,7 +1084,11 @@
     "published": true,
     "position": 4,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-04 05:45:36"
+    "updatedAt": "2026-12-04 05:45:36",
+    "imagePathsEn": [
+      "/site-images/wedevote-bible.webp"
+    ],
+    "urlEn": "https://wd.bible/en"
   },
   {
     "id": 34,
@@ -1029,7 +1119,10 @@
     "published": true,
     "position": 5,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-04 03:57:58"
+    "updatedAt": "2026-12-04 03:57:58",
+    "imagePathsEn": [
+      "/site-images/bible-app-for-kids.webp"
+    ]
   },
   {
     "id": 35,
@@ -1063,7 +1156,10 @@
     "published": true,
     "position": 6,
     "createdAt": "2026-12-03 09:39:08",
-    "updatedAt": "2026-12-03 16:46:02"
+    "updatedAt": "2026-12-03 16:46:02",
+    "imagePathsEn": [
+      "/site-images/bible-is.webp"
+    ]
   },
   {
     "id": 36,
@@ -1092,7 +1188,10 @@
     "published": true,
     "position": 4,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:09:26"
+    "updatedAt": "2026-12-03 17:09:26",
+    "imagePathsEn": [
+      "/site-images/oxford-theology-cover-4d799ae261c1.webp"
+    ]
   },
   {
     "id": 37,
@@ -1121,7 +1220,10 @@
     "published": true,
     "position": 5,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:09:39"
+    "updatedAt": "2026-12-03 17:09:39",
+    "imagePathsEn": [
+      "/site-images/cambridge-divinity-cover-c264d434428b.webp"
+    ]
   },
   {
     "id": 38,
@@ -1150,7 +1252,10 @@
     "published": true,
     "position": 6,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:09:52"
+    "updatedAt": "2026-12-03 17:09:52",
+    "imagePathsEn": [
+      "/site-images/durham-theology-cover-07dd2fb6a339.webp"
+    ]
   },
   {
     "id": 39,
@@ -1179,7 +1284,10 @@
     "published": true,
     "position": 7,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:10:10"
+    "updatedAt": "2026-12-03 17:10:10",
+    "imagePathsEn": [
+      "/site-images/harvard-divinity-school-cover-295600df98bd.webp"
+    ]
   },
   {
     "id": 40,
@@ -1208,7 +1316,10 @@
     "published": true,
     "position": 8,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:10:21"
+    "updatedAt": "2026-12-03 17:10:21",
+    "imagePathsEn": [
+      "/site-images/yale-divinity-school-cover-fcb8b81bab50.webp"
+    ]
   },
   {
     "id": 41,
@@ -1237,7 +1348,10 @@
     "published": true,
     "position": 9,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:10:32"
+    "updatedAt": "2026-12-03 17:10:32",
+    "imagePathsEn": [
+      "/site-images/duke-divinity-school-cover-84d6b5bdaa25.webp"
+    ]
   },
   {
     "id": 42,
@@ -1266,7 +1380,10 @@
     "published": true,
     "position": 10,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:10:44"
+    "updatedAt": "2026-12-03 17:10:44",
+    "imagePathsEn": [
+      "/site-images/uchicago-divinity-school-cover-253d33d234b0.webp"
+    ]
   },
   {
     "id": 43,
@@ -1353,7 +1470,10 @@
     "published": true,
     "position": 13,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:11:44"
+    "updatedAt": "2026-12-03 17:11:44",
+    "imagePathsEn": [
+      "/site-images/ku-leuven-theology-cover-f0491cf99f5f.webp"
+    ]
   },
   {
     "id": 46,
@@ -1382,7 +1502,10 @@
     "published": true,
     "position": 14,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:11:58"
+    "updatedAt": "2026-12-03 17:11:58",
+    "imagePathsEn": [
+      "/site-images/heidelberg-theology-cover-94052ad50b84.webp"
+    ]
   },
   {
     "id": 47,
@@ -1411,7 +1534,10 @@
     "published": true,
     "position": 15,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:12:13"
+    "updatedAt": "2026-12-03 17:12:13",
+    "imagePathsEn": [
+      "/site-images/toronto-school-of-theology-cover-b28a8d5da1d2.webp"
+    ]
   },
   {
     "id": 48,
@@ -1441,7 +1567,11 @@
     "published": true,
     "position": 16,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:07:08"
+    "updatedAt": "2026-12-03 17:07:08",
+    "imagePathsEn": [
+      "/site-images/cuhk-chung-chi-divinity-school-en-c38115848174.webp"
+    ],
+    "urlEn": "https://www.theology.cuhk.edu.hk/en"
   },
   {
     "id": 49,
@@ -1499,7 +1629,10 @@
     "published": true,
     "position": 18,
     "createdAt": "2026-12-03 10:25:40",
-    "updatedAt": "2026-12-03 17:12:26"
+    "updatedAt": "2026-12-03 17:12:26",
+    "imagePathsEn": [
+      "/site-images/pretoria-theology-en-9e1f1b3fef9f.webp"
+    ]
   },
   {
     "id": 51,
@@ -1699,7 +1832,11 @@
     "published": true,
     "position": 9,
     "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-03 16:59:55"
+    "updatedAt": "2026-12-03 16:59:55",
+    "imagePathsEn": [
+      "/site-images/9marks-core-seminars-en-53c999218c34.webp"
+    ],
+    "urlEn": "https://www.capitolhillbaptist.org/resources/core-seminars/"
   },
   {
     "id": 58,
@@ -1756,7 +1893,11 @@
     "published": true,
     "position": 6,
     "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-03 16:35:30"
+    "updatedAt": "2026-12-03 16:35:30",
+    "imagePathsEn": [
+      "/site-images/chinese-christian-bible-study-en-b65ebd538698.webp"
+    ],
+    "urlEn": "https://www.ccbiblestudy.org/index-E.htm"
   },
   {
     "id": 60,
@@ -1904,7 +2045,11 @@
     "published": true,
     "position": 17,
     "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-05 06:53:36"
+    "updatedAt": "2026-12-05 06:53:36",
+    "imagePathsEn": [
+      "/site-images/china-christianity-database-en-fd1dec85e390.webp"
+    ],
+    "urlEn": "https://chcdatabase.com/"
   },
   {
     "id": 65,
@@ -1933,7 +2078,11 @@
     "published": true,
     "position": 19,
     "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-05 06:53:36"
+    "updatedAt": "2026-12-05 06:53:36",
+    "imagePathsEn": [
+      "/site-images/biographical-dictionary-chinese-christianity-en-7e667612648a.webp"
+    ],
+    "urlEn": "https://www.bdcconline.net/en"
   },
   {
     "id": 66,
@@ -1990,7 +2139,10 @@
     "published": true,
     "position": 6,
     "createdAt": "2026-12-03 10:56:53",
-    "updatedAt": "2026-12-03 17:36:22"
+    "updatedAt": "2026-12-03 17:36:22",
+    "imagePathsEn": [
+      "/site-images/gospel-in-life.webp"
+    ]
   },
   {
     "id": 68,
@@ -2328,7 +2480,8 @@
       1,
       7,
       12,
-      17
+      17,
+      3
     ],
     "googlePlayUrl": null,
     "appStoreUrl": null,
@@ -2339,7 +2492,11 @@
     "published": true,
     "position": 5,
     "createdAt": "2026-12-03 14:17:55",
-    "updatedAt": "2026-12-03 17:03:46"
+    "updatedAt": "2026-12-03 17:03:46",
+    "imagePathsEn": [
+      "/site-images/open-doors-hong-kong-en-1ff69f6923bb.webp"
+    ],
+    "urlEn": "https://www.opendoors.org.hk/en-hk"
   },
   {
     "id": 82,
@@ -2605,7 +2762,11 @@
     "published": true,
     "position": 20,
     "createdAt": "2026-12-04 03:59:11",
-    "updatedAt": "2026-12-05 06:53:36"
+    "updatedAt": "2026-12-05 06:53:36",
+    "imagePathsEn": [
+      "/site-images/beth-hamidrash-en-8c0850b00eb7.webp"
+    ],
+    "urlEn": "https://bethamidrash.org/"
   },
   {
     "id": 92,
@@ -2635,7 +2796,10 @@
     "published": true,
     "position": 23,
     "createdAt": "2026-12-05 03:58:33",
-    "updatedAt": "2026-12-05 03:58:33"
+    "updatedAt": "2026-12-05 03:58:33",
+    "imagePathsEn": [
+      "/site-images/wikichristian.webp"
+    ]
   },
   {
     "id": 93,
@@ -2696,7 +2860,10 @@
     "published": true,
     "position": 15,
     "createdAt": "2026-12-05 03:58:33",
-    "updatedAt": "2026-12-05 04:05:33"
+    "updatedAt": "2026-12-05 04:05:33",
+    "imagePathsEn": [
+      "/site-images/christian-leaders-christian-foundations-cover-0711a3f0d84f.webp"
+    ]
   },
   {
     "id": 95,
@@ -2785,7 +2952,10 @@
     "published": true,
     "position": 10,
     "createdAt": "2026-12-05 04:19:57",
-    "updatedAt": "2026-12-05 04:19:57"
+    "updatedAt": "2026-12-05 04:19:57",
+    "imagePathsEn": [
+      "/site-images/new-life-church-taiwan-en-d5e29feee560.webp"
+    ]
   },
   {
     "id": 98,
@@ -2844,7 +3014,10 @@
     "published": true,
     "position": 11,
     "createdAt": "2026-12-05 04:29:41",
-    "updatedAt": "2026-12-05 04:29:41"
+    "updatedAt": "2026-12-05 04:29:41",
+    "imagePathsEn": [
+      "/site-images/new-life-christian-church-singapore-en-16a84e05261a.webp"
+    ]
   },
   {
     "id": 100,
@@ -2992,7 +3165,11 @@
     "published": true,
     "position": 14,
     "createdAt": "2026-12-05 04:50:15",
-    "updatedAt": "2026-12-05 04:50:15"
+    "updatedAt": "2026-12-05 04:50:15",
+    "imagePathsEn": [
+      "/site-images/ccsm-chinese-church-support-ministries-en-bf2790eeb50c.webp"
+    ],
+    "urlEn": "https://ccsmglobal.org/en/home"
   },
   {
     "id": 105,
@@ -3051,7 +3228,11 @@
     "published": true,
     "position": 16,
     "createdAt": "2026-12-05 05:30:38",
-    "updatedAt": "2026-12-05 05:30:38"
+    "updatedAt": "2026-12-05 05:30:38",
+    "imagePathsEn": [
+      "/site-images/jurong-christian-church-en-1462559b625a.webp"
+    ],
+    "urlEn": "https://welcome.jcc.sg/"
   },
   {
     "id": 107,
@@ -3081,7 +3262,11 @@
     "published": true,
     "position": 17,
     "createdAt": "2026-12-05 05:30:38",
-    "updatedAt": "2026-12-05 05:30:38"
+    "updatedAt": "2026-12-05 05:30:38",
+    "imagePathsEn": [
+      "/site-images/bartley-christian-church-chinese-en-37d2e0d9f4ab.webp"
+    ],
+    "urlEn": "https://www.bartley.org.sg/english"
   },
   {
     "id": 108,
@@ -3110,7 +3295,10 @@
     "published": true,
     "position": 24,
     "createdAt": "2026-12-05 05:55:49",
-    "updatedAt": "2026-12-05 05:55:49"
+    "updatedAt": "2026-12-05 05:55:49",
+    "imagePathsEn": [
+      "/site-images/westminster-seminary-california-cover-d138ef1e0f7c.webp"
+    ]
   },
   {
     "id": 109,
@@ -3170,7 +3358,11 @@
     "published": true,
     "position": 19,
     "createdAt": "2026-12-05 05:55:49",
-    "updatedAt": "2026-12-05 05:55:49"
+    "updatedAt": "2026-12-05 05:55:49",
+    "imagePathsEn": [
+      "/site-images/church-of-christ-in-china-hong-kong-council-en-3cf3b581cab4.webp"
+    ],
+    "urlEn": "https://www.hkcccc.org/en/"
   },
   {
     "id": 111,
@@ -3200,7 +3392,11 @@
     "published": true,
     "position": 20,
     "createdAt": "2026-12-05 05:55:49",
-    "updatedAt": "2026-12-05 05:55:49"
+    "updatedAt": "2026-12-05 05:55:49",
+    "imagePathsEn": [
+      "/site-images/church-of-singapore-en-0819237d3f81.webp"
+    ],
+    "urlEn": "https://cos.org.sg/en/"
   },
   {
     "id": 112,
@@ -3260,7 +3456,11 @@
     "published": true,
     "position": 22,
     "createdAt": "2026-12-05 06:00:53",
-    "updatedAt": "2026-12-05 06:00:53"
+    "updatedAt": "2026-12-05 06:00:53",
+    "imagePathsEn": [
+      "/site-images/cccowe-en-046527f3cc7c.webp"
+    ],
+    "urlEn": "https://cccowe.org/aboutus-en"
   },
   {
     "id": 114,
@@ -3290,7 +3490,11 @@
     "published": true,
     "position": 23,
     "createdAt": "2026-12-05 06:03:08",
-    "updatedAt": "2026-12-05 06:03:08"
+    "updatedAt": "2026-12-05 06:03:08",
+    "imagePathsEn": [
+      "/site-images/church-of-christ-of-malaya-singapore-en-c091bb8b6603.webp"
+    ],
+    "urlEn": "https://www.cocom-sg.com/t-en"
   },
   {
     "id": 115,
@@ -3320,7 +3524,11 @@
     "published": true,
     "position": 24,
     "createdAt": "2026-12-05 06:06:15",
-    "updatedAt": "2026-12-05 06:06:15"
+    "updatedAt": "2026-12-05 06:06:15",
+    "imagePathsEn": [
+      "/site-images/chinese-church-in-london-en-862ad6b2a467.webp"
+    ],
+    "urlEn": "https://ccil.org.uk/en/"
   },
   {
     "id": 116,
@@ -3350,7 +3558,11 @@
     "published": true,
     "position": 25,
     "createdAt": "2026-12-05 06:12:42",
-    "updatedAt": "2026-12-05 06:12:42"
+    "updatedAt": "2026-12-05 06:12:42",
+    "imagePathsEn": [
+      "/site-images/mountain-view-chinese-christian-church-en-cc864ddb12d8.webp"
+    ],
+    "urlEn": "https://intersect-mvccc.org/"
   },
   {
     "id": 117,
@@ -3410,7 +3622,10 @@
     "published": true,
     "position": 27,
     "createdAt": "2026-12-05 06:12:42",
-    "updatedAt": "2026-12-05 06:12:42"
+    "updatedAt": "2026-12-05 06:12:42",
+    "imagePathsEn": [
+      "/site-images/sheffield-chinese-christian-church-en-54840d35cb01.webp"
+    ]
   },
   {
     "id": 119,
@@ -3525,7 +3740,11 @@
     "published": true,
     "position": 29,
     "createdAt": "2026-12-05 09:41:23",
-    "updatedAt": "2026-12-05 09:41:23"
+    "updatedAt": "2026-12-05 09:41:23",
+    "imagePathsEn": [
+      "/site-images/trinity-theological-college-singapore-en-c1fe767f9620.webp"
+    ],
+    "urlEn": "https://www.ttc.edu.sg/english/"
   },
   {
     "id": 123,
@@ -3586,7 +3805,8 @@
     "published": true,
     "position": 31,
     "createdAt": "2026-12-05 09:46:58",
-    "updatedAt": "2026-12-05 09:46:58"
+    "updatedAt": "2026-12-05 09:46:58",
+    "urlEn": "https://swbts.edu/about/"
   },
   {
     "id": 125,
@@ -3674,7 +3894,11 @@
     "published": true,
     "position": 34,
     "createdAt": "2026-12-05 10:01:56",
-    "updatedAt": "2026-12-05 10:01:56"
+    "updatedAt": "2026-12-05 10:01:56",
+    "urlEn": "https://www.macaubible.org/eng/",
+    "imagePathsEn": [
+      "/site-images/macau-bible-institute-en-d90d4d5a1cf9.webp"
+    ]
   },
   {
     "id": 128,
@@ -4005,7 +4229,10 @@
     "published": true,
     "position": 34,
     "createdAt": "2026-12-07 02:39:28",
-    "updatedAt": "2026-12-07 02:39:28"
+    "updatedAt": "2026-12-07 02:39:28",
+    "imagePathsEn": [
+      "/site-images/bangkok-sathorn-church-cover-e44bd427537f.webp"
+    ]
   },
   {
     "id": 139,
@@ -4036,7 +4263,10 @@
     "published": true,
     "position": 35,
     "createdAt": "2026-12-07 02:39:28",
-    "updatedAt": "2026-12-07 02:39:28"
+    "updatedAt": "2026-12-07 02:39:28",
+    "imagePathsEn": [
+      "/site-images/chiang-mai-christian-fellowship-cover-c3765916386c.webp"
+    ]
   },
   {
     "id": 140,
@@ -4128,7 +4358,11 @@
     "published": true,
     "position": 18,
     "createdAt": "2026-12-07 09:58:24",
-    "updatedAt": "2026-12-07 09:58:24"
+    "updatedAt": "2026-12-07 09:58:24",
+    "imagePathsEn": [
+      "/site-images/bbn-radio-en-bc96d007a2c9.webp"
+    ],
+    "urlEn": "https://bbn1.bbnradio.org/english/home/categories/programs-on-demand/"
   },
   {
     "id": 143,
@@ -4186,7 +4420,11 @@
     "published": true,
     "position": 37,
     "createdAt": "2026-12-07 13:13:33",
-    "updatedAt": "2026-12-07 13:13:33"
+    "updatedAt": "2026-12-07 13:13:33",
+    "urlEn": "https://www.cocm.org.uk/",
+    "imagePathsEn": [
+      "/site-images/cocm-uk-en-664b385b4793.webp"
+    ]
   },
   {
     "id": 145,
@@ -4244,7 +4482,8 @@
     "published": true,
     "position": 39,
     "createdAt": "2026-12-08 14:12:19",
-    "updatedAt": "2026-12-08 14:12:19"
+    "updatedAt": "2026-12-08 14:12:19",
+    "urlEn": "https://omf.org/east-asia/taiwan/"
   },
   {
     "id": 147,
@@ -4304,7 +4543,11 @@
     "published": true,
     "position": 35,
     "createdAt": "2026-12-10 11:00:00",
-    "updatedAt": "2026-12-10 11:00:00"
+    "updatedAt": "2026-12-10 11:00:00",
+    "imagePathsEn": [
+      "/site-images/institute-advanced-studies-chinese-christianity-en-ac6ab5486f8f.webp"
+    ],
+    "urlEn": "https://www.iasccglobal.org/?lang=en"
   },
   {
     "id": 149,
@@ -4455,7 +4698,11 @@
     "published": true,
     "position": 14,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "imagePathsEn": [
+      "/site-images/new-tibetan-bible-cover.jpg"
+    ],
+    "urlEn": "https://new-tibetan-bible.com/"
   },
   {
     "id": 154,
@@ -4569,7 +4816,10 @@
     "published": true,
     "position": 14,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "imagePathsEn": [
+      "/site-images/praisecharts-cover.webp"
+    ]
   },
   {
     "id": 158,
@@ -4599,7 +4849,10 @@
     "published": true,
     "position": 15,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "imagePathsEn": [
+      "/site-images/resound-worship-en-7f622c592d75.webp"
+    ]
   },
   {
     "id": 159,
@@ -4629,7 +4882,10 @@
     "published": true,
     "position": 16,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "imagePathsEn": [
+      "/site-images/worshipcommons-en-251f9d6fca45.webp"
+    ]
   },
   {
     "id": 160,
@@ -4753,7 +5009,10 @@
     "published": true,
     "position": 23,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "imagePathsEn": [
+      "/site-images/evangelical-focus-en-c261c2937e14.webp"
+    ]
   },
   {
     "id": 164,
@@ -4786,7 +5045,11 @@
     "published": true,
     "position": 24,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "urlEn": "https://www.ortv.com/index-en.php",
+    "imagePathsEn": [
+      "/site-images/ortv-en-954370d5711f.webp"
+    ]
   },
   {
     "id": 165,
@@ -4817,7 +5080,11 @@
     "published": true,
     "position": 36,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "imagePathsEn": [
+      "/site-images/hong-kong-baptist-theological-seminary-en-00c979588ad8.webp"
+    ],
+    "urlEn": "https://www.hkbts.edu.hk/en/"
   },
   {
     "id": 166,
@@ -4848,7 +5115,11 @@
     "published": true,
     "position": 37,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-10 00:00:00",
+    "urlEn": "https://www.evs.edu.hk/en",
+    "imagePathsEn": [
+      "/site-images/evangel-seminary-hong-kong-en-d763180442b9.webp"
+    ]
   },
   {
     "id": 167,
@@ -5030,7 +5301,11 @@
     "published": true,
     "position": 42,
     "createdAt": "2026-12-12 00:00:00",
-    "updatedAt": "2026-12-12 00:00:00"
+    "updatedAt": "2026-12-12 00:00:00",
+    "imagePathsEn": [
+      "/site-images/dallas-theological-seminary-en-2d98eb37b245.webp"
+    ],
+    "urlEn": "https://www.dts.edu/academics"
   },
   {
     "id": 173,
@@ -5154,7 +5429,11 @@
     "published": true,
     "position": 46,
     "createdAt": "2026-12-12 00:00:00",
-    "updatedAt": "2026-12-12 00:00:00"
+    "updatedAt": "2026-12-12 00:00:00",
+    "imagePathsEn": [
+      "/site-images/chinese-theological-college-australia-en-5375f6ce1414.webp"
+    ],
+    "urlEn": "https://ctca.edu.au/?lang=en"
   },
   {
     "id": 177,
@@ -5185,7 +5464,11 @@
     "published": true,
     "position": 47,
     "createdAt": "2026-12-12 00:00:00",
-    "updatedAt": "2026-12-12 00:00:00"
+    "updatedAt": "2026-12-12 00:00:00",
+    "urlEn": "https://www.bts.edu.sg/",
+    "imagePathsEn": [
+      "/site-images/baptist-theological-seminary-singapore-en-d7e028eeb40e.webp"
+    ]
   },
   {
     "id": 178,
@@ -5216,7 +5499,10 @@
     "published": true,
     "position": 48,
     "createdAt": "2026-12-12 00:00:00",
-    "updatedAt": "2026-12-12 00:00:00"
+    "updatedAt": "2026-12-12 00:00:00",
+    "imagePathsEn": [
+      "/site-images/malaysia-baptist-theological-seminary-en-eb74ae41e252.webp"
+    ]
   },
   {
     "id": 179,
@@ -5247,7 +5533,10 @@
     "published": true,
     "position": 49,
     "createdAt": "2026-12-12 00:00:00",
-    "updatedAt": "2026-12-12 00:00:00"
+    "updatedAt": "2026-12-12 00:00:00",
+    "imagePathsEn": [
+      "/site-images/seminari-theoloji-malaysia-en-f9418189d281.webp"
+    ]
   },
   {
     "id": 180,
@@ -5266,7 +5555,8 @@
       8,
       12,
       16,
-      17
+      17,
+      3
     ],
     "googlePlayUrl": null,
     "appStoreUrl": null,
@@ -5277,7 +5567,11 @@
     "published": true,
     "position": 41,
     "createdAt": "2026-12-12 00:00:00",
-    "updatedAt": "2026-12-12 00:00:00"
+    "updatedAt": "2026-12-12 00:00:00",
+    "imagePathsEn": [
+      "/site-images/river-of-life-christian-church-en-6cf0cc080d81.webp"
+    ],
+    "urlEn": "https://rolcc.net/rolcc2/english-links/"
   },
   {
     "id": 181,
@@ -5367,7 +5661,10 @@
     "published": true,
     "position": 43,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/febc-hong-kong-en-c65334761daa.webp"
+    ]
   },
   {
     "id": 184,
@@ -5516,7 +5813,10 @@
     "published": true,
     "position": 46,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/calgary-chinese-alliance-church-en-706e1de66e5b.webp"
+    ]
   },
   {
     "id": 189,
@@ -5576,7 +5876,10 @@
     "published": true,
     "position": 50,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/wycliffe-college-cover-2149a3b22359.webp"
+    ]
   },
   {
     "id": 191,
@@ -5606,7 +5909,10 @@
     "published": true,
     "position": 51,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/emory-candler-school-of-theology-cover-c161e916786c.webp"
+    ]
   },
   {
     "id": 192,
@@ -5636,7 +5942,10 @@
     "published": true,
     "position": 52,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/boston-university-school-of-theology-en-dc61398bc0c9.webp"
+    ]
   },
   {
     "id": 193,
@@ -5666,7 +5975,10 @@
     "published": true,
     "position": 53,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/st-andrews-school-of-divinity-cover-5881d153b8cc.webp"
+    ]
   },
   {
     "id": 194,
@@ -5696,7 +6008,10 @@
     "published": true,
     "position": 54,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/vanderbilt-divinity-school-cover-46443d6eff5a.webp"
+    ]
   },
   {
     "id": 195,
@@ -5726,7 +6041,10 @@
     "published": true,
     "position": 55,
     "createdAt": "2026-12-15 00:00:00",
-    "updatedAt": "2026-12-15 00:00:00"
+    "updatedAt": "2026-12-15 00:00:00",
+    "imagePathsEn": [
+      "/site-images/union-theological-seminary-new-york-cover-76299a02fb0c.webp"
+    ]
   },
   {
     "id": 196,
@@ -5758,7 +6076,11 @@
     "published": true,
     "position": 25,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/intoone-en-b63b5f12842d.webp"
+    ],
+    "urlEn": "https://www.intoone.org/?language=en"
   },
   {
     "id": 197,
@@ -6050,7 +6372,11 @@
     "published": true,
     "position": 49,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/christian-communications-canada-en-3a508d18372b.webp"
+    ],
+    "urlEn": "https://ccican.org/en/en-home/"
   },
   {
     "id": 207,
@@ -6081,7 +6407,11 @@
     "published": true,
     "position": 33,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/chinese-christian-posters-en-18d33480fa0f.webp"
+    ],
+    "urlEn": "https://ccposters.com/en/pg/home/"
   },
   {
     "id": 208,
@@ -6170,7 +6500,11 @@
     "published": true,
     "position": 51,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/willingdon-church-en-8e61b1525cad.webp"
+    ],
+    "urlEn": "https://willingdon.org/"
   },
   {
     "id": 211,
@@ -6201,7 +6535,10 @@
     "published": true,
     "position": 52,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/burnaby-alliance-church-en-ee11b9009d26.webp"
+    ]
   },
   {
     "id": 212,
@@ -6232,7 +6569,10 @@
     "published": true,
     "position": 53,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/madison-chinese-christian-church-en-d43c5d177062.webp"
+    ]
   },
   {
     "id": 213,
@@ -6293,7 +6633,10 @@
     "published": true,
     "position": 55,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/marlboro-church-en-abcdf61a1a01.webp"
+    ]
   },
   {
     "id": 215,
@@ -6355,7 +6698,11 @@
     "published": true,
     "position": 57,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/pacific-grace-mb-church-en-a09480bbb5ed.webp"
+    ],
+    "urlEn": "https://pgmbc.com/en/"
   },
   {
     "id": 217,
@@ -6417,7 +6764,10 @@
     "published": true,
     "position": 59,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/chinese-bible-church-greater-boston-en-0f7fd808be1a.webp"
+    ]
   },
   {
     "id": 219,
@@ -6537,7 +6887,11 @@
     "published": true,
     "position": 63,
     "createdAt": "2026-12-16 02:46:13",
-    "updatedAt": "2026-12-16 02:46:13"
+    "updatedAt": "2026-12-16 02:46:13",
+    "imagePathsEn": [
+      "/site-images/reformed-church-in-america-en-57b4ced69cc0.webp"
+    ],
+    "urlEn": "https://www.rca.org/about/"
   },
   {
     "id": 223,
@@ -6834,7 +7188,11 @@
     "published": true,
     "position": 65,
     "createdAt": "2026-12-16 02:52:09",
-    "updatedAt": "2026-12-16 02:52:09"
+    "updatedAt": "2026-12-16 02:52:09",
+    "imagePathsEn": [
+      "/site-images/heavenly-spring-mission-foundation-en-5b0f044114b4.webp"
+    ],
+    "urlEn": "https://www.heavenlyspring.org/?lang=en"
   },
   {
     "id": 233,
@@ -6863,7 +7221,10 @@
     "published": true,
     "position": 11,
     "createdAt": "2026-12-16 02:58:59",
-    "updatedAt": "2026-12-16 02:58:59"
+    "updatedAt": "2026-12-16 02:58:59",
+    "imagePathsEn": [
+      "/site-images/faith-tools.webp"
+    ]
   },
   {
     "id": 234,
@@ -6896,7 +7257,11 @@
     "published": true,
     "position": 34,
     "createdAt": "2026-12-16 03:23:29",
-    "updatedAt": "2026-12-16 03:23:29"
+    "updatedAt": "2026-12-16 03:23:29",
+    "imagePathsEn": [
+      "/site-images/kairos-usa-en-67e59f19391d.webp"
+    ],
+    "urlEn": "https://www.kairos-usa.org/en"
   },
   {
     "id": 235,
@@ -7052,7 +7417,11 @@
     "published": true,
     "position": 67,
     "createdAt": "2026-12-16 13:30:47",
-    "updatedAt": "2026-12-16 13:30:47"
+    "updatedAt": "2026-12-16 13:30:47",
+    "urlEn": "https://eccseattle.org/en/home/",
+    "imagePathsEn": [
+      "/site-images/ecc-seattle-en-7f6a42cff87c.webp"
+    ]
   },
   {
     "id": 240,
@@ -7503,7 +7872,11 @@
     "published": true,
     "position": 22,
     "createdAt": "2026-12-19 11:48:02",
-    "updatedAt": "2026-12-19 11:48:02"
+    "updatedAt": "2026-12-19 11:48:02",
+    "imagePathsEn": [
+      "/site-images/only-bible-en-ddc9f49e7471.webp"
+    ],
+    "urlEn": "https://only.bible/en/"
   },
   {
     "id": 255,
@@ -7616,7 +7989,10 @@
     "published": true,
     "position": 26,
     "createdAt": "2026-12-19 12:44:15",
-    "updatedAt": "2026-12-19 12:44:15"
+    "updatedAt": "2026-12-19 12:44:15",
+    "imagePathsEn": [
+      "/site-images/bible-org-en-3bb10c922cd4.webp"
+    ]
   },
   {
     "id": 259,
@@ -7749,7 +8125,8 @@
       7,
       12,
       16,
-      17
+      17,
+      3
     ],
     "googlePlayUrl": null,
     "appStoreUrl": null,
@@ -7760,7 +8137,11 @@
     "published": true,
     "position": 69,
     "createdAt": "2026-12-22 02:33:00",
-    "updatedAt": "2026-12-22 02:33:00"
+    "updatedAt": "2026-12-22 02:33:00",
+    "imagePathsEn": [
+      "/site-images/presbyterian-church-in-taiwan-en-dd370f472a32.webp"
+    ],
+    "urlEn": "https://english.pct.org.tw/enWho.html"
   },
   {
     "id": 267,
@@ -7904,6 +8285,10 @@
     "published": true,
     "position": 48,
     "createdAt": "2026-12-22 13:18:27",
-    "updatedAt": "2026-12-22 13:18:27"
+    "updatedAt": "2026-12-22 13:18:27",
+    "imagePathsEn": [
+      "/site-images/shepherds-global-classroom-en-2b24586723cc.webp"
+    ],
+    "urlEn": "https://courses.shepherdsglobal.org/english/"
   }
 ]

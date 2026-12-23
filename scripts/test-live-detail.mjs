@@ -42,6 +42,8 @@ try {
     }
   }
   const a = "/api/uploads/first.webp", b = "/api/uploads/second.webp";
+  const englishImage = "/site-images/english-example.webp", englishUrl = "https://example.org/english";
+  db.prepare("UPDATE sites SET image_paths_en=?, url_en=? WHERE slug=?").run(JSON.stringify([englishImage]), englishUrl, slug);
   for (const images of [[a], [b], [a, b], [b, a], []]) {
     db.prepare("UPDATE sites SET image_path=?, image_paths=? WHERE slug=?").run(images[0] ?? null, JSON.stringify(images), slug);
     for (const [prefix, lang] of [["", "zh-Hans"], ["/zh-hant", "zh-Hant"], ["/en", "en"]]) {
@@ -54,9 +56,20 @@ try {
       const api = await (await request("/api/v1" + detail + "?lang=" + lang)).json();
       assert.equal(page.live, true);
       assert.deepEqual(page.site, api.data);
-      assert.deepEqual(page.site.imagePaths, images);
-      assert.deepEqual(Array.from(html.matchAll(/<figure class="resource-figure"><img src="([^"]+)"/g), m => m[1]), images);
+      const expectedImages = lang === "en" ? [englishImage] : images;
+      assert.deepEqual(page.site.imagePaths, expectedImages);
+      assert.deepEqual(Array.from(html.matchAll(/<figure class="resource-figure"><img src="([^"]+)"/g), m => m[1]), expectedImages);
+      if (lang === "en") assert.equal(page.site.url, englishUrl);
     }
+  }
+  db.prepare("UPDATE sites SET image_paths_en='[]', url_en=NULL WHERE slug=?").run(slug);
+  for (const [first, saved, expected] of [[a, [a, b], [a, b]], [b, [], [b]], [null, [], []]]) {
+    db.prepare("UPDATE sites SET image_path=?, image_paths=? WHERE slug=?").run(first, JSON.stringify(saved), slug);
+    const enHtml = await (await request("/en" + detail)).text();
+    const enApi = await (await request("/api/v1" + detail + "?lang=en")).json();
+    assert.deepEqual(enApi.data.imagePaths, expected);
+    assert.equal(enApi.data.imagePath, expected[0] ?? null);
+    assert.deepEqual(Array.from(enHtml.matchAll(/<figure class="resource-figure"><img src="([^"]+)"/g), m => m[1]), expected);
   }
   for (const change of ["published=0", "published=1, deleted_at=CURRENT_TIMESTAMP", "deleted_at=NULL, slug='new-slug'"]) {
     db.prepare("UPDATE sites SET " + change + " WHERE slug=?").run(slug);

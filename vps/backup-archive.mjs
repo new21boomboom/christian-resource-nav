@@ -7,7 +7,7 @@ import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 
-const limit = 32 * 1024 * 1024;
+const limit = 128 * 1024 * 1024;
 const jsonLimit = 4 * 1024 * 1024;
 const run = promisify(execFile);
 let busy = false;
@@ -28,7 +28,7 @@ async function installFile(source, dest, mode) {
 }
 
 export async function archiveRequest(request, dir, db, { ApiError, ok, readSmallJson, exportData, importData, validateBackupPayload }) {
-  const tooLarge = () => new ApiError(413, 'BACKUP_TOO_LARGE', '备份文件不能超过 32 MiB');
+  const tooLarge = () => new ApiError(413, 'BACKUP_TOO_LARGE', '备份文件不能超过 128 MiB');
   if (busy) throw new ApiError(409, 'BACKUP_BUSY', '已有备份任务正在运行，请稍后再试');
   busy = true;
   let stage;
@@ -71,7 +71,7 @@ export async function archiveRequest(request, dir, db, { ApiError, ok, readSmall
       try {
         await zipTool('unpack', zip, stage);
         input = JSON.parse(await readFile(json, 'utf8'));
-      } catch { throw new ApiError(400, 'INVALID_BACKUP', '备份包损坏、内容不符合要求或解压后超过 32 MiB'); }
+      } catch { throw new ApiError(400, 'INVALID_BACKUP', '备份包损坏、内容不符合要求或解压后超过 128 MiB'); }
     }
     const checked = validateBackupPayload(input);
     if (!checked.success || !checked.data.tables.categories.length) {

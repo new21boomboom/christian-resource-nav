@@ -6,6 +6,7 @@ import { defaultPageSize, maxPageSize } from "@/lib/constants";
 import { all, batch, one, sql } from "@/lib/data";
 import type {
   AdminSite,
+  SiteDetail,
   AvailabilityStatus,
   HealthStatus,
   MainlandAccessFilter,
@@ -14,7 +15,6 @@ import type {
   Paginated,
   SiteAvailabilityFilter,
   SiteCardData,
-  SiteDetail,
   SiteSettings,
   SiteSummary,
   Tag,
@@ -149,16 +149,16 @@ function dateOrNull(value: unknown) {
   return value ? String(value) : null;
 }
 
-function siteImagePaths(row: Row) {
-  if (typeof row.image_paths === "string") {
+function siteImagePaths(value: unknown, fallback?: unknown) {
+  if (typeof value === "string") {
     try {
-      const parsed: unknown = JSON.parse(row.image_paths);
-      if (Array.isArray(parsed)) return parsed.filter((path): path is string => typeof path === "string");
+      const parsed: unknown = JSON.parse(value);
+      if (Array.isArray(parsed) && parsed.length) return parsed.filter((path): path is string => typeof path === "string");
     } catch {
       // Retain the legacy single-image field if an imported backup has invalid JSON.
     }
   }
-  return row.image_path ? [String(row.image_path)] : [];
+  return fallback ? [String(fallback)] : [];
 }
 
 function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = false): SiteDetail {
@@ -168,7 +168,7 @@ function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = fal
   });
   const categories = [primary, ...extra.filter((category) => category.id !== primary.id)]
     .filter((category) => !publicOnly || category.enabled);
-  const imagePaths = siteImagePaths(row);
+  const imagePaths = siteImagePaths(row.image_paths, row.image_path);
   return {
     id: Number(row.id),
     slug: String(row.slug),
@@ -262,7 +262,11 @@ function categoryJson(alias: "c" | "ec", cards: boolean) {
     'enabled', json(CASE WHEN ${alias}.enabled = 1 THEN 'true' ELSE 'false' END), 'position', ${alias}.position)`;
 }
 
-function listedSiteJson(publicOnly: boolean, cards = false, localized = false, categorySnapshot = false) {
+function listedSiteJson(publicOnly: boolean, cards = false, locale?: TranslatedLocale, categorySnapshot = false) {
+  const localized = Boolean(locale);
+  const imagePaths = `CASE ${locale === "en" ? "WHEN json_array_length(s.image_paths_en) > 0 THEN s.image_paths_en" : ""}
+    WHEN s.image_paths <> '[]' THEN s.image_paths
+    WHEN NULLIF(s.image_path, '') IS NOT NULL THEN json_array(s.image_path) ELSE '[]' END`;
   const categories = `(SELECT json_group_array(json(item)) FROM (
     SELECT ${categoryJson("c", cards)} AS item, 0 AS priority, c.position AS position, c.id AS id
     ${publicOnly ? "WHERE c.enabled = 1" : ""}
@@ -275,10 +279,10 @@ function listedSiteJson(publicOnly: boolean, cards = false, localized = false, c
   const tagFields = cards ? "'id', t.id, 'name', t.name" : `'id', t.id, 'groupId', t.group_id, 'name', t.name,
     'color', t.color, 'enabled', json(CASE WHEN t.enabled = 1 THEN 'true' ELSE 'false' END), 'position', t.position`;
   const fullFields = cards ? (categorySnapshot ? ", 'createdAt', s.created_at" : "") : `,
-    'url', s.url, 'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'},
-    'imagePath', COALESCE(NULLIF(json_extract(s.image_paths, '$[0]'), ''), NULLIF(s.image_path, '')),
-    'imagePaths', json(CASE WHEN s.image_paths <> '[]' THEN s.image_paths
-      WHEN NULLIF(s.image_path, '') IS NOT NULL THEN json_array(s.image_path) ELSE '[]' END),
+    'url', ${locale === "en" ? "COALESCE(NULLIF(s.url_en, ''), s.url)" : "s.url"},
+    'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'},
+    'imagePath', NULLIF(json_extract(${imagePaths}, '$[0]'), ''),
+    'imagePaths', json(${imagePaths}),
     'category', json_extract(${categories}, '$[0]'),
     'googlePlayUrl', NULLIF(s.google_play_url, ''), 'appStoreUrl', NULLIF(s.app_store_url, ''),
     'mainlandAccessCheckedAt', NULLIF(s.availability_checked_at, ''), 'mainlandAccessNote', s.availability_note,
@@ -391,8 +395,13 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
       orderBy = `${localized ? "COALESCE(l.display_name, s.name_zh)" : "s.name_zh"} COLLATE NOCASE, s.id`;
       break;
     default: {
-      // Access tiers precede region and editorial position in every category.
-      const accessPriority = `CASE
+      const priority = options.locale === "en" && options.categoryId ? `
+        NOT EXISTS (
+          SELECT 1 FROM site_tags st
+          JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
+          JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '语言'
+          WHERE st.site_id = s.id AND t.name IN ('英文', '中英双语')
+        ), s.featured DESC` : `CASE
         WHEN s.featured = 1 THEN 0
         WHEN s.mainland_access_status = 'INACCESSIBLE' THEN 6
         WHEN s.mainland_access_status = 'UNTESTED' THEN 5
@@ -426,7 +435,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
         INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '所在地区'
         WHERE st.site_id = s.id
       ), 5), ` : "";
-      orderBy = `${accessPriority}, ${categoryTail}${regionPriority}${categoryPriority}, s.position, s.id`;
+      orderBy = `${priority}, ${categoryTail}${regionPriority}${categoryPriority}, s.position, s.id`;
       break;
     }
   }
@@ -436,7 +445,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   const [totalResult, siteResult] = await batch([
     sql(`SELECT COUNT(*) AS count ${from}`, ...params),
     sql(`SELECT json_group_array(json(item)) AS items FROM (
-      SELECT ${listedSiteJson(publicOnly, view === "cards", localized, options.categorySnapshot)} AS item ${from}
+      SELECT ${listedSiteJson(publicOnly, view === "cards", options.locale, options.categorySnapshot)} AS item ${from}
       ORDER BY ${orderBy} LIMIT ? OFFSET ?
     )`, ...params, ...orderParams, pageSize, (page - 1) * pageSize),
   ]);
@@ -456,8 +465,16 @@ export async function listAdminSites(): Promise<AdminSite[]> {
   const [tags, extras] = await Promise.all([loadSiteTags(ids), loadExtraCategories(ids, false)]);
   return rows.map((row) => ({
     ...mapSite(row, tags.get(Number(row.id)) ?? [], extras.get(Number(row.id))),
-    healthConsecutiveFailures: Number(row.health_consecutive_failures),
+    ...adminSiteFields(row),
   }));
+}
+
+function adminSiteFields(row: Row) {
+  return {
+    imagePathsEn: siteImagePaths(row.image_paths_en),
+    urlEn: row.url_en ? String(row.url_en) : null,
+    healthConsecutiveFailures: Number(row.health_consecutive_failures),
+  };
 }
 
 async function loadSiteRelations(row: Row, publicOnly: boolean) {
@@ -468,19 +485,9 @@ async function loadSiteRelations(row: Row, publicOnly: boolean) {
 
 export async function getPublicSiteJson(slug: string, locale?: TranslatedLocale) {
   const join = translationJoin(locale);
-  const detail = listedSiteJson(true, false, Boolean(join));
-  // Use localized screenshots only while the original shared cover is in use.
-  // A subsequent cover change in the admin takes precedence.
-  const cover = locale ? undefined : slug === "youversion-bible"
-    ? "/site-images/youversion-bible-zh-hans-276dd2bd3799.webp"
-    : slug === "wedevote-bible" ? "/site-images/wedevote-bible-zh-hans-f75288bab7e0.webp" : undefined;
-  const item = cover ? `json_set(${detail}, '$.imagePath', CASE WHEN s.image_path = ? THEN ? ELSE COALESCE(NULLIF(json_extract(s.image_paths, '$[0]'), ''), NULLIF(s.image_path, '')) END,
-    '$.imagePaths', CASE WHEN s.image_path = ? THEN json_array(?) ELSE json(CASE WHEN s.image_paths <> '[]' THEN s.image_paths
-      WHEN NULLIF(s.image_path, '') IS NOT NULL THEN json_array(s.image_path) ELSE '[]' END) END)` : detail;
-  const params = cover ? [`/site-images/${slug}.webp`, cover, `/site-images/${slug}.webp`, cover, slug] : [slug];
-  const row = await one<{ item: string }>(sql(`SELECT ${item} AS item
+  const row = await one<{ item: string }>(sql(`SELECT ${listedSiteJson(true, false, locale)} AS item
     FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join}
-    WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`, ...params));
+    WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`, slug));
   return row?.item;
 }
 
@@ -492,5 +499,5 @@ export async function getSiteBySlug(slug: string, publicOnly = true) {
 export async function getSiteById(id: number): Promise<AdminSite | null> {
   const row = await one(sql(`${siteSelect} WHERE s.id = ?`, id));
   if (!row) return null;
-  return { ...await loadSiteRelations(row, false), healthConsecutiveFailures: Number(row.health_consecutive_failures) };
+  return { ...await loadSiteRelations(row, false), ...adminSiteFields(row) };
 }

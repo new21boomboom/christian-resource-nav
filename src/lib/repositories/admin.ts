@@ -64,12 +64,13 @@ export async function createSite(input: SiteInput) {
     const [insert] = await batch([
       sql(`INSERT INTO sites (
         slug, name_zh, name_original, url, short_description, description,
-        logo_path, image_path, image_paths, category_id, mainland_access_status, availability_status, availability_checked_at,
+        logo_path, image_path, image_paths, image_paths_en, url_en, category_id, mainland_access_status, availability_status, availability_checked_at,
         availability_note, featured, published, position, google_play_url, app_store_url, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
         (SELECT COALESCE(MAX(position), -1) + 1 FROM sites WHERE category_id = ?), ?, ?, CURRENT_TIMESTAMP)`,
       slug, input.nameZh, input.nameOriginal || null, input.url, input.shortDescription, input.description,
-      input.logoPath || null, imagePaths[0] ?? null, JSON.stringify(imagePaths), input.categoryId, input.mainlandAccessStatus,
+      input.logoPath || null, imagePaths[0] ?? null, JSON.stringify(imagePaths),
+      JSON.stringify(input.imagePathsEn ?? []), input.urlEn ?? null, input.categoryId, input.mainlandAccessStatus,
       legacyFromMainland(input.mainlandAccessStatus),
       input.mainlandAccessStatus !== "UNTESTED" || input.mainlandAccessNote ? new Date().toISOString() : null,
       input.mainlandAccessNote || "", Number(!!input.featured), Number(input.published !== false), input.categoryId,
@@ -91,7 +92,10 @@ export async function updateSite(id: number, input: SiteInput) {
       sql(`UPDATE sites SET
         slug = COALESCE(?, slug), name_zh = ?, name_original = ?, url = ?, short_description = ?, description = ?, logo_path = ?,
         image_path = CASE WHEN ? THEN image_path ELSE ? END,
-        image_paths = CASE WHEN ? THEN image_paths ELSE ? END, category_id = ?, mainland_access_status = ?,
+        image_paths = CASE WHEN ? THEN image_paths ELSE ? END,
+        image_paths_en = COALESCE(?, image_paths_en),
+        url_en = CASE WHEN ? THEN url_en ELSE ? END,
+        category_id = ?, mainland_access_status = ?,
         availability_status = CASE WHEN mainland_access_status <> ? THEN ? ELSE availability_status END,
         availability_checked_at = CASE WHEN mainland_access_status <> ? OR availability_note <> ? THEN ? ELSE availability_checked_at END,
         availability_note = ?, featured = ?, published = ?,
@@ -104,6 +108,8 @@ export async function updateSite(id: number, input: SiteInput) {
         updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
       slug, input.nameZh, input.nameOriginal || null, input.url, input.shortDescription, input.description, input.logoPath || null,
       Number(imagePaths === undefined), imagePaths?.[0] ?? null, Number(imagePaths === undefined), JSON.stringify(imagePaths ?? []),
+      input.imagePathsEn === undefined ? null : JSON.stringify(input.imagePathsEn),
+      Number(input.urlEn === undefined), input.urlEn ?? null,
       input.categoryId, input.mainlandAccessStatus,
       input.mainlandAccessStatus, legacyFromMainland(input.mainlandAccessStatus), input.mainlandAccessStatus,
       note, new Date().toISOString(), note, Number(!!input.featured), Number(input.published !== false),

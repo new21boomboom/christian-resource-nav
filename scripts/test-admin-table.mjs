@@ -28,6 +28,7 @@ try {
     position: i,
     shortDescription: "简介",
     description: "测试",
+    imagePaths: ["/site-images/chinese-cover.webp"],
     createdAt: "2026-01-01",
     healthCheckedAt: "2026-01-02T03:04:00Z",
     healthConsecutiveFailures: 0,
@@ -64,6 +65,7 @@ try {
       data = connection;
     }
     else if (["/api/admin/comments", "/api/admin/suggestions"].includes(path)) data = { items: [], page: 1, nextCursor: null };
+    else if (path.endsWith("/upload")) data = { path: "/api/uploads/english-cover.webp" };
     else if (path.endsWith("/reorder")) orders.push(req.postDataJSON().groups);
     else if (path.endsWith("/check"))
       data = {
@@ -135,8 +137,19 @@ try {
   await p.locator(".ledger-scroll").evaluate((el) => (el.scrollTop = 150));
   await rows.nth(4).getByText("编辑").click();
   await p.getByLabel("中文名称 *").fill("更新后的名称");
+  await p.getByLabel("英文官方网址").fill("https://example.org/en");
+  await btn("英文版（0）");
+  await p.locator(".resource-image-editor input[type=file]").setInputFiles({
+    name: "english.webp", mimeType: "image/webp", buffer: Buffer.from("mock"),
+  });
+  await p.getByRole("button", { name: "英文版（1）" }).waitFor();
+  await btn("中文版（1）");
+  assert.equal(await p.locator(".resource-image-item img").getAttribute("src"), "/site-images/chinese-cover.webp");
   await btn("保存网站");
   await p.getByText("更新后的名称").waitFor();
+  const editing = sites.find((site) => site.nameZh === "更新后的名称");
+  assert.deepEqual(editing.imagePathsEn, ["/api/uploads/english-cover.webp"]);
+  assert.equal(editing.urlEn, "https://example.org/en");
   assert.equal(await p.locator(".ledger-scroll").evaluate((el) => el.scrollTop), 150);
   await btn("探测");
   await rows.first().getByText("在线", { exact: true }).waitFor();
@@ -177,6 +190,10 @@ try {
   await p.getByText("测试新站").waitFor();
   await p.setViewportSize({ width: 390, height: 844 });
   await capture("mobile-ledger");
+  await btn("新增网站");
+  await btn("英文版（0）");
+  assert(await p.locator(".form-scroll").evaluate((el) => el.scrollWidth <= el.clientWidth));
+  await btn("取消");
   await btn("筛选");
   await p.getByLabel("排序方式").selectOption("name:asc");
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));

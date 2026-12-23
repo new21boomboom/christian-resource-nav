@@ -126,6 +126,8 @@ export interface SiteDetail extends SiteSummary {
 }
 
 export interface AdminSite extends SiteDetail {
+  imagePathsEn: string[];
+  urlEn: string | null;
   healthConsecutiveFailures: number;
 }
 
@@ -139,6 +141,8 @@ export interface SiteInput {
   logoPath?: string | null;
   imagePath?: string | null;
   imagePaths?: string[];
+  imagePathsEn?: string[];
+  urlEn?: string | null;
   categoryId: number;
   extraCategoryIds?: number[];
   googlePlayUrl?: string | null;

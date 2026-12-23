@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
-import { reorderSites } from "@/lib/repositories/admin";
-import { getSiteBySlug, listAdminSites, listSiteCards, listSites } from "@/lib/repositories/catalog";
+import { createSite, reorderSites, updateSite } from "@/lib/repositories/admin";
+import { getPublicSiteJson, getSiteBySlug, listAdminSites, listSiteCards, listSites } from "@/lib/repositories/catalog";
+import type { SiteInput } from "@/lib/types";
 
 const fixtureDir = mkdtempSync(join(tmpdir(), "nav-catalog-order-"));
 
@@ -146,5 +147,42 @@ describe("分类资源编辑排序", () => {
     expect((await listSites({ categoryId: 3 })).items.map(({ id }) => id)).toEqual(expected);
     expect((await listSites({ query: "language sample" })).items.map(({ id }) => id)).toEqual(expected);
     expect((await listSites({ categoryId: 3, sort: "name" })).items.map(({ id }) => id)).toEqual([10, 11, 12, 13, 14, 15, 16]);
+
+    // An English-speaking site's access status cannot place it below a Chinese recommendation.
+    const db = getDb();
+    db.exec("UPDATE sites SET featured = 1 WHERE id = 16");
+    const enOptions = { categoryId: 3, locale: "en" } as const;
+    const englishOrder = [15, 10, 11, 12, 13, 16, 14];
+    expect((await listSites(enOptions)).items.map(({ id }) => id)).toEqual(englishOrder);
+    expect((await listSiteCards({ ...enOptions, categorySnapshot: true })).items.map(({ id }) => id)).toEqual(englishOrder);
+    db.exec("UPDATE sites SET mainland_access_status = 'INACCESSIBLE' WHERE id IN (10, 11, 12, 16)");
+    expect((await listSites(enOptions)).items.map(({ id }) => id)).toEqual(englishOrder);
+    expect((await listSites({ ...enOptions, sort: "name" })).items.map(({ id }) => id)).toEqual([10, 11, 12, 13, 14, 15, 16]);
+  });
+
+  it("独立保存与清空中英文配图，旧编辑请求保留英文配置", async () => {
+    const input: SiteInput = {
+      nameZh: "双语配图测试", slug: "localized-test", url: "https://example.org/zh",
+      shortDescription: "summary", description: "about", tagIds: [], categoryId: 2,
+      mainlandAccessStatus: "UNTESTED", imagePaths: ["/site-images/chinese.webp"],
+    };
+    const englishImages = ["/site-images/first-en.webp", "/api/uploads/second-en.webp"];
+    const englishUrl = "https://example.org/en";
+    const site = await createSite({ ...input, imagePathsEn: englishImages, urlEn: englishUrl });
+    try {
+      expect(site.imagePathsEn).toEqual(englishImages);
+      expect(site.urlEn).toBe(englishUrl);
+      const publicDetail = async (locale?: "en" | "zh-Hant") => JSON.parse((await getPublicSiteJson(site.slug, locale))!);
+      expect(await publicDetail("en")).toMatchObject({ imagePaths: englishImages, imagePath: englishImages[0], url: englishUrl });
+      expect(await publicDetail()).toMatchObject({ imagePaths: input.imagePaths, url: input.url });
+      expect(await publicDetail("zh-Hant")).toMatchObject({ imagePaths: input.imagePaths, url: input.url });
+      expect(await updateSite(site.id, { ...input, imagePaths: [] })).toMatchObject({ imagePaths: [], imagePathsEn: englishImages, urlEn: englishUrl });
+      expect((await listSites({ locale: "en", query: "双语配图测试" })).items[0]).toMatchObject({ imagePaths: englishImages, url: englishUrl });
+      await updateSite(site.id, { ...input, imagePathsEn: [], urlEn: null });
+      expect(await publicDetail("en")).toMatchObject({ imagePaths: input.imagePaths, imagePath: input.imagePaths?.[0], url: input.url });
+      expect(await publicDetail()).toMatchObject({ imagePaths: input.imagePaths, url: input.url });
+    } finally {
+      getDb().prepare("DELETE FROM sites WHERE id = ?").run(site.id);
+    }
   });
 });

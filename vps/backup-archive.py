@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
-LIMIT = 32 * 1024 * 1024
+LIMIT = 128 * 1024 * 1024
 IMAGE = re.compile(r'uploads/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,199}[.](?:png|jpe?g|webp|ico)', re.I)
 STATIC = re.compile(r'(?:site-images|site-logos)/[A-Za-z0-9_-][A-Za-z0-9_.-]{0,199}[.](?:png|jpe?g|webp|ico)', re.I)
 
@@ -32,12 +32,13 @@ def image_refs(data):
             continue
         published = row.get('published', 1) != 0
         values = [row.get('logo_path'), row.get('image_path')]
-        try:
-            images = json.loads(row.get('image_paths') or '[]')
-            if isinstance(images, list):
-                values.extend(images)
-        except (TypeError, json.JSONDecodeError):
-            pass
+        for column in ('image_paths', 'image_paths_en'):
+            try:
+                images = json.loads(row.get(column) or '[]')
+                if isinstance(images, list):
+                    values.extend(images)
+            except (TypeError, json.JSONDecodeError):
+                pass
         for value in values:
             if not isinstance(value, str):
                 continue

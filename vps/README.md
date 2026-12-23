@@ -24,7 +24,7 @@
 - 在仓库根目录执行 `npm run vps:build` 后运行 `node scripts/test-live-detail.mjs`，使用临时 SQLite 数据库验证三语首屏、初始化数据、API、图片顺序和下架行为。
 
 ## 备份范围
-- 管理后台 ZIP 备份包含 `backup.json`、`uploads/`，以及数据库当前引用的 `site-images/` 和 `site-logos/` 静态图片；导入时一并恢复这些图片，旧版 JSON 和仅含 `uploads/` 的 ZIP 保持兼容。
+- 管理后台 ZIP 备份包含 `backup.json`、`uploads/`，以及数据库当前引用的中英文 `site-images/` 配图和 `site-logos/` 图标。导入时一并恢复这些图片，兼容旧版 JSON 和仅含 `uploads/` 的 ZIP。压缩包及解压后内容的上限均为 128 MiB。
 - 每日系统备份包含 SQLite、`uploads/`、`site-images/` 和 `site-logos/`。管理员账号、会话密钥和 Globalping 密钥不在 ZIP 中，必须另行安全保管。
 
 ## 访问统计

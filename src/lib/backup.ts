@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/api";
 import { commentBodyLimit, commentNameLimit, commentStatuses } from "@/lib/comment-types";
 import { batch, sql, type SqlRow, type Statement } from "@/lib/data";
 import { mainlandFromLegacy } from "@/lib/site-status";
+import { siteInputSchema } from "@/lib/validation";
 
 const commentBackupRow = z.object({
   id: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
@@ -24,7 +25,16 @@ const backupSchema = z.object({
     categories: z.array(z.record(z.string(), z.unknown())),
     tag_groups: z.array(z.record(z.string(), z.unknown())),
     tags: z.array(z.record(z.string(), z.unknown())),
-    sites: z.array(z.record(z.string(), z.unknown())),
+    sites: z.array(z.record(z.string(), z.unknown()).refine((row) => {
+      if (!siteInputSchema.shape.urlEn.safeParse(row.url_en).success) return false;
+      if (row.image_paths_en === undefined) return true;
+      if (typeof row.image_paths_en !== "string") return false;
+      try {
+        return siteInputSchema.shape.imagePathsEn.safeParse(JSON.parse(row.image_paths_en)).success;
+      } catch {
+        return false;
+      }
+    }, "英文官网或配图格式不正确")),
     site_tags: z.array(z.record(z.string(), z.unknown())),
     site_extra_categories: z.array(z.record(z.string(), z.unknown())).optional(),
     resource_comments: z.array(commentBackupRow).optional(),

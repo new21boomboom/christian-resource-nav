@@ -12,6 +12,11 @@ function storeUrl(host: string, isListing: (url: URL) => boolean) {
   }, "请输入官方商店应用详情链接").nullable().optional();
 }
 
+const imagePathSchema = z.string().trim().max(500)
+  .regex(/^\/(?:api\/uploads|site-images)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i, "请选择本站的介绍配图");
+const imagePathsSchema = z.array(imagePathSchema).max(10, "最多上传 10 张介绍配图")
+  .refine((paths) => new Set(paths).size === paths.length, "介绍配图不能重复").optional();
+
 export const siteInputSchema = z.object({
   nameZh: z.string().trim().min(1).max(80),
   nameOriginal: z.string().trim().max(120).nullable().optional(),
@@ -19,15 +24,16 @@ export const siteInputSchema = z.object({
   url: z.url().refine((value) => ["http:", "https:"].includes(new URL(value).protocol), {
     message: "只允许 HTTP 或 HTTPS 地址",
   }),
+  urlEn: z.string().trim().max(2048).pipe(z.url()).refine((value) => {
+    const url = URL.parse(value);
+    return url && ["http:", "https:"].includes(url.protocol) && !url.username && !url.password;
+  }, "请输入 HTTP 或 HTTPS 英文官网地址").nullable().optional(),
   shortDescription: z.string().trim().min(1).max(180),
   description: z.string().trim().min(1).max(5000),
   logoPath: z.string().trim().max(500).nullable().optional(),
-  imagePath: z.string().trim().max(500)
-    .regex(/^\/(?:api\/uploads|site-images)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i, "请选择本站的介绍配图")
-    .nullable().optional(),
-  imagePaths: z.array(z.string().trim().max(500)
-    .regex(/^\/(?:api\/uploads|site-images)\/[a-zA-Z0-9_-]+\.(?:png|jpe?g|webp)$/i, "请选择本站的介绍配图"))
-    .max(10, "最多上传 10 张介绍配图").refine((paths) => new Set(paths).size === paths.length, "介绍配图不能重复").optional(),
+  imagePath: imagePathSchema.nullable().optional(),
+  imagePaths: imagePathsSchema,
+  imagePathsEn: imagePathsSchema,
   categoryId: z.coerce.number().int().positive(),
   extraCategoryIds: z.array(z.coerce.number().int().positive()).optional(),
   googlePlayUrl: storeUrl("play.google.com", (url) => url.pathname === "/store/apps/details" && /^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/i.test(url.searchParams.get("id") ?? "")),
