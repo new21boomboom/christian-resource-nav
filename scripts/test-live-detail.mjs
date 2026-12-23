@@ -1,5 +1,6 @@
 // Run after npm run vps:build. Never connect to the deployed database.
 import assert from "node:assert/strict";
+import { renderSVG } from "uqr";
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
@@ -52,6 +53,13 @@ try {
       assert.match(response.headers.get("cache-control"), /no-store/);
       assert.equal(response.headers.get("content-language"), lang);
       const html = await response.text();
+      assert.ok(html.includes(`</svg>${lang === "en" ? "Back" : "返回"}</a></div><section class="detail-hero"`));
+      const qr = html.match(/<img src="data:image\/svg\+xml,([^"]+)"/)?.[1];
+      const svg = decodeURIComponent(qr ?? "");
+      assert.match(svg, /<linearGradient id="brand-qr"[^>]*>.*<stop .*<\/linearGradient>/);
+      assert.match(svg, /<path fill="url\(#brand-qr\)"/);
+      assert.equal(svg.replace(/<defs>.*?<\/defs>/, "").replace('fill="url(#brand-qr)"', 'fill="black"'),
+        renderSVG("https://gracemap.link" + prefix + detail, { border: 4, ecc: "M" }));
       const page = JSON.parse(html.match(/id="page-data">(.+?)<\/script>/s)[1]).page;
       const api = await (await request("/api/v1" + detail + "?lang=" + lang)).json();
       assert.equal(page.live, true);
@@ -70,6 +78,23 @@ try {
     assert.deepEqual(enApi.data.imagePaths, expected);
     assert.equal(enApi.data.imagePath, expected[0] ?? null);
     assert.deepEqual(Array.from(enHtml.matchAll(/<figure class="resource-figure"><img src="([^"]+)"/g), m => m[1]), expected);
+  }
+  for (const [status, ...labels] of [
+    ["ACCESSIBLE", "可直连", "可直連", "Direct"],
+    ["INACCESSIBLE", "不可直连", "不可直連", "No Direct"],
+    ["PARTIAL", "部分直连", "部分直連", "Partial"],
+    ["UNTESTED", "未测试", "未測試", "Not Tested"],
+  ]) {
+    db.prepare("UPDATE sites SET mainland_access_status=? WHERE slug=?").run(status, slug);
+    for (const [prefix, title, label] of [
+      ["", "大陆可否直连", labels[0]],
+      ["/zh-hant", "大陸可否直連", labels[1]],
+      ["/en", "Mainland China Access", labels[2]],
+    ]) {
+      const html = await (await request(prefix + detail)).text();
+      assert.ok(html.includes(`</svg>${title}</dt>`));
+      assert.ok(html.includes(`data-access="${status}" aria-hidden="true"></i>${label}</span>`));
+    }
   }
   for (const change of ["published=0", "published=1, deleted_at=CURRENT_TIMESTAMP", "deleted_at=NULL, slug='new-slug'"]) {
     db.prepare("UPDATE sites SET " + change + " WHERE slug=?").run(slug);

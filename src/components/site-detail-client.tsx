@@ -6,8 +6,9 @@ import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { catalogReturn, defaultLocale, localePath } from "@/lib/i18n/locales";
 import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowUpRight, ShieldCheck, Smartphone, Tags } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, QrCode, ShieldCheck, Smartphone, Tags } from "lucide-react";
 import Link from "next/link";
+import { renderSVG } from "uqr";
 import { useRouter } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
 import { ResourceLogo } from "@/components/resource-logo";
@@ -17,16 +18,37 @@ import { SiteComments } from "@/components/site-comments";
 import { HealthIndicator, StatusTime } from "@/components/health-indicator";
 import { detailCatalogPath, markCatalogDetail, subscribeToCatalogHistory } from "@/lib/catalog-history";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
-import { mainlandAccessLabels } from "@/lib/site-status";
+import { publicOrigin } from "@/lib/public-origin";
 import type { Category, SiteDetail, SiteSettings } from "@/lib/types";
 
 const noReturnPath = () => null;
-const englishAccessLabels = {
-  ACCESSIBLE: "Direct",
-  PARTIAL: "Partial",
-  INACCESSIBLE: "No Direct",
-  UNTESTED: "Not Tested",
+const detailAccessLabels = {
+  ACCESSIBLE: "可直连",
+  PARTIAL: "部分直连",
+  INACCESSIBLE: "不可直连",
+  UNTESTED: "未测试",
 };
+
+function DetailShareCard({ slug }: { slug: string }) {
+  const locale = useLocale();
+  const t = usePublicText();
+  const url = publicOrigin + localePath(`/sites/${encodeURIComponent(slug)}`, locale);
+  const code = renderSVG(url, { border: 4, ecc: "M", blackColor: "url(#brand-qr)" }).replace("<rect", [
+    '<defs><linearGradient id="brand-qr" x2="100%" y2="100%">',
+    '<stop stop-color="#007569"/><stop offset=".43" stop-color="#185CA8"/>',
+    '<stop offset=".8" stop-color="#5637A5"/><stop offset="1" stop-color="#763399"/>',
+    '</linearGradient></defs><rect',
+  ].join(""));
+  return (
+    <section className="detail-side-card detail-share-card" aria-labelledby="detail-share-heading">
+      <h2 id="detail-share-heading" className="detail-side-card-title">
+        <QrCode size={18} aria-hidden="true" />{t("本页二维码")}
+      </h2>
+      <img src={`data:image/svg+xml,${encodeURIComponent(code)}`} width={144} height={144} alt={t("扫码打开并分享本页")} />
+      <p>{t("扫码打开并分享本页")}</p>
+    </section>
+  );
+}
 
 export function SiteDetailClient({ initialSite, categories, returnTo: fallback, settings, refreshInClient = true, categoryHref }: {
   initialSite: SiteDetail;
@@ -95,7 +117,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
             event.preventDefault();
             if (window.history.length > 1) window.history.back();
             else router.push(returnTo);
-          }}><ArrowLeft size={17} />{t("返回导航")}</Link>
+          }}><ArrowLeft size={17} aria-hidden="true" />{t("返回")}</Link>
         </div>
         <section className="detail-hero" style={{ "--category-color": site.category.color } as React.CSSProperties}>
           <ResourceLogo className="detail-logo" name={name} path={site.logoPath} eager />
@@ -166,17 +188,22 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
               <div className="detail-health"><HealthIndicator site={site} /></div>
               <dl>
                 <div>
-                  <dt>{t("可否直连")}</dt>
+                  <dt className="detail-side-card-title">
+                    <svg width={18} height={18} viewBox="8 5 50 50" fill="none" stroke="currentColor" strokeWidth={4} strokeLinecap="round" aria-hidden="true">
+                      <path d="M16 34c-2-2-3-5-3-8 0-8 5-12 14-12s14 4 14 12c0 3-1 6-4 8M50 26c2 2 3 5 3 8 0 8-5 12-14 12s-14-4-14-12c0-3 1-6 4-8" />
+                    </svg>{t("大陆可否直连")}
+                  </dt>
                   <dd className="detail-access-value">
                     <span className="detail-access-label">
                       <i className="mainland-access-dot" data-access={site.mainlandAccessStatus} aria-hidden="true" />
-                      {locale === "en" ? englishAccessLabels[site.mainlandAccessStatus] : t(mainlandAccessLabels[site.mainlandAccessStatus])}
+                      {t(detailAccessLabels[site.mainlandAccessStatus])}
                     </span>
                     {site.mainlandAccessCheckedAt && <StatusTime value={site.mainlandAccessCheckedAt} />}
                   </dd>
                 </div>
               </dl>
             </section>
+            <DetailShareCard slug={slug} />
           </aside>
         </div>
         <SiteComments slug={site.slug} />

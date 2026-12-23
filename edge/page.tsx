@@ -88,7 +88,7 @@ function LocalizedPage({ page, snapshot, locale, analytics }: InitialPage) {
     categoryHref={(id) => categoryPagePath(id, locale)} />;
   if (page.kind === "category") return <CategoryPage tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
     settings={settings} locale={locale} navigate={router.push} />;
-  if (page.kind === "about") return <AboutContent settings={settings} analytics={analytics} />;
+  if (page.kind === "about") return <AboutContent settings={settings} />;
   if (page.kind === "submit") return <SuggestPage siteName={settings.siteName} />;
   if (page.kind === "faith-statement") return <FaithStatementContent siteName={settings.siteName} />;
   if (page.kind === "login") return <AdminAuthForm mode="login" siteName={settings.siteName} moderationOnly passwordChanged={search.get("passwordChanged") === "1"} />;
@@ -98,6 +98,6 @@ function LocalizedPage({ page, snapshot, locale, analytics }: InitialPage) {
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={0}
       onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
       categoryHref={(id) => categoryPagePath(id, locale)} />
-    <main className="detail-state detail-fallback"><Link href={returnTo}>{t("返回导航")}</Link><p role="status">{t(error || "正在读取资源…")}</p></main>
+    <main className="detail-state detail-fallback"><Link href={returnTo}>{t("返回")}</Link><p role="status">{t(error || "正在读取资源…")}</p></main>
   </div>;
 }
