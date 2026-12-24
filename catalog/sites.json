@@ -8539,5 +8539,43 @@
       "/site-images/icej-taiwan-en-add471acb6d5.webp"
     ],
     "urlEn": "https://www.icej.org/our-work/"
+  },
+  {
+    "id": 280,
+    "slug": "bible-study-fellowship",
+    "nameZh": "研读圣经团契（BSF）",
+    "nameOriginal": "Bible Study Fellowship",
+    "url": "https://www.bsfinternational.org/zh-hans/",
+    "shortDescription": "免费的跨宗派研经课程，提供逐节查经、小组讨论与自学资源。",
+    "description": "研读圣经团契（BSF）提供免费的系统研经课程，可查找实体或线上小组，也可使用 WordGo 自定进度研读。另有[繁体中文官网](https://www.bsfinternational.org/zh-hant/)和[官方信仰声明](https://www.bsfinternational.org/about-us/statement-of-faith/)。",
+    "logoPath": "/site-logos/bible-study-fellowship-63dff5132df5.webp",
+    "imagePath": "/site-images/bible-study-fellowship-8eb6b99dd6b2.webp",
+    "categoryId": 1,
+    "extraCategoryIds": [
+      2
+    ],
+    "tagIds": [
+      1,
+      3,
+      11,
+      12,
+      16,
+      17,
+      20
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 34,
+    "createdAt": "2026-12-24 14:56:21",
+    "updatedAt": "2026-12-24 14:56:21",
+    "imagePathsEn": [
+      "/site-images/bible-study-fellowship-en-0d5a8871fbdc.webp"
+    ],
+    "urlEn": "https://www.bsfinternational.org/"
   }
 ]

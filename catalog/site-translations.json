@@ -3262,5 +3262,17 @@
       "shortDescription": "The Taiwan branch of ICEJ, with Chinese ministry updates, prayer resources, and Feast of Tabernacles information.",
       "description": "The Taiwan branch website provides a Traditional Chinese newsletter, media, and information about charitable projects and events. The [English ministry overview](https://www.icej.org/our-work/) is published by the international headquarters, not the Taiwan branch."
     }
+  },
+  "bible-study-fellowship": {
+    "zh-Hant": {
+      "name": "研讀聖經團契（BSF）",
+      "shortDescription": "免費的跨宗派研經課程，提供逐節查經、小組討論與自學資源。",
+      "description": "研讀聖經團契（BSF）提供免費的系統研經課程，可查找實體或線上小組，也可使用 WordGo 按自己的步調研讀。另有[繁體中文官網](https://www.bsfinternational.org/zh-hant/)和[官方信仰聲明](https://www.bsfinternational.org/about-us/statement-of-faith/)。"
+    },
+    "en": {
+      "name": "Bible Study Fellowship (BSF)",
+      "shortDescription": "Free interdenominational Bible studies, group discussions, and self-paced resources.",
+      "description": "Explore Scripture verse by verse with Bible Study Fellowship. Find an in-person or online group, or study at your own pace with WordGo. BSF also publishes [Chinese resources](https://www.bsfinternational.org/zh-hans/) and its [Statement of Faith](https://www.bsfinternational.org/about-us/statement-of-faith/)."
+    }
   }
 }
