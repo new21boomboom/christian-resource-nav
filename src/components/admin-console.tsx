@@ -38,7 +38,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<T> {
 export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = false, analytics = false, probeSource, runtimeLabel }: { initialDashboard: DashboardData; cloudflare: boolean; archiveBackup?: boolean; analytics?: boolean; probeSource?: string; runtimeLabel?: string }) {
   const router = useRouter();
   const [dashboard, setDashboard] = useState<DashboardData>(initialDashboard);
-  const [tab, setTab] = useState<Tab>("sites");
+  const [tab, setTab] = useState<Tab>(analytics ? "analytics" : "sites");
   const [reviewType, setReviewType] = useState<"comments" | "suggestions">("comments");
   const [ordering, setOrdering] = useState(false);
   const [editingSite, setEditingSite] = useState<AdminSite | null | undefined>(undefined);
@@ -79,9 +79,9 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
   }
 
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
+    ...(analytics ? [{ id: "analytics" as const, label: "访问统计", icon: <ChartNoAxesCombined /> }] : []),
     { id: "sites", label: "网站管理", icon: <LayoutDashboard /> },
     { id: "connectivity", label: "连接状态", icon: <Wifi /> },
-    ...(analytics ? [{ id: "analytics" as const, label: "访问统计", icon: <ChartNoAxesCombined /> }] : []),
     { id: "categories", label: "分类排序", icon: <FolderTree /> },
     { id: "tags", label: "标签管理", icon: <Tags /> },
     { id: "moderation", label: "内容审核", icon: <MessageSquare /> },

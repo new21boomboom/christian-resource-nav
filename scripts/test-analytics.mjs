@@ -185,8 +185,10 @@ try {
   const admin = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await admin.context().addCookies([{ name: cookie.split("=")[0], value: cookie.split("=")[1], url: base }]);
   await admin.goto(base + "/admin");
-  await admin.getByRole("button", { name: "访问统计", exact: true }).click();
   await admin.getByRole("heading", { name: "访问趋势", exact: true }).waitFor();
+  const firstTab = admin.locator(".admin-sidebar nav").getByRole("button").first();
+  assert.equal(await firstTab.getAttribute("aria-label"), "访问统计");
+  assert.equal(await firstTab.getAttribute("aria-current"), "page");
   await admin.getByRole("img", { name: "访问趋势折线图" }).waitFor();
   assert.equal(await admin.evaluate(() => document.documentElement.scrollWidth <= 390), true);
   await admin.getByRole("button", { name: "昨日", exact: true }).click();
