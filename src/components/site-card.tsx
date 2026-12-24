@@ -5,7 +5,7 @@ import { localePath } from "@/lib/i18n/locales";
 import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { HealthIndicator } from "@/components/health-indicator";
 import { ResourceLogo } from "@/components/resource-logo";
-import { mainlandAccessLabels } from "@/lib/site-status";
+import { mainlandAccessLabels, pendingAccessLabel } from "@/lib/site-status";
 import type { SiteCardData } from "@/lib/types";
 
 
@@ -37,7 +37,7 @@ export function SiteCard({ site, eagerLogo = false, onOpen }: { site: SiteCardDa
           {site.mainlandAccessStatus !== "UNTESTED" && (
             <i className="mainland-access-dot" data-access={site.mainlandAccessStatus} aria-hidden="true" />
           )}
-          {t(mainlandAccessLabels[site.mainlandAccessStatus])}
+          {t(pendingAccessLabel(site.mainlandPending) ?? mainlandAccessLabels[site.mainlandAccessStatus])}
         </span>
       </footer>
     </Link>

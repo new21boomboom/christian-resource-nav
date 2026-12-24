@@ -28,7 +28,7 @@ export function ResourceLogo({ name, path, className, eager = false }: {
   return (
     <div className={`resource-logo ${className}`} data-fallback={!hasImage || undefined} aria-hidden="true">
       {hasImage ? (
-        <img ref={checkImage} src={path ?? undefined} srcSet={path && className === "site-logo" ? cardSources(path) : undefined} alt="" loading={eager ? "eager" : "lazy"}
+        <img ref={checkImage} src={path ?? undefined} srcSet={path && className === "site-logo" ? cardSources(path) : undefined} alt={name} loading={eager ? "eager" : "lazy"}
           decoding="async" onError={() => setFailedPath(path ?? null)} />
       ) : <span>{Array.from(name.trim())[0] ?? "?"}</span>}
     </div>

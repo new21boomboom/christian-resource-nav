@@ -188,6 +188,7 @@ function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = fal
     healthStatus: (row.health_manual_status ?? row.health_status) as HealthStatus,
     healthCheckedAt: dateOrNull(row.health_manual_at ?? row.health_checked_at),
     healthLastSuccessAt: dateOrNull(row.health_manual_status === "UP" ? row.health_manual_at : row.health_last_success_at),
+    mainlandPending: row.mainland_pending as SiteDetail["mainlandPending"],
     mainlandAccessStatus: row.mainland_access_status as MainlandAccessStatus,
     mainlandAccessCheckedAt: row.availability_checked_at ? String(row.availability_checked_at) : null,
     mainlandAccessNote: String(row.availability_note ?? ""),
@@ -205,8 +206,12 @@ function mapSite(row: Row, tags: Tag[], extra: Category[] = [], publicOnly = fal
   };
 }
 
+const pendingSql = `CASE WHEN s.mainland_access_status = 'UNTESTED' AND s.mainland_access_manual = 0
+  AND s.mainland_probe_checked_at IS NOT NULL THEN
+  CASE WHEN s.mainland_probe_summary LIKE '%本站自动探测%未连通' THEN 'INCONCLUSIVE' ELSE 'RETRY' END END`;
+
 const siteSelect = `
-  SELECT s.*,
+  SELECT s.*, ${pendingSql} AS mainland_pending,
     c.name AS category_name,
     c.icon AS category_icon,
     c.color AS category_color,
@@ -299,6 +304,7 @@ function listedSiteJson(publicOnly: boolean, cards = false, locale?: TranslatedL
       FROM site_tags st JOIN tags t ON t.id = st.tag_id JOIN tag_groups g ON g.id = t.group_id
       WHERE st.site_id = s.id ORDER BY g.position, t.position, t.id ${cards && !categorySnapshot ? "LIMIT 4" : ""}
     ))),
+    'mainlandPending', ${pendingSql},
     'healthStatus', COALESCE(s.health_manual_status, s.health_status),
     'healthCheckedAt', NULLIF(COALESCE(s.health_manual_at, s.health_checked_at), ''),
     'healthLastSuccessAt', NULLIF(CASE WHEN s.health_manual_status = 'UP' THEN s.health_manual_at ELSE s.health_last_success_at END, ''), 'mainlandAccessStatus', s.mainland_access_status,

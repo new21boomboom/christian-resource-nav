@@ -32,11 +32,12 @@ export function HealthIndicator({ site, compact = false, showTime = true }: {
   showTime?: boolean;
 }) {
   const t = usePublicText();
+  const pending = site.healthStatus === "UNKNOWN" && !!site.healthCheckedAt;
   const checkedAt = showTime ? healthDisplayTime(site) : null;
   return (
-    <span className="health-indicator" data-health={site.healthStatus}>
+    <span className="health-indicator" data-health={pending ? "RETRY" : site.healthStatus}>
       <i aria-hidden="true" />
-      <span>{t(healthLabels[site.healthStatus])}</span>
+      <span>{t(pending ? "待复测" : healthLabels[site.healthStatus])}</span>
       {checkedAt && <StatusTime value={checkedAt} compact={compact} showTooltip />}
     </span>
   );

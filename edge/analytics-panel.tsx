@@ -295,7 +295,7 @@ export default function AnalyticsPanel() {
           <p className="analytics-footnote">以一次列表浏览为起点，关联同一浏览器 30 分钟内的后续操作。</p>
         </Panel>
         <Panel title="热门搜索词"><Bars rows={data.terms.map(row => ({ ...row, label: row.key }))} />
-          <p className="analytics-footnote">搜索后进入详情的比例 {pct(data.searchDetailRate)}。同一关键词当天至少由 3 名估算访客搜索后才展示。</p>
+          <p className="analytics-footnote">搜索后进入详情的比例 {pct(data.searchDetailRate)}。关键词从首次有效搜索起统计，保留 90 天。</p>
         </Panel>
         <Panel title="无结果搜索词"><Bars rows={data.emptyTerms} /></Panel>
       </div>

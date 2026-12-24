@@ -8,13 +8,14 @@ import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowUpRight, QrCode, ShieldCheck, Smartphone, Tags } from "lucide-react";
 import Link from "next/link";
-import { renderSVG } from "uqr";
 import { useRouter } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
 import { ResourceLogo } from "@/components/resource-logo";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
+import { ShareQrImage } from "@/components/share-qr-image";
 import { SiteComments } from "@/components/site-comments";
+import { pendingAccessLabel } from "@/lib/site-status";
 import { HealthIndicator, StatusTime } from "@/components/health-indicator";
 import { detailCatalogPath, markCatalogDetail, subscribeToCatalogHistory } from "@/lib/catalog-history";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
@@ -33,19 +34,13 @@ function DetailShareCard({ slug }: { slug: string }) {
   const locale = useLocale();
   const t = usePublicText();
   const url = publicOrigin + localePath(`/sites/${encodeURIComponent(slug)}`, locale);
-  const code = renderSVG(url, { border: 4, ecc: "M", blackColor: "url(#brand-qr)" }).replace("<rect", [
-    '<defs><linearGradient id="brand-qr" x2="100%" y2="100%">',
-    '<stop stop-color="#007569"/><stop offset=".43" stop-color="#185CA8"/>',
-    '<stop offset=".8" stop-color="#5637A5"/><stop offset="1" stop-color="#763399"/>',
-    '</linearGradient></defs><rect',
-  ].join(""));
   return (
     <section className="detail-side-card detail-share-card" aria-labelledby="detail-share-heading">
       <h2 id="detail-share-heading" className="detail-side-card-title">
         <QrCode size={18} aria-hidden="true" />{t("本页二维码")}
       </h2>
-      <img src={`data:image/svg+xml,${encodeURIComponent(code)}`} width={144} height={144} alt={t("扫码打开并分享本页")} />
-      <p>{t("扫码打开并分享本页")}</p>
+      <ShareQrImage url={url} alt={t("扫码分享本页")} />
+      <p>{t("扫码分享本页")}</p>
     </section>
   );
 }
@@ -195,8 +190,8 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
                   </dt>
                   <dd className="detail-access-value">
                     <span className="detail-access-label">
-                      <i className="mainland-access-dot" data-access={site.mainlandAccessStatus} aria-hidden="true" />
-                      {t(detailAccessLabels[site.mainlandAccessStatus])}
+                      <i className="mainland-access-dot" data-access={site.mainlandPending ?? site.mainlandAccessStatus} aria-hidden="true" />
+                      {t(pendingAccessLabel(site.mainlandPending) ?? detailAccessLabels[site.mainlandAccessStatus])}
                     </span>
                     {site.mainlandAccessCheckedAt && <StatusTime value={site.mainlandAccessCheckedAt} />}
                   </dd>

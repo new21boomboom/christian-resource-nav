@@ -47,13 +47,14 @@ try {
   db.prepare("UPDATE sites SET image_paths_en=?, url_en=? WHERE slug=?").run(JSON.stringify([englishImage]), englishUrl, slug);
   for (const images of [[a], [b], [a, b], [b, a], []]) {
     db.prepare("UPDATE sites SET image_path=?, image_paths=? WHERE slug=?").run(images[0] ?? null, JSON.stringify(images), slug);
-    for (const [prefix, lang] of [["", "zh-Hans"], ["/zh-hant", "zh-Hant"], ["/en", "en"]]) {
+    for (const [prefix, lang, shareCaption] of [["", "zh-Hans", "扫码分享本页"], ["/zh-hant", "zh-Hant", "掃碼分享本頁"], ["/en", "en", "Scan to share this page"]]) {
       const response = await request(prefix + detail);
       assert.equal(response.status, 200);
       assert.match(response.headers.get("cache-control"), /no-store/);
       assert.equal(response.headers.get("content-language"), lang);
       const html = await response.text();
       assert.ok(html.includes(`</svg>${lang === "en" ? "Back" : "返回"}</a></div><section class="detail-hero"`));
+      assert.ok(html.includes(`alt="${shareCaption}"/><p>${shareCaption}</p>`));
       const qr = html.match(/<img src="data:image\/svg\+xml,([^"]+)"/)?.[1];
       const svg = decodeURIComponent(qr ?? "");
       assert.match(svg, /<linearGradient id="brand-qr"[^>]*>.*<stop .*<\/linearGradient>/);

@@ -39,6 +39,10 @@ try {
   db.exec(
     "UPDATE sites SET featured=1-featured, health_status=CASE WHEN id%2=0 THEN 'UP' ELSE 'DOWN' END, health_checked_at='2026-12-18T23:19:19.000Z', health_last_success_at='2026-12-17T14:09:40.000Z'",
   );
+  db.exec(`UPDATE sites SET health_status='UNKNOWN', health_last_success_at=NULL, health_manual_status=NULL,
+    mainland_access_status='UNTESTED', mainland_access_manual=0, mainland_probe_checked_at=health_checked_at,
+    mainland_probe_summary=CASE WHEN id%2=0 THEN '本站自动探测未连通' ELSE '对照探针异常，待复测' END
+    WHERE id%5 IN (1,2)`);
   assert.equal(new Set(catalogPages.map((p) => p.minute)).size, 24);
   for (const page of catalogPages) {
     const time = new Date(Date.now() + 3600000);

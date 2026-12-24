@@ -37,7 +37,8 @@ export function snapshotHtml(template: CatalogTemplate, sites: SiteCardData[]) {
   const preloads = new Set<string>();
   const grid = sites.map((site, index) => {
     let card = cards[site.slug];
-    const footer = footers[site.healthStatus + site.mainlandAccessStatus];
+    const health = site.healthStatus === "UNKNOWN" && site.healthCheckedAt ? "RETRY" : site.healthStatus;
+    const footer = footers[health + (site.mainlandPending ?? site.mainlandAccessStatus)];
     if (!card || !footer) throw new Error("Missing card template");
     if (index < 4) {
       card = card.replace('loading="lazy"', 'loading="eager"');

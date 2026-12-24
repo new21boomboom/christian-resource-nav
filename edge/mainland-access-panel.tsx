@@ -18,7 +18,10 @@ function StatusRow({ site }: { site: MainlandAccessEntry }) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; error: boolean }>();
   const pending = useRef(false);
-  const pendingMainlandLabel = current.probeCheckedAt ? "待确认" : "未探测";
+  const pendingMainlandLabel = !current.probeCheckedAt ? "未探测" :
+    /本站自动探测.*未连通$/.test(current.probeSummary ?? "") ? "暂无法判断" : "待复测";
+  const autoHealthLabel = current.autoHealthStatus === "UNKNOWN" && current.autoHealthCheckedAt
+    ? "待复测" : healthLabels[current.autoHealthStatus];
   const mainlandLabel = !current.manual && current.status === "UNTESTED"
     ? pendingMainlandLabel
     : mainlandAccessLabels[current.status];
@@ -55,7 +58,7 @@ function StatusRow({ site }: { site: MainlandAccessEntry }) {
     </td>
     <td>
       <span className="connection-caption">网站在线</span>
-      <span data-state={effectiveHealth}>{healthLabels[effectiveHealth]} · {current.manualHealthStatus ? "人工" : "自动"}</span>
+      <span data-state={effectiveHealth}>{current.manualHealthStatus ? healthLabels[effectiveHealth] : autoHealthLabel} · {current.manualHealthStatus ? "人工" : "自动"}</span>
       <form className="admin-site-list-edit" onSubmit={(event) => void save(event, { healthStatus: health })}>
         <select aria-label={`${site.name}的网站在线状态`} value={health} disabled={busy} onChange={(event) => setHealth(event.target.value as HealthChoice)}>
           <option value="AUTO">使用自动结果</option>
@@ -79,7 +82,7 @@ function StatusRow({ site }: { site: MainlandAccessEntry }) {
     <td>
       <details className="connection-details">
         <summary>探测详情</summary>
-        <p>在线自动探测：{healthLabels[current.autoHealthStatus]}{current.autoHealthCheckedAt && <> · <StatusTime value={current.autoHealthCheckedAt} /></>}</p>
+        <p>在线自动探测：{autoHealthLabel}{current.autoHealthCheckedAt && <> · <StatusTime value={current.autoHealthCheckedAt} /></>}</p>
         {current.manualHealthCheckedAt && <p>在线标注生效：<StatusTime value={current.manualHealthCheckedAt} /></p>}
         <p>大陆直连自动判定：{current.autoStatus ? mainlandAccessLabels[current.autoStatus] : pendingMainlandLabel}{current.autoCheckedAt && <> · <StatusTime value={current.autoCheckedAt} /></>}</p>
         {current.checkedAt && <p>直连状态生效：<StatusTime value={current.checkedAt} /></p>}

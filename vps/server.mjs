@@ -26,6 +26,7 @@ import { getSession } from "../src/lib/auth";
 import { sessionCookieName } from "../src/lib/constants";
 import { normalizeIp, openAnalytics } from "./analytics.mjs";
 import { analyticsReport } from "./analytics-report.mjs";
+import { readIndexState, notifyIndexNow } from "./indexnow.mjs";
 
 process.env.AIFAMILY_RUNTIME = "workers";
 const dir = process.env.DATA_DIR || "/var/lib/gracemap";
@@ -38,6 +39,10 @@ const queue = jobQueue(db);
 const detailAssets = new Map();
 const env = {
   renderDetail,
+  async sitemapDates() {
+    try { return (await readIndexState(dir))?.dates ?? {}; }
+    catch (error) { console.error("Sitemap dates unavailable", error.name); return {}; }
+  },
   AIFAMILY_READ_ONLY: process.env.AIFAMILY_READ_ONLY,
   DB, PROBES:queue, onlineProbe:probeWebsite, PROBE_BLOCKED_HOSTS:"hk.gracemap.link",
   GLOBALPING_TOKEN: process.env.GLOBALPING_TOKEN,
@@ -214,6 +219,11 @@ globalThis.caches = {default:{
 }};
 const command=process.argv[2];
 async function main() {
+  if (command === "indexnow") {
+    if (origin !== "https://gracemap.link" || env.AIFAMILY_READ_ONLY === "1") throw Error("IndexNow requires the live origin");
+    await notifyIndexNow(db, dir);
+    return;
+  }
   if(command==="publish" || command==="publish-catalog") {
     if (!await publishAll(command==="publish-catalog")) console.warn("Publish skipped: another publish holds the lock");
     return;

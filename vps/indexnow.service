@@ -1,0 +1,19 @@
+[Unit]
+Description=Notify IndexNow of changed GraceMap pages
+After=network-online.target gracemap-publish.service
+
+[Service]
+Type=oneshot
+User=gracemap
+Group=gracemap
+WorkingDirectory=/srv/gracemap
+EnvironmentFile=/etc/gracemap.env
+ExecStart=/usr/local/bin/node --max-old-space-size=96 server.cjs indexnow
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/var/lib/gracemap
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+TimeoutStartSec=45
+MemoryMax=160M

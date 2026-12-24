@@ -2,7 +2,8 @@ import type { Locale } from "./locales";
 
 // Public UI strings, translated independently of the language of linked resources.
 export const catalogIntro = "恩典导航是一个侧重中文的基督教资源导航网站，收录圣经与查经工具、赞美诗歌、在线课程、华人教会、神学院、基督教媒体和应用。";
-export const catalogDescription = `${catalogIntro}可按语言、地区和大陆直连情况筛选。`;
+export const catalogTitle = "中文基督教资源导航 · 圣经查经、赞美诗歌与神学课程";
+export const catalogDescription = "恩典导航人工整理中文基督教资源，收录在线圣经、查经工具、赞美诗歌、神学课程、华人教会、神学院、媒体和应用。可按语言、地区和大陆直连情况筛选，并查看网站在线状态。";
 
 const copy = {
   "感谢您的分享。为防范黑客攻击，每个 IP 每小时最多提交 3 批。每批可推荐多个网站。": ["感謝您的分享。為防範駭客攻擊，每個 IP 每小時最多提交 3 批。每批可推薦多個網站。", "Thank you for sharing. To help prevent abuse, each IP address can submit up to 3 batches per hour. Each batch can include multiple websites."],
@@ -52,8 +53,11 @@ const copy = {
   "正在读取探测结果": ["正在讀取探測結果", "Loading probe result"],
   "暂时无法读取探测结果": ["暫時無法讀取探測結果", "Probe result temporarily unavailable"],
   "大陆可直连": ["大陸可直連", "Direct in Mainland China"], "大陆部分直连": ["大陸部分直連", "Partial in Mainland China"], "大陆不可直连": ["大陸不可直連", "No Direct Access in Mainland China"], "未测试": ["未測試", "Not Tested"], "其它": ["其他", "Other"],
-  "本页二维码": ["本頁 QR Code", "Page QR code"], "扫码打开并分享本页": ["掃碼開啟並分享本頁", "Scan to open and share this page"],
+  "本页二维码": ["本頁 QR Code", "Page QR code"], "扫码分享本页": ["掃碼分享本頁", "Scan to share this page"],
+  "网站二维码": ["網站 QR Code", "Website QR code"], "扫码打开网站首页": ["掃碼開啟網站首頁", "Scan to open the homepage"],
+  "扫码分享本站": ["掃碼分享本站", "Scan to share this site"],
   "大陆可否直连": ["大陸可否直連", "Mainland China Access"], "可直连": ["可直連", "Direct"], "部分直连": ["部分直連", "Partial"], "不可直连": ["不可直連", "No Direct"],
+  "待复测": ["待複測", "Retry pending"], "暂无法判断": ["暫無法判斷", "Inconclusive"],
   "可否直连": ["可否直連", "Mainland China Access"], "尚未探测": ["尚未探測", "Not Checked"], "在线": ["線上", "Online"], "不可用": ["無法連線", "Offline"], "探测时间": ["探測時間", "Checked at"], "管理员标记": ["管理員標記", "Set by admin"],
   "清除全部筛选": ["清除所有篩選", "Clear all filters"], "查看更多": ["顯示更多", "More filters"], "收起标签": ["收起標籤", "Fewer filters"], "已选择": ["已選擇", "Selected"], "筛选": ["篩選", "Filters"],
   "排序方式": ["排序方式", "Sort by"], "编辑排序": ["編輯排序", "Curated order"], "最近收录": ["最近收錄", "Recently added"], "最近探测": ["最近探測", "Recently checked"], "名称排序": ["名稱排序", "Name"],
@@ -79,7 +83,8 @@ const copy = {
   "愿我们彼此扶持": ["願我們彼此扶持", "May we encourage one another"],
   "前方的道路依旧艰难，我们没有为战损的弟兄过多的停留，也没有忘记为他们祷告。“我差你们去，如同羊进入狼群，所以你们要灵巧像蛇，驯良像鸽子。”——马太福音 10:16": ["前方的道路依舊艱難，我們沒有為戰損的弟兄過多的停留，也沒有忘記為他們禱告。『我差你們去，如同羊進入狼群，所以你們要靈巧像蛇，馴良像鴿子。』——馬太福音 10:16", "The road ahead remains difficult. We have not lingered too long over our wounded brothers, and we have not forgotten to pray for them. “Behold, I send you out as sheep among wolves. Therefore be wise as serpents, and harmless as doves.” — Matthew 10:16"],
   [catalogIntro]: ["恩典導航是一個側重中文的基督教資源導航網站，收錄聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體和應用程式。", "GraceMap is a Christian resource directory focused on Chinese-language resources, including Bible study tools, worship music, online courses, Chinese-speaking churches, seminaries, Christian media, and apps."],
-  [catalogDescription]: ["恩典導航是一個側重中文的基督教資源導航網站，收錄聖經與查經工具、讚美詩歌、線上課程、華人教會、神學院、基督教媒體和應用程式。可按語言、地區和中國大陸直連情況篩選。", "GraceMap is a Christian resource directory focused on Chinese-language resources, including Bible study tools, worship music, courses, churches, seminaries, Christian media, and apps. Filter by language, region, or mainland China access."],
+  [catalogTitle]: ["中文基督教資源導航 · 聖經查經、讚美詩歌與神學課程", "Chinese Christian Resources for Bible Study and Worship"],
+  [catalogDescription]: ["恩典導航由專人整理中文基督教資源，收錄線上聖經、查經工具、讚美詩歌、神學課程、華人教會、神學院、媒體和應用程式。可按語言、地區和中國大陸直連情況篩選，並查看網站連線狀態。", "Find Chinese Bible study tools, worship music, courses, churches and seminaries on GraceMap. Check site availability and filter by language, region or access from mainland China."],
 } satisfies Record<string, readonly [string, string]>;
 
 export function publicText(locale: Locale) {

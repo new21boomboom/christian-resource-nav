@@ -12,7 +12,7 @@ import { getPublicSettings } from "@/lib/public-settings";
 import { getCategories, getPublicSiteJson, getTagGroups, listSiteCards } from "@/lib/repositories/catalog";
 import { homeSiteListParams, parseSiteListParams } from "@/lib/site-list-params";
 import { catalogReturn, defaultLocale, localeFromSegment, localePath, locales, type Locale } from "./locales";
-import { brandName, catalogDescription, publicText } from "./messages";
+import { brandName, catalogDescription, catalogTitle, publicText } from "./messages";
 import { resourceName } from "./resource-name";
 import type { SiteDetail } from "@/lib/types";
 
@@ -29,7 +29,7 @@ export async function publicPageMetadata(locale: Locale, path: string, slug?: st
       : path === "/faith-statement" ? `${t("信仰声明")} · ${name}`
       : path === "/submit" ? `${t("投稿")} · ${name}`
       : path === "/about" ? `${t("关于本站")} · ${name}`
-      : path === "/" ? `${name}｜${t("基督教资源导航")}` : name,
+      : path === "/" ? `${name}｜${t(catalogTitle)}` : name,
     description: site?.shortDescription ?? (path === "/faith-statement" ? faithStatements[locale].introduction : t(catalogDescription)),
     alternates: {
       canonical: `${publicOrigin}${localePath(path, locale)}`,

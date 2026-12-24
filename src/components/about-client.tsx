@@ -4,12 +4,13 @@ import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { defaultLocale, localePath } from "@/lib/i18n/locales";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { aboutIntroductions, verses } from "@/lib/i18n/messages";
-import { ArrowLeft, ExternalLink, HeartHandshake, Mail, SearchCheck, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ExternalLink, HeartHandshake, Mail, QrCode, SearchCheck, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
+import { ShareQrImage } from "@/components/share-qr-image";
 import { useEffect, useState } from "react";
 import { StatusTime } from "@/components/health-indicator";
-import { publicHostname } from "@/lib/public-origin";
+import { publicHostname, publicOrigin } from "@/lib/public-origin";
 import type { SiteSettings } from "@/lib/types";
 
 function Scripture({ children, reference }: { children: string; reference: string }) {
@@ -84,6 +85,7 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
   const t = usePublicText();
   const scripture = verses[locale];
   const aboutText = locale === defaultLocale ? settings.aboutText : aboutIntroductions[locale];
+  const homeUrl = `${publicOrigin}/`;
   return (
     <main className="about-page">
       <AboutHeader siteName={settings.siteName} />
@@ -126,6 +128,13 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
           <a href="mailto:contact@gracemap.link">contact@gracemap.link</a>
         </section>
       </div>
+      <section className="about-share detail-side-card" aria-labelledby="about-share-heading">
+        <h2 id="about-share-heading" className="detail-side-card-title">
+          <QrCode size={18} aria-hidden="true" />{t("网站二维码")}
+        </h2>
+        <ShareQrImage url={homeUrl} alt={t("扫码打开网站首页")} />
+        <p>{t("扫码分享本站")}</p>
+      </section>
     </main>
   );
 }

@@ -13,6 +13,10 @@ export const healthLabels: Record<HealthStatus, string> = {
   DOWN: "不可用",
 };
 
+export function pendingAccessLabel(state?: "RETRY" | "INCONCLUSIVE" | null) {
+  return state === "INCONCLUSIVE" ? "暂无法判断" : state === "RETRY" ? "待复测" : null;
+}
+
 export function mainlandFromLegacy(status: unknown): MainlandAccessStatus {
   if (status === "DIRECT") return "ACCESSIBLE";
   if (status === "PARTIAL") return "PARTIAL";
@@ -54,5 +58,5 @@ export function formatStatusTime(value: string, compact = false, timeZone?: stri
 
 export function healthDisplayTime(site: { healthStatus: HealthStatus; healthCheckedAt: string | null; healthLastSuccessAt: string | null }) {
   if (site.healthStatus === "UP") return site.healthLastSuccessAt;
-  return site.healthStatus === "DOWN" ? site.healthCheckedAt : null;
+  return site.healthCheckedAt;
 }

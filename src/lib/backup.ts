@@ -63,6 +63,7 @@ export async function exportData() {
   for (const site of catalogTables.sites) {
     delete site.health_last_auto_round;
     delete site.health_auto_http_status;
+    delete site.health_overseas_fallback;
     delete site.mainland_last_auto_round;
   }
   return {

@@ -27,10 +27,14 @@ export function catalogTemplate(html, source, candidates, renderCard) {
   const ribbon = sample.match(/<span class="featured-ribbon">.*?<\/span>/)?.[0];
   if (!ribbon) throw new Error("Missing featured ribbon");
   const footers = {};
-  for (const healthStatus of ["UP", "DOWN", "UNKNOWN"]) {
-    for (const mainlandAccessStatus of ["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "UNTESTED"]) {
-      const sample = renderCard({ ...candidates[0], healthStatus, mainlandAccessStatus,
-        healthCheckedAt: null, healthLastSuccessAt: null }, locale);
+  for (const healthStatus of ["UP", "DOWN", "UNKNOWN", "RETRY"]) {
+    for (const mainlandAccessStatus of ["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "UNTESTED", "RETRY", "INCONCLUSIVE"]) {
+      const pending = ["RETRY", "INCONCLUSIVE"].includes(mainlandAccessStatus);
+      const sample = renderCard({ ...candidates[0],
+        healthStatus: healthStatus === "RETRY" ? "UNKNOWN" : healthStatus,
+        healthCheckedAt: healthStatus === "RETRY" ? "2000-01-01T00:00:00Z" : null, healthLastSuccessAt: null,
+        mainlandAccessStatus: pending ? "UNTESTED" : mainlandAccessStatus,
+        mainlandPending: pending ? mainlandAccessStatus : null }, locale);
       footers[healthStatus + mainlandAccessStatus] = sample.slice(sample.indexOf('<footer class="site-card-footer">'));
     }
   }

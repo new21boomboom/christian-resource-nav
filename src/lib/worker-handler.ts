@@ -3,8 +3,8 @@ import ipaddr from "ipaddr.js";
 import { ApiError } from "./api-error";
 import { checkFromCloudflare } from "./cloudflare-probe";
 import type { CatalogD1 } from "./data";
-import { checkMainland, mainlandDue, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
-import { checkIntervalMs, workerDispatchIntervalMs } from "./health-schedule";
+import { verifyOverseas, checkMainland, mainlandDue, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
+import { checkIntervalMs, onlineDueAt, workerDispatchIntervalMs } from "./health-schedule";
 import { publicHostname } from "./public-origin";
 import { autoScope } from "./probe-policy";
 
@@ -117,7 +117,7 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
       // 288 slots/day x 5 messages x (write + up to 3 reads + delete) = 7200 operations.
       const cutoff = round - checkIntervalMs;
       const online = (await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope}
-        AND health_last_auto_round <= ? ORDER BY health_last_auto_round, id DESC LIMIT 3`).bind(cutoff).all<{ id: number }>()).results;
+        AND ${onlineDueAt} <= ? ORDER BY ${onlineDueAt}, id DESC LIMIT 3`).bind(round).all<{ id: number }>()).results;
       const mainland = retryAt > Date.now() ? [] : (await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope}
         AND ${mainlandDue} AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL
         ORDER BY (mainland_access_manual = 0 AND mainland_access_status = 'UNTESTED') DESC,
@@ -155,7 +155,9 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
               await checkMainland(env.DB, siteId, round, message.body.control, blocked, env.GLOBALPING_TOKEN);
             }
           } else {
-            await checkFromCloudflare(env.DB, siteId, blocked, round, env.onlineProbe);
+            const token = env.GLOBALPING_TOKEN;
+            await checkFromCloudflare(env.DB, siteId, blocked, round, env.onlineProbe,
+              token ? (url, remembered) => verifyOverseas(env.DB, url, blocked, token, remembered) : undefined);
           }
           message.ack();
         } catch (error) {

@@ -4,7 +4,7 @@ import type { MessageBatch, ScheduledController } from "@cloudflare/workers-type
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkFromCloudflare } from "@/lib/cloudflare-probe";
 import type { CatalogD1, SqlValue } from "@/lib/data";
-import { classifyMainland, checkMainland, verifiedControlNodes } from "@/lib/globalping";
+import { verifyOverseas, classifyMainland, checkMainland, verifiedControlNodes } from "@/lib/globalping";
 import { checkIntervalMs, workerDispatchIntervalMs } from "@/lib/health-schedule";
 import { createWorker, type WorkerEnv } from "@/lib/worker-handler";
 
@@ -81,11 +81,11 @@ describe("每日官网探测", () => {
     expect(classifyMainland(verified.nodes, [control[0], ...chinaDown.slice(1)], 200).status).toBe("PARTIAL");
     expect(classifyMainland(verified.nodes, chinaDown, 403)).toMatchObject({
       status: "INACCESSIBLE",
-      summary: expect.stringContaining("本站自动探测（Cloudflare）HTTP 403"),
+      summary: expect.stringContaining("本站自动探测HTTP 403"),
     });
     expect(classifyMainland(verified.nodes, chinaDown, 0)).toMatchObject({
       status: null,
-      summary: expect.stringContaining("本站自动探测（Cloudflare）未连通"),
+      summary: expect.stringContaining("本站自动探测未连通"),
     });
     expect(classifyMainland(verified.nodes, chinaDown.slice(1), 200).status).toBeNull();
     const denied = { probe: control[0].probe, result: { status: "finished", statusCode: 403 } };
@@ -93,6 +93,153 @@ describe("每日官网探测", () => {
     expect(classifyMainland(verified.nodes, [denied, ...chinaDown.slice(1)], 200).status).toBe("PARTIAL");
     const captcha = { probe: control[0].probe, result: { status: "finished", statusCode: 200, rawBody: "<title>Human Verification</title>" } };
     expect(verifiedControlNodes([captcha, ...control.slice(1)])).toEqual(verified.nodes);
+  });
+
+  it("香港第三次失败才启用境外复核，成功后允许大陆重新判定", async () => {
+    const { db, d1 } = fixture();
+    const probe = vi.fn(async () => ({ httpStatus: null, errorMessage: "timeout", durationMs: 1, finalUrl: null }));
+    const verify = vi.fn(async () => 206);
+    vi.useFakeTimers();
+    try {
+      db.prepare("UPDATE sites SET mainland_last_auto_round=?").run(now);
+      for (const minutes of [0, 15, 75]) {
+        const round = now + minutes * 60000;
+        vi.setSystemTime(round);
+        await checkFromCloudflare(d1, 1, [], round, probe, verify);
+        expect(verify).toHaveBeenCalledTimes(minutes === 75 ? 1 : 0);
+      }
+      expect(db.prepare("SELECT health_status,health_auto_http_status,health_consecutive_failures,mainland_last_auto_round FROM sites").get())
+        .toMatchObject({ health_status: "UP", health_auto_http_status: 206, health_consecutive_failures: 0, mainland_last_auto_round: 0 });
+      db.exec("UPDATE sites SET health_consecutive_failures=2,health_last_auto_round=0");
+      expect((await checkFromCloudflare(d1, 1, [], now, probe, async () => null))?.healthStatus).toBe("UP");
+      db.exec("UPDATE sites SET health_last_auto_round=0");
+      expect((await checkFromCloudflare(d1, 1, [], now, probe, async () => 0))?.healthStatus).toBe("DOWN");
+    } finally { vi.useRealTimers(); db.close(); }
+  });
+
+  it("备用模式跨日保留，香港恢复或更换主网址后退出", async () => {
+    const { db, d1 } = fixture();
+    const offline = async () => ({ httpStatus: null, errorMessage: "timeout", durationMs: 1, finalUrl: null });
+    const online = async () => ({ httpStatus: 200, errorMessage: null, durationMs: 1, finalUrl: null });
+    const verify = vi.fn(async (_url: string, _remembered: boolean): Promise<number | null> => 206);
+    const flag = () => db.prepare("SELECT health_overseas_fallback AS active FROM sites").get()?.active;
+    vi.useFakeTimers();
+    try {
+      db.exec("UPDATE sites SET health_consecutive_failures=2");
+      for (let day=0; day<5; day++) {
+        const round = now + day * checkIntervalMs;
+        vi.setSystemTime(round);
+        if (day === 1) verify.mockResolvedValueOnce(null);
+        await checkFromCloudflare(d1, 1, [], round, day === 3 ? online : offline, verify);
+        expect(flag()).toBe(day < 3 ? 1 : 0);
+      }
+      expect(verify.mock.calls.map(call => call[1])).toEqual([false, true, true]);
+      db.exec("UPDATE sites SET health_overseas_fallback=1; UPDATE sites SET url='https://example.net/'");
+      expect(flag()).toBe(0);
+    } finally { vi.useRealTimers(); db.close(); }
+  });
+
+  it("备用模式先查新加坡，再查日本和美国，三地失败才分组对照", async () => {
+    const { db, d1 } = fixture();
+    const calls: string[] = [];
+    const measurements = new Map<string, string[]>();
+    let up = "SG";
+    const api = vi.fn(async (input: string | URL, init?: RequestInit) => {
+      if (String(input).includes("cloudflare-dns.com")) return Response.json({ Status: 0, Answer: [{type: 1, data: "1.1.1.1"}] });
+      if (init?.method === "POST") {
+        const { locations } = JSON.parse(String(init.body));
+        const prior = locations[0].magic;
+        const countries = prior ? measurements.get(prior)! : locations.map((l: {country: string}) => l.country);
+        calls.push(prior ? "control-" + locations[0].limit : countries.join(","));
+        const id = (prior ? "control-" : "website-") + calls.length;
+        measurements.set(id, countries);
+        return Response.json({id, probesCount:countries.length});
+      }
+      const id = String(input).split("/").pop()!;
+      return Response.json({status:"finished", results:measurements.get(id)!.map(country => ({
+        probe:{country,city:country,asn:1}, result:country === up || id.startsWith("control-") ? control[0].result : failed
+      }))});
+    });
+    vi.stubGlobal("fetch", api);
+    const run = () => verifyOverseas(d1, "https://example.com/", [], "test", true);
+    try {
+      expect(await run()).toBe(200);
+      expect(calls.splice(0)).toEqual(["SG"]);
+      up = "JP";
+      expect(await run()).toBe(200);
+      expect(calls.splice(0)).toEqual(["SG","JP,US"]);
+      up = "";
+      expect(await run()).toBe(0);
+      expect(calls).toEqual(["SG","JP,US","control-1","control-2"]);
+    } finally { db.close(); }
+  });
+
+  it("境外任一节点有响应即在线，全部失败须同节点对照通过，限流时不再提交", async () => {
+    const { db, d1 } = fixture();
+    const nodes = control.map((row, i) => ({ ...row, probe: { ...row.probe, country: ["US","JP","SG"][i] } }));
+    const down = nodes.map(row => ({ ...row, result: failed }));
+    let target: Parameters<typeof classifyMainland>[1] = down;
+    let checks = nodes;
+    let limited = false;
+    const api = vi.fn(async (input: string | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("cloudflare-dns.com")) return Response.json({ Status: 0, Answer: [{type: 1, data: "1.1.1.1"}] });
+      if (limited) return new Response(null, {status:429,headers:{"Retry-After":"900"}});
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init.body));
+        const isTarget = body.target === "example.com";
+        expect(body.locations).toEqual(isTarget ? ["US","JP","SG"].map(country => ({country,limit:1})) : [{magic:"target-id-01",limit:3}]);
+        return Response.json({id: isTarget ? "target-id-01" : "control-id-01", probesCount:3});
+      }
+      return Response.json({status:"finished",results:url.endsWith("target-id-01") ? target : checks});
+    });
+    vi.stubGlobal("fetch", api);
+    const run = () => verifyOverseas(d1, "https://example.com/", [], "test");
+    try {
+      expect(await run()).toBe(0);
+      checks = nodes.slice(1);
+      expect(await run()).toBeNull();
+      target = [down[0], nodes[1], down[2]];
+      expect(await run()).toBe(200);
+      target = down.slice(1);
+      expect(await run()).toBeNull();
+      limited = true;
+      expect(await run()).toBeNull();
+      api.mockClear();
+      expect(await run()).toBeNull();
+      expect(api).not.toHaveBeenCalled();
+    } finally { db.close(); }
+  });
+
+  it("过期的快速复测不会被刚到期的日常任务挤出队列", async () => {
+    const { db, d1 } = fixture();
+    try {
+      db.prepare("UPDATE sites SET health_consecutive_failures=1, health_last_auto_round=? WHERE id=1").run(now-1200000);
+      for (let id=2; id<=4; id++) db.prepare(`INSERT INTO sites
+        (id,slug,name_zh,url,short_description,description,category_id,health_status,health_last_auto_round)
+        VALUES (?,?,'Site',?,'Short','Long',1,'UP',?)`).run(id,"site-"+id,"https://example.com/"+id,now-checkIntervalMs);
+      const sendBatch = vi.fn();
+      await createWorker(async () => new Response(null)).scheduled({ scheduledTime: now } as ScheduledController,
+        { DB: d1, PROBES: { sendBatch } } as unknown as WorkerEnv);
+      expect(sendBatch.mock.calls[0][0]).toHaveLength(3);
+      expect(sendBatch.mock.calls[0][0][0].body.siteId).toBe(1);
+    } finally { db.close(); }
+  });
+
+  it("首次失败后 15 分钟和 1 小时复测，第三次失败后恢复每日探测", async () => {
+    const { db, d1 } = fixture();
+    const probe = vi.fn(async () => ({ httpStatus: null, errorMessage: "timeout", durationMs: 1, finalUrl: null }));
+    vi.useFakeTimers();
+    try {
+      for (const [minutes, status] of [[0, "UNKNOWN"], [10, null], [15, "UNKNOWN"], [70, null], [75, "DOWN"], [90, null], [1515, "DOWN"]] as const) {
+        const round = now + minutes * 60000;
+        vi.setSystemTime(round);
+        const result = await checkFromCloudflare(d1, 1, [], round, probe);
+        expect(result?.healthStatus ?? null).toBe(status);
+        expect(await checkFromCloudflare(d1, 1, [], round, probe)).toBeNull();
+      }
+      expect(probe).toHaveBeenCalledTimes(4);
+    } finally { vi.useRealTimers(); db.close(); }
   });
 
   it("首测先记录本站在线结果，下一批使用该结果且不再发起目标 HTTP 请求", async () => {

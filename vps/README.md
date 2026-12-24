@@ -27,6 +27,17 @@
 - 管理后台 ZIP 备份包含 `backup.json`、`uploads/`，以及数据库当前引用的中英文 `site-images/` 配图和 `site-logos/` 图标。导入时一并恢复这些图片，兼容旧版 JSON 和仅含 `uploads/` 的 ZIP。压缩包及解压后内容的上限均为 128 MiB。
 - 每日系统备份包含 SQLite、`uploads/`、`site-images/` 和 `site-logos/`。管理员账号、会话密钥和 Globalping 密钥不在 ZIP 中，必须另行安全保管。
 
+## 在线探测复核
+
+新网站首次和第二次自动连接失败后，分别在 15 分钟、1 小时后进入复测队列。香港连续失败至少 3 次时，用 Globalping 美国、日本、新加坡节点核实。首次复核通过后按网站记住备用模式，之后每天香港失败即先查新加坡，未确认在线再查日本和美国。香港恢复或主网址更换时清除记忆。部署前执行 db/migrations/0143_remember_overseas_probe.sql。任一境外节点收到 HTTP 响应即视为网络可达，供后续大陆探测作对照。三地均明确连接失败时，还需同组节点成功访问本站 robots.txt 才判为不可用。结果不确定时保留原状态，限额冷却与大陆探测共享。可查看 `journalctl -u gracemap-probe.service -g overseas_verification`，status 为 HTTP 状态码、0（确认失败）或 null（无法判定）。
+
+## 域名、访问日志与搜索引擎
+
+- 启用 production.conf 前，用 Certbot 及 /var/www/acme 为主域和 www.gracemap.link 分别申请同名证书。HTTP 和 www 统一 301 至 HTTPS 主域。续期成功后通过 deploy hook 检查并重载 Nginx。
+- 正式站的访问日志和爬虫日志分别为 /var/log/nginx/gracemap-access.log 和 /var/log/nginx/gracemap-crawlers.log。由 Debian 的 /etc/logrotate.d/nginx 每日轮转，保留 14 份。记录时间、主机、方法、路径、协议、状态码、响应大小、耗时、爬虫名称和来源 IP（末列 `$remote_addr`），不记录查询参数或 Cookie。爬虫名称来自 User-Agent，不能用于身份认证。
+- IndexNow 只在正式站启用。在 /var/lib/gracemap/indexnow.txt 放置独立生成的 32 位十六进制公开验证值（gracemap:www-data，0640），确认主域根目录下 /indexnow.txt 只返回此值。不要复用任何后台凭据。将 vps/indexnow.service 和 vps/indexnow.timer 以 gracemap-indexnow 为文件名前缀放在 /etc/systemd/system 下，执行 systemctl daemon-reload 和 systemctl enable --now gracemap-indexnow.timer。
+- 上线后用 systemctl start gracemap-indexnow.service 首次建立内容基线，只通知三语首页。此后每 15 分钟核对公开内容。/var/lib/gracemap/indexnow.json 记录内容摘要、站点地图日期和待重试的路径，不放入公开目录。接口失败时下次重试，用 journalctl -u gracemap-indexnow.service 查看状态。部署前运行 node scripts/test-indexnow.mjs 进行本地模拟验证。
+
 ## 访问统计
 
 - `npm run vps:build` 生成携带访问统计的页面和后台。发布新增的 `analytics-v1.js` 及其压缩版本、Vite 资源、页面模板、`server.cjs` 和生产 Nginx 配置，再重启 API、重建页面。用 `node scripts/test-analytics.mjs` 验证独立测试库、真实 HTTP 请求和后台图表。

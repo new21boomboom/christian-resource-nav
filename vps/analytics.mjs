@@ -23,7 +23,7 @@ export const dayOf = at => Math.floor((at + offset) / day);
 export const hourOf = at => Math.floor(at / hour);
 
 function route(path) {
-  if (typeof path !== "string" || path.length > 240) return null;
+  if (typeof path !== "string" || !path || path.length > 240) return null;
   const loc = /^\/(zh-hant|en)(?=\/|$)/.exec(path)?.[1];
   const lang = loc === "en" ? "en" : loc === "zh-hant" ? "zh-Hant" : "zh-Hans";
   const canonical = path.slice(loc ? loc.length + 1 : 0).replace(/\/$/, "") || "/";
@@ -38,8 +38,7 @@ function route(path) {
 export function cleanSearch(value) {
   if (typeof value !== "string" || value.length > 80 || /[\p{Cc}\p{Cf}]/u.test(value)) return "";
   const word = value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
-  if (!word || word.length > 48 || /@|https?:|www\.|(?:[\p{L}\d-]+\.)+(?:com|org|net|cn|io|edu|tw|hk|info|gov|me|co|app|link|[a-z]{2,12})(?:\b|\/)|(?:\d[\s().+-]*){6,}|(?:身份证|身分證|手机号码|手機號碼|住址|微信号|微信號|电子邮件|電子郵件)|\b(?:phone|e-?mail|address|whatsapp|pass(?:word|code))\b/iu.test(word)) return "";
-  return word;
+  return word.length <= 48 ? word : "";
 }
 
 export function clientPlatform(ua) {
@@ -117,12 +116,6 @@ export function openAnalytics(dir, live, options = {}) {
   const recordSearch = prepare("INSERT INTO searches(id,at,view,visitor) VALUES(?,?,?,?)");
   const relatedSearch = prepare("SELECT id FROM searches WHERE id=? AND view=? AND visitor=? AND at>=?");
   const linkSearch = prepare("UPDATE searches SET result=1 WHERE id=? AND view=? AND visitor=? AND result=0 AND at>=?");
-  const knownTerm = prepare("SELECT label FROM terms WHERE day=? AND word=?");
-  const pendingTerm = prepare("INSERT INTO pending_terms(day,word,visitor,hour,empty) VALUES(?,?,?,?,?) ON CONFLICT DO UPDATE SET hits=hits+1");
-  const pendingCount = prepare("SELECT count(DISTINCT visitor) AS count FROM pending_terms WHERE day=? AND word=?");
-  const pendingTotals = prepare("SELECT hour,empty,sum(hits) AS hits FROM pending_terms WHERE day=? AND word=? GROUP BY hour,empty");
-  const reveal = prepare("INSERT INTO terms VALUES(?,?,?)");
-  const deleteTerm = prepare("DELETE FROM pending_terms WHERE day=? AND word=?");
   const domainCount = prepare("SELECT count(*) AS count FROM domains WHERE day=?");
   const hasDomain = prepare("SELECT 1 FROM domains WHERE day=? AND host=?");
   const rememberDomain = prepare("INSERT OR IGNORE INTO domains VALUES(?,?)");
@@ -216,22 +209,6 @@ export function openAnalytics(dir, live, options = {}) {
       metric.run("h", hourOf(at), scope, label, "uv", 1);
     }
   }
-  function countTerm(at, visitor, word, empty) {
-    if (!word) return;
-    const d = dayOf(at), h = hourOf(at), key = digest("search:" + d, word);
-    const stored = knownTerm.get(d, key);
-    if (stored) {
-      counts(at, "term", stored.label, empty ? "empty" : "found");
-      return;
-    }
-    pendingTerm.run(d, key, visitor, h, Number(empty));
-    if (pendingCount.get(d, key).count < 3) return;
-    reveal.run(d, key, word);
-    for (const item of pendingTotals.all(d, key)) {
-      counts(item.hour * hour, "term", word, item.empty ? "empty" : "found", item.hits);
-    }
-    deleteTerm.run(d, key);
-  }
   const previousView = (id, visitor, at) => idPattern.test(id ?? "") ? viewById.get(id, visitor, at - journeyAge) : undefined;
 
   function apply({ at, ip, agent, rows, geo = [] }) {
@@ -300,7 +277,8 @@ export function openAnalytics(dir, live, options = {}) {
           addActive.run(Math.floor(at / minute), visitor);
           counts(at, "all", "", "search");
           if (row.empty) counts(at, "all", "", "empty");
-          countTerm(at, visitor, cleanSearch(row.term), row.empty);
+          const word = cleanSearch(row.term);
+          if (word) counts(at, "term", word, row.empty ? "empty" : "found");
         }
         if (row.kind === "out" && view.kind === "detail" && linkKinds.has(row.link)) {
           if (!event.run(row.id, at).changes) continue;

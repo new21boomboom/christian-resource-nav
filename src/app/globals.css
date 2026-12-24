@@ -181,6 +181,7 @@ a.detail-category:hover, .detail-tags a:hover { text-decoration: underline; }
 .site-card-footer > span { display: inline-flex; align-items: center; gap: 5px; }
 .health-indicator { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; color: #637183; }
 .health-indicator[data-health="UP"], .mainland-access-dot[data-access="ACCESSIBLE"] { color: #16754c; }
+.health-indicator[data-health="RETRY"], .mainland-access-dot:is([data-access="RETRY"], [data-access="INCONCLUSIVE"]) { color: #a65a08; }
 .health-indicator[data-health="DOWN"], .mainland-access-dot[data-access="INACCESSIBLE"] { color: #b5333d; }
 .health-indicator > i, .mainland-access-dot { flex: 0 0 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .health-indicator time { color: #637183; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -267,8 +268,8 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 .detail-side-card { min-width: 0; padding: 25px; }
 .detail-side-card-title { display: flex; align-items: center; gap: 8px; margin: 0; color: #657487; font-size: 13px; font-weight: 400; }
 .detail-side-card-title svg { flex-shrink: 0; }
-.detail-share-card img { display: block; max-width: 100%; height: auto; margin: 8px auto 0; }
-.detail-share-card p { margin: 4px 0 0; text-align: center; color: #657487; font-size: 12px; }
+.detail-share-card img, .about-share img { display: block; max-width: 100%; height: auto; margin: 8px auto 0; }
+.detail-share-card p, .about-share p { margin: 4px 0 0; text-align: center; color: #657487; font-size: 12px; }
 .status-card { --status-result-size: 15px; }
 .status-card dl { margin: 8px 0 0; }
 .status-card dl > div { padding: 8px 0; border-top: 1px solid var(--line); }
@@ -281,13 +282,13 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 .about-verse blockquote { margin: 0; line-height: 2.2; }
 .about-verse figcaption { margin-top: 5px; font-size: 12px; line-height: 1.7; }
 .principle-grid .about-verse { margin: 14px 0 0; font-size: 13px; }
-.about-connectivity.detail-side-card {
+.about-connectivity.detail-side-card, .about-share.detail-side-card {
   max-width: 820px;
   margin: 44px auto 0;
   padding: 28px 23px;
   line-height: 2.25;
 }
-.about-connectivity .detail-side-card-title { font-size: 13px; font-weight: 600; }
+.about-connectivity .detail-side-card-title, .about-share .detail-side-card-title { font-size: 13px; font-weight: 600; }
 .about-connectivity-row, .about-contact {
   display: flex;
   align-items: center;
@@ -407,7 +408,7 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 @media (max-width: 760px) {
   .about-page { padding-bottom: 36px; }
   .principle-grid { row-gap: 12px; }
-  .about-note, .about-connectivity.detail-side-card { margin-top: 12px; }
+  .about-note, .about-connectivity.detail-side-card, .about-share.detail-side-card { margin-top: 12px; }
   body { padding-bottom: 74px; }
   .public-header { position: static; }
   .header-inner {

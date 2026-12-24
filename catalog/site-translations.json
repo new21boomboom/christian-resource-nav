@@ -2835,12 +2835,12 @@
     "zh-Hant": {
       "name": "漢語聖經協會",
       "shortDescription": "查閱《聖經新譯本》等中文聖經譯本，以及研經出版和試讀資訊。",
-      "description": "查閱《聖經新譯本》等中文聖經譯本，以及研經出版和試讀資訊。"
+      "description": "查閱《聖經新譯本》等中文聖經譯本，以及研經出版和試讀資訊。手機用戶可前往[官方 App 下載與安裝說明](https://www.chinesebible.org.hk/hk/app-faq.php)。"
     },
     "en": {
       "name": "Chinese Bible International",
       "shortDescription": "Browse Chinese Bible editions, including the Chinese New Version, and discover Bible study publications.",
-      "description": "Browse Chinese Bible editions, including the Chinese New Version, and discover Bible study publications."
+      "description": "Browse Chinese Bible editions, including the Chinese New Version, and discover Bible study publications. See the [official app download and installation guide (Chinese)](https://www.chinesebible.org.hk/hk/app-faq.php)."
     }
   },
   "bible-society-in-taiwan": {
@@ -3165,6 +3165,102 @@
       "name": "Shepherds Global Classroom (SGC)",
       "shortDescription": "Free biblical studies and discipleship courses, with Chinese text lessons and selected audio.",
       "description": "SGC offers free online courses on the Old and New Testaments, Christian beliefs, and spiritual formation. Explore the [Simplified Chinese courses](https://courses.shepherdsglobal.org/simplified-chinese/) and [Traditional Chinese courses](https://courses.shepherdsglobal.org/traditional-chinese/), or read the [sample Genesis lesson in Simplified Chinese](https://courses.shepherdsglobal.org/simplified-chinese/exploring-the-old-testament/lesson/2-%E5%88%9B%E4%B8%96%E8%AE%B0). Audio is available for selected courses; print editions are sold separately."
+    }
+  },
+  "global-missiology-chinese": {
+    "zh-Hant": {
+      "name": "環球華人宣教學期刊",
+      "shortDescription": "免費閱讀華人宣教學期刊、跨文化宣教文章與歷期檔案。",
+      "description": "開放閱讀的宣教學期刊，刊載跨文化宣教、教會事工和宣教實踐方面的文章。可瀏覽[繁體中文期刊](https://ojs.globalmissiology.org/index.php/chinese_t)，也可前往同一平台的[英文期刊 Global Missiology](https://ojs.globalmissiology.org/index.php/english)。"
+    },
+    "en": {
+      "name": "Global Missiology (Chinese)",
+      "shortDescription": "Open-access Chinese missiology journals with issue archives and articles on cross-cultural mission.",
+      "description": "The Chinese journal publishes articles on cross-cultural mission, church ministry, and mission practice. Read the [Traditional Chinese journal](https://ojs.globalmissiology.org/index.php/chinese_t) or visit [Global Missiology English](https://ojs.globalmissiology.org/index.php/english), a separate journal on the same platform."
+    }
+  },
+  "emmaus-biblical-theology": {
+    "zh-Hant": {
+      "name": "以馬忤斯之路 · 聖經神學譯介",
+      "shortDescription": "以聖經神學、釋經講章和研經日課為主的繁體中文網站。",
+      "description": "由「誠之」維護的個人譯介網站，收錄繁體中文的聖經神學、聖約神學、釋經講章與研經日課。可依主題分類瀏覽，或使用繁體字搜尋。"
+    },
+    "en": {
+      "name": "Emmaus Road · Biblical Theology in Chinese",
+      "shortDescription": "A Traditional Chinese site for biblical theology, expository sermons, and Bible study readings.",
+      "description": "This personal site publishes Traditional Chinese translations and resources on biblical theology, covenant theology, expository preaching, and Bible study. Browse by topic or search using Traditional Chinese characters."
+    }
+  },
+  "coquitlam-mandarin-church": {
+    "zh-Hant": {
+      "name": "加拿大宣道會高貴林國語教會",
+      "shortDescription": "加拿大大溫哥華地區的國語教會，提供聚會資訊與主日講道。",
+      "description": "加拿大宣道會高貴林國語教會服務高貴林、高貴林港和滿地寶一帶的華語群體。官網可查看聚會時間、教會活動及[主日講道](https://cmacmc.org/sunday-sermons/)。"
+    },
+    "en": {
+      "name": "Coquitlam Mandarin Church",
+      "shortDescription": "A Mandarin-speaking Alliance church in Greater Vancouver with service information and Sunday sermons.",
+      "description": "Coquitlam Mandarin Church serves the Chinese-speaking community across Coquitlam, Port Coquitlam, and Port Moody. Its official site provides service times, church activities, and [Sunday sermons in Chinese](https://cmacmc.org/sunday-sermons/)."
+    }
+  },
+  "international-standard-bible-encyclopedia": {
+    "zh-Hant": {
+      "name": "國際標準聖經百科全書 ISBE",
+      "shortDescription": "可按字母索引或搜尋查閱的免費英文聖經百科。",
+      "description": "該網站提供經典英文《國際標準聖經百科全書》的線上文本，可搜尋聖經中的人物、地名、詞彙及歷史文化背景。適合讀經時作參考；此站沒有中文版。"
+    },
+    "en": {
+      "name": "International Standard Bible Encyclopedia (ISBE)",
+      "shortDescription": "A free online Bible reference with keyword search and an alphabetical index.",
+      "description": "Read the classic International Standard Bible Encyclopedia online. Use the search box or alphabetical index to look up biblical people, places, and terms, or explore their historical and cultural background."
+    }
+  },
+  "gospel-news-digest": {
+    "zh-Hant": {
+      "name": "福音文摘",
+      "shortDescription": "供線上閱讀和收聽的繁體中文福音、靈修與講道資料。",
+      "description": "繁體中文基督教資源網站，設有福音介紹、文章匯集、屬靈書籍、珍藏錄音與經卷圖文等欄目。站方介紹稱，事工由一群基督徒按陳翼平醫生遺志發起。"
+    },
+    "en": {
+      "name": "Gospel News Digest",
+      "shortDescription": "A Traditional Chinese website with gospel articles, devotional readings, and audio recordings.",
+      "description": "Browse Traditional Chinese articles, Christian books, audio archives, and illustrated Bible materials. The site says the ministry was started by a group of Christians in keeping with the wishes of Dr. Chen Yiping."
+    }
+  },
+  "old-gospel": {
+    "zh-Hant": {
+      "name": "古舊福音",
+      "shortDescription": "收錄清教徒著作、改革宗神學文章、講道和聖經註釋譯文。",
+      "description": "簡體中文閱讀網站，按主題整理清教徒與改革宗著作、司布真講道和馬太亨利聖經註釋。可線上閱讀，也可在資源下載欄目查找站方提供的資料。"
+    },
+    "en": {
+      "name": "Old Gospel",
+      "shortDescription": "A Chinese library of Puritan writings, Reformed theology, sermons, and Bible commentaries.",
+      "description": "Browse Simplified Chinese translations of Puritan and Reformed works, sermons by Charles Spurgeon, and Matthew Henry’s Bible commentary. The site also has a section for downloadable resources."
+    }
+  },
+  "chinese-christians-for-peace-holy-land": {
+    "zh-Hant": {
+      "name": "華人基督徒聖地和平網絡",
+      "shortDescription": "從基督信仰角度報導和討論聖地議題的繁體中文網站。",
+      "description": "網站發布以色列與巴勒斯坦相關的新聞、教會聲明、神學文章和影音資料，也提供活動資訊及電子通訊。[關於本網有中英文簡介](https://ccphl.net/about/)，主要內容為繁體中文。"
+    },
+    "en": {
+      "name": "Chinese Christians for Peace in the Holy Land",
+      "shortDescription": "A Traditional Chinese site covering Holy Land news, theology, and peacemaking from a Christian perspective.",
+      "description": "Browse news, church statements, theological articles, videos, and event information about Israel and Palestine. The [bilingual About page](https://ccphl.net/about/) explains the project in English; most other content is in Traditional Chinese."
+    }
+  },
+  "icej-taiwan": {
+    "zh-Hant": {
+      "name": "台灣耶路撒冷國際基督徒協會（ICEJ）",
+      "shortDescription": "ICEJ 台灣分部，提供慈惠事工、代禱消息及住棚節活動資訊。",
+      "description": "耶路撒冷國際基督徒使館（ICEJ）的台灣分部。官網提供繁體中文電子報、影音資料、慈惠事工與住棚節活動消息。也可查看[國際總部的英文事工介紹](https://www.icej.org/our-work/)。"
+    },
+    "en": {
+      "name": "International Christian Embassy Jerusalem · Taiwan (ICEJ)",
+      "shortDescription": "The Taiwan branch of ICEJ, with Chinese ministry updates, prayer resources, and Feast of Tabernacles information.",
+      "description": "The Taiwan branch website provides a Traditional Chinese newsletter, media, and information about charitable projects and events. The [English ministry overview](https://www.icej.org/our-work/) is published by the international headquarters, not the Taiwan branch."
     }
   }
 }

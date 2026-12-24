@@ -75,7 +75,7 @@ try {
   await send([view()], "192.0.2.20", { "User-Agent": "ExampleBot" });
   await send([view()], "192.0.2.20", { "Sec-GPC": "1" });
 
-  const category = view("/categories/bible-study", { page: "category", host: "www.google.com" });
+  const category = view("/categories/bible-study", { page: "category", from: "", host: "www.google.com" });
   const detail = view(path, { page: "detail", from: category.path, prior: category.id });
   const click = { id: randomUUID(), kind: "out", link: "official", view: detail.id };
   await send([category, detail, click, click, { ...click, id: randomUUID() }, { ...click, id: randomUUID(), link: "app-store" }], "192.0.2.20");
@@ -83,8 +83,8 @@ try {
   const search = { id: randomUUID(), kind: "search", term: " Grace  Map ", empty: false, view: home.id };
   await send([home, search, { ...search, id: randomUUID(), term: "private@example.net", empty: true },
     view("/en" + path, { lang: "en", page: "detail", from: "/en", prior: home.id, search: search.id })], "192.0.2.20");
-  const other = view("/zh-hant", { lang: "zh-Hant" });
-  await send([other, { ...search, id: randomUUID(), view: other.id, empty: true }], "192.0.2.21");
+  const other = view("/zh-hant", { lang: "zh-Hant", from: "", host: "" });
+  await send([other, { ...search, id: randomUUID(), view: other.id, term: "研经资料", empty: true }], "192.0.2.21");
   await sleep(1600);
   const before = await read("?range=today");
   assert.equal(before.totals.pv, 5);
@@ -92,12 +92,16 @@ try {
   assert.equal(before.totals.official, 2);
   assert.equal(before.totals.clickRate, 0.5);
   assert.equal(before.searchDetailRate, 1 / 3);
-  assert.equal(before.terms.length, 0);
+  assert.deepEqual(before.terms.map(row => row.key).sort(), ["grace map", "private@example.net", "研经资料"]);
+  assert.deepEqual(before.emptyTerms.map(row => row.key).sort(), ["private@example.net", "研经资料"]);
+  assert.ok(before.emptyTerms.every(row => row.count === 1));
   assert.equal(before.funnel.list, 3);
   assert.equal(before.funnel.detail, 2);
   assert.equal(before.funnel.official, 1);
   assert.equal(before.categories["category-1"].official, 2);
   assert.equal(before.sources.find(row => row.key === "Google").count, 1);
+  assert.equal(before.sources.find(row => row.key === "直接访问或未知").count, 1);
+  assert.equal(before.sources.reduce((sum, row) => sum + row.count, 0), 3);
   assert.ok(before.ipExcludedUntil > Date.now());
   assert.equal(before.countries[0].label, "未知地区");
 
@@ -106,8 +110,8 @@ try {
   await sleep(1500);
   const after = await read("?range=today");
   assert.equal(after.totals.uv, 3);
-  assert.deepEqual(after.terms, [{ key: "grace map", count: 3, empty: 1 }]);
-  assert.equal(after.emptyTerms[0].key, "grace map");
+  assert.deepEqual(after.terms[0], { key: "grace map", count: 2, empty: 0 });
+  assert.deepEqual(after.emptyTerms, before.emptyTerms);
   const ranking = await read("/resources?range=today&sort=official");
   assert.equal(ranking.rows[0].id, item.id);
   assert.equal(ranking.rows[0].appStore, 1);
@@ -119,7 +123,8 @@ try {
   assert.equal(noHistory.trend.every(point => point.pv === null), true);
 
   analytics = new DatabaseSync(join(dir, "analytics.sqlite"));
-  assert.equal(analytics.prepare("SELECT count(*) AS n FROM pending_terms").get().n, 0); // Email was never stored.
+  assert.equal(analytics.prepare("SELECT count(*) AS n FROM pending_terms").get().n, 0);
+  assert.equal(analytics.prepare("SELECT value FROM metrics WHERE unit='d' AND scope='term' AND label='private@example.net' AND metric='empty'").get().value, 1);
   analytics.exec("UPDATE exclusions SET expires=0");
   await send([view()], "192.0.2.14");
   await sleep(1500);

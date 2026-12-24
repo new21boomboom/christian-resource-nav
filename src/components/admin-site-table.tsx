@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import { ArrowDown, ArrowUp, ArrowUpDown, ListFilter, RotateCcw, Search, Star } from "lucide-react";
+import { pendingAccessLabel } from "@/lib/site-status";
 import type { AdminSite } from "@/lib/types";
 import { useColumnWidths } from "./admin-column-widths";
 import { SiteBoard } from "./admin-sortables";
@@ -297,10 +298,10 @@ export function AdminSiteTable({ ordering, ...board }: Props) {
                       )}
                     </td>
                     <td title={"连续失败 " + s.healthConsecutiveFailures + " 次"}>
-                      <span data-state={s.healthStatus}>{health[s.healthStatus]}</span>
+                      <span data-state={s.healthStatus}>{s.healthStatus === "UNKNOWN" && s.healthCheckedAt ? "待复测" : health[s.healthStatus]}</span>
                     </td>
                     <td>
-                      <span data-state={s.mainlandAccessStatus}>{access[s.mainlandAccessStatus]}</span>
+                      <span data-state={s.mainlandAccessStatus}>{pendingAccessLabel(s.mainlandPending) ?? access[s.mainlandAccessStatus]}</span>
                     </td>
                     <td className="ledger-time">
                       {s.healthCheckedAt ? clock.format(timestamp(s.healthCheckedAt)) : "—"}

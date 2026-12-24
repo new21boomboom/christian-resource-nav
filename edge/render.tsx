@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { publicOrigin } from "@/lib/public-origin";
 import { defaultLocale, localePath, locales } from "@/lib/i18n/locales";
-import { brandName, catalogDescription, publicText } from "@/lib/i18n/messages";
+import { brandName, catalogDescription, catalogTitle, publicText } from "@/lib/i18n/messages";
 import { faithStatements } from "@/lib/i18n/faith-statement";
 import { resourcePageTitle } from "@/lib/i18n/resource-name";
 import { categoryPagePath, categoryPageTitle } from "@/lib/category-pages";
@@ -29,7 +29,7 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
     : page.kind === "submit" ? `${t("投稿")} · ${name}`
     : page.kind === "about" ? `${t("关于本站")} · ${name}`
     : page.kind === "admin" || page.kind === "login" ? `管理后台 · ${name}`
-    : page.kind === "home" ? `${name}｜${t("基督教资源导航")}` : name;
+    : page.kind === "home" ? `${name}｜${t(catalogTitle)}` : name;
   const description = page.kind === "detail" ? page.site.shortDescription
     : page.kind === "category" ? t(page.category.description)
     : page.kind === "faith-statement" ? faithStatements[locale].introduction : t(catalogDescription);

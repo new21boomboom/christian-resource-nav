@@ -15,7 +15,7 @@ export function BrandMark({ name = defaultSiteName, compact = false, heading = f
   return (
     <Link href={localePath("/", locale)} className="brand-mark" aria-label={`${display} · ${t("首页")}`}>
       <span className={compact ? "brand-icon compact" : "brand-icon"} aria-hidden="true">
-        <Image src="/brand/gracemap-folded-map.svg" alt="" width={48} height={48} priority unoptimized />
+        <Image src="/brand/gracemap-folded-map.svg" alt={display} width={48} height={48} priority unoptimized />
       </span>
       <Copy className="brand-copy">
         <strong className={name === defaultSiteName && locale !== "en" ? "brand-name-rounded" : undefined}>{display}</strong>

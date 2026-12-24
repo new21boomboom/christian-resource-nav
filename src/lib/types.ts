@@ -97,6 +97,7 @@ export interface SiteSummary {
   healthCheckedAt: string | null;
   healthLastSuccessAt: string | null;
   mainlandAccessStatus: MainlandAccessStatus;
+  mainlandPending?: "RETRY" | "INCONCLUSIVE" | null;
   mainlandAccessCheckedAt: string | null;
   mainlandAccessNote: string;
   /** @deprecated Use mainlandAccessStatus. */
@@ -113,7 +114,7 @@ export interface SiteSummary {
 
 export type SiteCardData = Partial<Pick<SiteSummary, "createdAt">> & Pick<SiteSummary,
   "id" | "slug" | "nameZh" | "nameOriginal" | "displayName" | "shortDescription" | "logoPath" | "featured" |
-  "healthStatus" | "healthCheckedAt" | "healthLastSuccessAt" | "mainlandAccessStatus"
+  "healthStatus" | "healthCheckedAt" | "healthLastSuccessAt" | "mainlandAccessStatus" | "mainlandPending"
 > & {
   categories: Array<Pick<Category, "id" | "name" | "color">>;
   tags: Array<Pick<Tag, "id" | "name">>;
