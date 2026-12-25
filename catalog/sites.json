@@ -8577,5 +8577,44 @@
       "/site-images/bible-study-fellowship-en-0d5a8871fbdc.webp"
     ],
     "urlEn": "https://www.bsfinternational.org/"
+  },
+  {
+    "id": 281,
+    "slug": "mission-pathway",
+    "nameZh": "宣教日引",
+    "nameOriginal": "Mission Pathway",
+    "url": "https://www.cross-roads.org/",
+    "shortDescription": "万民福音使团出版的宣教代祷与灵修季刊，提供每日阅读、音频与手机应用。",
+    "description": "《宣教日引》由万民福音使团出版，按月介绍不同地区及族群，提供每日灵修、代祷文章、PDF 季刊和音频。可从[官方 App 下载说明](https://www.cross-roads.org/mp-intro.php#app)选择 iOS 或 Android，也可直接在网页上阅读。",
+    "logoPath": "/site-logos/mission-pathway-1dd09e54643c.webp",
+    "imagePath": "/site-images/mission-pathway-da05ef4459d1.webp",
+    "categoryId": 6,
+    "extraCategoryIds": [
+      5
+    ],
+    "tagIds": [
+      1,
+      3,
+      11,
+      12,
+      14,
+      16,
+      17,
+      20
+    ],
+    "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.subsplashconsulting.s_XZ9V46",
+    "appStoreUrl": "https://apps.apple.com/app/id1579968532",
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 42,
+    "createdAt": "2026-12-25 13:07:00",
+    "updatedAt": "2026-12-25 13:07:00",
+    "imagePathsEn": [
+      "/site-images/mission-pathway-en-6d3e8afe410b.webp"
+    ],
+    "urlEn": "https://cross-roads.org/eng/"
   }
 ]

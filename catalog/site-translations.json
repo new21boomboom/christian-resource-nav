@@ -3274,5 +3274,17 @@
       "shortDescription": "Free interdenominational Bible studies, group discussions, and self-paced resources.",
       "description": "Explore Scripture verse by verse with Bible Study Fellowship. Find an in-person or online group, or study at your own pace with WordGo. BSF also publishes [Chinese resources](https://www.bsfinternational.org/zh-hans/) and its [Statement of Faith](https://www.bsfinternational.org/about-us/statement-of-faith/)."
     }
+  },
+  "mission-pathway": {
+    "zh-Hant": {
+      "name": "宣教日引",
+      "shortDescription": "萬民福音使團出版的宣教代禱與靈修季刊，提供每日閱讀、語音與手機應用程式。",
+      "description": "《宣教日引》由萬民福音使團出版，按月介紹不同地區及族群，提供每日靈修、代禱文章、PDF 季刊和語音。可從[官方 App 下載說明](https://www.cross-roads.org/mp-intro.php#app)選擇 iOS 或 Android，也可直接在網頁閱讀。"
+    },
+    "en": {
+      "name": "Mission Pathway",
+      "shortDescription": "Daily mission prayer and devotional resources from Crossroads Publications.",
+      "description": "Mission Pathway publishes daily prayer guides and devotionals focused on people groups around the world. Read online or browse the PDF editions. The [official app information](https://www.cross-roads.org/mp-intro.php#app) is in Chinese and links to the Chinese-language app on iOS and Android."
+    }
   }
 }
