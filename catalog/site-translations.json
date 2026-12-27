@@ -3298,5 +3298,17 @@
       "shortDescription": "Official website of the Methodist Church in Hong Kong, with congregation information, worship updates, and publications.",
       "description": "The website lists congregations and provides worship information, events, publications, and information about pastoral and social service ministries. The main site and its [statement of faith](https://www.methodist.org.hk/about/faith/) are in Traditional Chinese."
     }
+  },
+  "the-historic-faith": {
+    "zh-Hant": {
+      "name": "歷史信仰",
+      "shortDescription": "免費早期教會課程、教父文庫、有聲聖經與查經工具。",
+      "description": "好牧人協會營運的基督教教育網站，從再洗禮派傳統出發，提供[早期教會課程](https://thehistoricfaith.com/zh-hant/course-catalog-v2)、尼西亞前教父著作、有聲聖經及原文查經工具。教父文庫的現代改寫為英文，可與原文對照。詳見[事工介紹](https://thehistoricfaith.com/zh-hant/about)。"
+    },
+    "en": {
+      "name": "The Historic Faith",
+      "shortDescription": "Free early church courses, an Ante-Nicene Fathers library, audio Bibles, and Bible study tools.",
+      "description": "Operated by the Society of the Good Shepherd, this education site approaches early Christianity from an Anabaptist perspective. Browse [courses](https://thehistoricfaith.com/course-catalog-v2), listen to audio Bibles, or read early Christian writings in modern English alongside the source texts."
+    }
   }
 }
