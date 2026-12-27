@@ -8616,5 +8616,38 @@
       "/site-images/mission-pathway-en-6d3e8afe410b.webp"
     ],
     "urlEn": "https://cross-roads.org/eng/"
+  },
+  {
+    "id": 282,
+    "slug": "methodist-church-hong-kong",
+    "nameZh": "香港基督教循道卫理联合教会",
+    "nameOriginal": "The Methodist Church, Hong Kong",
+    "url": "https://www.methodist.org.hk/",
+    "shortDescription": "香港循道卫理宗教会官网，提供堂会资料、崇拜资讯和教会出版物。",
+    "description": "官网可查阅堂会资料、崇拜与活动资讯，以及教会刊物、牧养和社会服务事工。也可查阅[本会信仰立场](https://www.methodist.org.hk/about/faith/)。",
+    "logoPath": "/site-logos/methodist-church-hong-kong-ed77bfaef8f3.webp",
+    "imagePath": "/site-images/methodist-church-hong-kong-8c16d2110064.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      7,
+      12,
+      16,
+      17
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 72,
+    "createdAt": "2026-12-27 08:12:35",
+    "updatedAt": "2026-12-27 08:12:35",
+    "imagePathsEn": [
+      "/site-images/methodist-church-hong-kong-8c16d2110064.webp"
+    ]
   }
 ]

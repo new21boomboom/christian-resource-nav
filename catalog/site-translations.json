@@ -3286,5 +3286,17 @@
       "shortDescription": "Daily mission prayer and devotional resources from Crossroads Publications.",
       "description": "Mission Pathway publishes daily prayer guides and devotionals focused on people groups around the world. Read online or browse the PDF editions. The [official app information](https://www.cross-roads.org/mp-intro.php#app) is in Chinese and links to the Chinese-language app on iOS and Android."
     }
+  },
+  "methodist-church-hong-kong": {
+    "zh-Hant": {
+      "name": "香港基督教循道衞理聯合教會",
+      "shortDescription": "香港循道衞理宗教會官網，提供堂會資料、崇拜資訊和教會出版物。",
+      "description": "官網可查閱堂會資料、崇拜與活動資訊，以及教會刊物、牧養和社會服務事工。也可查閱[本會信仰立場](https://www.methodist.org.hk/about/faith/)。"
+    },
+    "en": {
+      "name": "The Methodist Church, Hong Kong",
+      "shortDescription": "Official website of the Methodist Church in Hong Kong, with congregation information, worship updates, and publications.",
+      "description": "The website lists congregations and provides worship information, events, publications, and information about pastoral and social service ministries. The main site and its [statement of faith](https://www.methodist.org.hk/about/faith/) are in Traditional Chinese."
+    }
   }
 }
