@@ -6,23 +6,40 @@ export const guides = [
     path: "/topics/bible-in-china", category: 1,
     title: ["中国大陆可直连的在线圣经", "中國大陸可直連的線上聖經", "Reading the Bible online in mainland China"],
     intro: [
-      "小组读经前，先让大家用手机打开同一章，核对译本和节号。只想跟读，选按书卷翻页的入口；需要讨论措辞，再打开第二个译本。下面按本站记录分组，实际访问因网络而异。",
-      "小組讀經前，先讓大家用手機開啟同一章，核對譯本和節號。只想跟讀，選按書卷翻頁的入口；需要討論措辭，再開啟第二個譯本。以下按本站紀錄分組，實際連線因網路而異。",
-      "Before a group reading, ask everyone to open the same chapter on their phones and check the translation and verse numbers. Start with a book index; add a parallel text when wording matters. Access labels refer to the main entry we monitor, not every language or audio link."
+      "想在中国大陆用手机或电脑读圣经，可以从下面的网页入口开始。读整章，先选熟悉的中文译本；查考一节经文，可以对照不同译本，或沿着串珠读相关经文。我们按大陆网络的访问情况分组，优先列出可直连的网站。",
+      "想在中國大陸用手機或電腦讀聖經，可以從下面的網頁入口開始。讀整章，先選熟悉的中文譯本；查考一節經文，可以對照不同譯本，或沿著串珠讀相關經文。我們按大陸網路的連線情況分組，優先列出可直連的網站。",
+      "These sites let you read or listen to Scripture in a browser in mainland China. Start with a familiar translation for a full chapter, or compare versions and follow cross-references to study a verse. Sites with direct access appear first."
     ],
     tip: [
-      "建议收藏两个不同网站的文字版入口。页面能打开不代表音频也能播放，聚会前最好用现场网络试读一章。",
-      "建議收藏兩個不同網站的文字版入口。頁面能開啟不代表音訊也能播放，聚會前最好用現場網路試讀一章。",
-      "Bookmark text editions on two different sites. A page may load even when the audio does not. Try a chapter on the venue’s network before the meeting."
+      "「部分直连」表示不同地区或运营商的访问情况可能不同。本站探测的是网站入口，具体章节、音频和 App 的可用性可能有差异。建议收藏两个常用入口，方便随时切换。",
+      "「部分直連」表示不同地區或電信業者的連線情況可能不同。本站探測的是網站入口，具體章節、音訊和 App 的可用性可能有差異。建議收藏兩個常用入口，方便隨時切換。",
+      "Partial access can vary by region or provider. We check the listed site entry, not every chapter, audio stream, app or alternate language page. Bookmark a second reader as a backup."
     ],
     picks: {
-      "hangzhou-church-online-bible": ["知道书卷和章数时，从新旧约目录进入，不必先输入经文。","知道書卷和章數時，從新舊約目錄進入，不必先輸入經文。","Start with the Old or New Testament index if you already know the chapter."],
-      "godsj-online-bible": ["从和合本读起，再查新译本或吕振中译本，比较一句话的不同译法。","從和合本讀起，再查新譯本或呂振中譯本，比較一句話的不同譯法。","Compare the Chinese Union Version with the Chinese New Version or Lü Zhenzhong’s translation."],
-      "god66-bible": ["只记得一句话时，先搜几个关键词，再回到整章阅读。","只記得一句話時，先搜尋幾個關鍵詞，再回到整章閱讀。","Find a remembered phrase by keyword, then read the whole chapter."],
-      "bible-gateway": ["中英文小组可用平行阅读，对照同一段经文。","中英文小組可用平行閱讀，對照同一段經文。","Use parallel reading for a bilingual group studying the same passage."],
+      "hangzhou-church-online-bible": ["从新旧约目录选书卷，再点章号，适合按顺序读完整卷书。","從新舊約目錄選書卷，再點章號，適合按順序讀完整卷書。","Choose a book and chapter from the Chinese Old and New Testament index."],
+      "godsj-online-bible": ["可读或听和合本、新译本、吕振中译本等，也可以打开中英对照本。","可讀或聽和合本、新譯本、呂振中譯本等，也可以開啟中英對照本。","Read or listen to Chinese translations, or open a Chinese–English parallel text."],
+      "god66-bible": ["提供简繁中文和英文译本。只记得人名或地名时，可以用搜索找回经文。","提供簡繁中文和英文譯本。只記得人名或地名時，可以用搜尋找回經文。","Search by person or place, then read in simplified Chinese, traditional Chinese or English."],
+      "qimiaoshengjing": ["打开一章，点经文旁的「串珠」查看相关经节。也可切换到英文 KJV 串珠。","開啟一章，點經文旁的「串珠」查看相關經節。也可切換到英文 KJV 串珠。","Open the 串珠 buttons beside a verse for cross-references in Chinese or the English KJV."],
+      "ezra-encyclopedia-bible": ["并排阅读不同译本，遇到不熟悉的人名、地名，可以接着查背景和原文字义。","並排閱讀不同譯本，遇到不熟悉的人名、地名，可以接著查背景和原文字義。","Compare translations alongside original-language notes and background on people and places."],
+      "chinese-treasures-digital-bible-society": ["在「圣经」目录选和合本、新译本或吕振中版，也有拼音圣经和新约朗读。","在「聖經」目錄選和合本、新譯本或呂振中版，也有拼音聖經和新約朗讀。","Browse Chinese translations, a Pinyin edition and New Testament recordings in the Bible directory."],
+      "h-land": ["从社区首页进入「电子圣经」，读经时也可以使用灵修和听道笔记。","從社群首頁進入「電子聖經」，讀經時也可以使用靈修和聽道筆記。","Find the electronic Bible on the community site alongside devotional and sermon notes."],
+      "bible-gateway": ["选择中文和英文译本并排阅读，适合双语小组核对同一段经文。","選擇中文和英文譯本並排閱讀，適合雙語小組核對同一段經文。","Use parallel reading for a bilingual group studying the same passage."],
+      "pengyou-lingting": ["可选中英文圣经文字和音频，适合一边听一边核对经文。","可選中英文聖經文字和音訊，適合一邊聽一邊核對經文。","Follow Chinese or English Bible text while listening to the recording."],
+      "dao-voices": ["从「读经」总目录选书卷，按章收听，读完后可转到「研经」查看讲解。","從「讀經」總目錄選書卷，按章收聽，讀完後可轉到「研經」查看講解。","Listen by chapter under 读经 and switch to 研经 for study materials."],
+      "the-historic-faith": ["在课程之外，还可以使用有声圣经和原文查经工具。","在課程之外，還可以使用有聲聖經和原文查經工具。","Explore the audio Bible and original-language tools alongside the courses."],
+      "bible-hub": ["以英文译本为主，可按节对照不同译法，再查希伯来文或希腊文。","以英文譯本為主，可按節對照不同譯法，再查希伯來文或希臘文。","Compare English translations verse by verse and consult the Hebrew or Greek text."],
+      "blue-letter-bible": ["阅读英文圣经时，可通过 Strong 编号查找原文词义和其他用例。","閱讀英文聖經時，可透過 Strong 編號查找原文字義和其他用例。","Read in English and follow Strong’s numbers to definitions and other occurrences."],
+      "uyghur-bible-society": ["提供现代维吾尔语新约和部分旧约经文，适合需要维吾尔语译本的读者。","提供現代維吾爾語新約和部分舊約經文，適合需要維吾爾語譯本的讀者。","Read the modern Uyghur New Testament and selected Old Testament texts."],
       "only-bible": ["先听一遍，再对照文字查找没听清的句子。","先聽一遍，再對照文字查找沒聽清的句子。","Listen first, then check unfamiliar phrases against the text."],
       "biblenow": ["从搜索结果进入经文，再切换译本，核对关键词。","從搜尋結果進入經文，再切換譯本，核對關鍵詞。","Search for a verse and switch translations to check a key term."],
-      "youversion-bible": ["平日按计划读经，聚会时也可直接打开所读章节。","平日按計畫讀經，聚會時也可直接開啟所讀章節。","Follow a daily plan between meetings and open the assigned passage together."]
+      "youversion-bible": ["平日按计划读经，聚会时也可直接打开所读章节。","平日按計畫讀經，聚會時也可直接開啟所讀章節。","Follow a daily plan between meetings and open the assigned passage together."],
+      "wedevote-bible": ["从网页版进入和合本，切换书卷和章节，按需要选择其他译本。","從網頁版進入和合本，切換書卷和章節，按需要選擇其他譯本。","Open the Chinese Union Version in the web reader, then choose a book, chapter or another translation."],
+      "life-builds": ["按章阅读中文圣经，沿串珠查相关经文，再看注解。","按章閱讀中文聖經，沿串珠查相關經文，再看註解。","Read in Chinese with cross-references and notes."],
+      "sparks-bible": ["阅读不同译本，查阅原文字义和研经资料。","閱讀不同譯本，查閱原文字義和研經資料。","Explore translations alongside original-language and study tools."],
+      "worldwide-bible-society": ["浏览在线译本或按读经计划阅读。","瀏覽線上譯本或按讀經計畫閱讀。","Browse online editions or follow a reading plan."],
+      "biblepics": ["配合插画阅读经文，梳理人物和家谱。","配合插畫閱讀經文，梳理人物和家譜。","Explore illustrated passages and family trees."],
+      "messiah-reformed-theology": ["选择在线读经入口，搭配中文神学资料查阅。","選擇線上讀經入口，搭配中文神學資料查閱。","Use the online Bible alongside Chinese theology resources."],
+      "new-tibetan-bible": ["按语言选择藏文圣经译本与朗读。","按語言選擇藏文聖經譯本與朗讀。","Choose a Tibetan edition and audio reading."]
     }
   },
   {
