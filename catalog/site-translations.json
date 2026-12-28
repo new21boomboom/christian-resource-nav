@@ -3502,5 +3502,17 @@
       "shortDescription": "Chinese sermon series, seasonal messages, devotionals, personal testimonies and pastoral resources.",
       "description": "Yabo publishes Chinese Bible exposition series, devotional readings, testimonies and articles on family life. Its Christmas and New Year collections include sermons, readings and short plays for church gatherings. The site also offers sheet music and teaching materials."
     }
+  },
+  "qimiaoshengjing": {
+    "zh-Hant": {
+      "name": "今日傳真 · 聖經串珠",
+      "shortDescription": "按書卷和章節閱讀經文，點選「串珠」查看相關經節，支援中文和英文 KJV。",
+      "description": "開啟中文串珠頁，先選書卷，再點章號。經文中標有「串珠」的地方可以展開查看相關經節。複習一段經文時，可以先讀上下文，再沿著串珠對照其他書卷的用詞。需要查英文時，在「註釋與字義」中選擇「英文串珠」。"
+    },
+    "en": {
+      "name": "Bible Cross-References (今日传真)",
+      "shortDescription": "Read the King James Version with inline cross-references and a Chinese navigation menu.",
+      "description": "Choose a book in the Chinese drop-down menu, then select a chapter number. Open the buttons marked 串珠 to explore related verses. The English entry opens the KJV text; the menus and book names remain in Chinese."
+    }
   }
 }

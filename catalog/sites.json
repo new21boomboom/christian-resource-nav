@@ -9246,5 +9246,38 @@
     "imagePathsEn": [
       "/site-images/godyabo-e600577bcfed.webp"
     ]
+  },
+  {
+    "id": 300,
+    "slug": "qimiaoshengjing",
+    "nameZh": "今日传真 · 圣经串珠",
+    "nameOriginal": null,
+    "url": "https://www.qimiaoshengjing.com/chuanzhu.aspx",
+    "shortDescription": "按书卷和章节阅读经文，点选「串珠」查看相关经节，支持中文和英文 KJV。",
+    "description": "打开中文串珠页，先选书卷，再点章号。经文中标有「串珠」的地方可以展开查看相关经节。复习一段经文时，可以先读上下文，再沿着串珠对照其他书卷的用词。需要查英文时，在「注释与字义」中选择「英文串珠」。",
+    "logoPath": "/site-logos/qimiaoshengjing-50fc5240db53.webp",
+    "imagePath": "/site-images/qimiaoshengjing-2a6e95807856.webp",
+    "categoryId": 1,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      12,
+      13
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 36,
+    "createdAt": "2026-12-28 11:25:38",
+    "updatedAt": "2026-12-28 11:25:38",
+    "imagePathsEn": [
+      "/site-images/qimiaoshengjing-0ab76e4f90f3.webp"
+    ],
+    "urlEn": "https://www.qimiaoshengjing.com/kjvchuanzhu.aspx"
   }
 ]
