@@ -9216,5 +9216,35 @@
     "imagePathsEn": [
       "/site-images/jingdu-bible-5de3b34ad125.webp"
     ]
+  },
+  {
+    "id": 299,
+    "slug": "godyabo",
+    "nameZh": "雅博网",
+    "nameOriginal": null,
+    "url": "http://www.godyabo.cn/",
+    "shortDescription": "查找中文系列讲章和节期讲章，阅读灵修文章、信仰见证和教牧资料。",
+    "description": "雅博网是中文基督教福音网站，刊登系列释经讲章、灵修短文、信仰见证和家庭生活文章。准备节期聚会时，可从圣诞节、新年等专题查找讲章、朗诵稿和短剧，也可浏览歌谱和课件。",
+    "logoPath": "/site-logos/godyabo-9f2d3d11bb2b.webp",
+    "imagePath": "/site-images/godyabo-e600577bcfed.webp",
+    "categoryId": 6,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      12
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 43,
+    "createdAt": "2026-12-28 09:39:00",
+    "updatedAt": "2026-12-28 09:39:00",
+    "imagePathsEn": [
+      "/site-images/godyabo-e600577bcfed.webp"
+    ]
   }
 ]

@@ -3490,5 +3490,17 @@
       "shortDescription": "A Chinese Bible app for offline reading, audio, parallel translations and original-language study.",
       "description": "Jingdu Bible lets you read offline, compare translations, consult commentaries and dictionaries, and follow a daily reading plan. The desktop edition supports Scripture projection and custom study materials. See the [official downloads for Android and other platforms](https://appsky.icu/#/bible)."
     }
+  },
+  "godyabo": {
+    "zh-Hant": {
+      "name": "雅博網",
+      "shortDescription": "查找中文系列講章和節期講章，閱讀靈修文章、信仰見證和教牧資料。",
+      "description": "雅博網是中文基督教福音網站，刊登系列釋經講章、靈修短文、信仰見證和家庭生活文章。準備節期聚會時，可從聖誕節、新年等專題查找講章、朗誦稿和短劇，也可瀏覽歌譜和課件。"
+    },
+    "en": {
+      "name": "Yabo (雅博网)",
+      "shortDescription": "Chinese sermon series, seasonal messages, devotionals, personal testimonies and pastoral resources.",
+      "description": "Yabo publishes Chinese Bible exposition series, devotional readings, testimonies and articles on family life. Its Christmas and New Year collections include sermons, readings and short plays for church gatherings. The site also offers sheet music and teaching materials."
+    }
   }
 }
