@@ -17,7 +17,7 @@ const categoryPaths = new Map([1, 2, 3, 4, 5, 6, 7].map(id => [categoryPagePath(
 const publicPages = new Map([["/", "home"], ["/about", "about"], ["/faith-statement", "faith-statement"], ["/submit", "submit"]]);
 const linkKinds = new Set(["official", "description", "google-play", "app-store"]);
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const automation = /bot\b|crawler|spider|slurp|facebookexternalhit|headless|preview|uptime|monitor|globalping|christianresourcenav|aifamily\/|wget|curl|httpclient|python-requests/i;
+const automation = /bot\b|chatgpt-user|claude-user|perplexity-user|crawler|spider|slurp|facebookexternalhit|headless|preview|uptime|monitor|globalping|christianresourcenav|aifamily\/|wget|curl|httpclient|python-requests/i;
 
 export const dayOf = at => Math.floor((at + offset) / day);
 export const hourOf = at => Math.floor(at / hour);

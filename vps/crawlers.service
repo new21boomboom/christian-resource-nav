@@ -1,0 +1,18 @@
+[Unit]
+Description=GraceMap crawler summary
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=gracemap
+SupplementaryGroups=adm
+UMask=0077
+ExecStart=/usr/bin/python3 -I /srv/gracemap/crawlers.py
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+NoNewPrivileges=true
+ReadWritePaths=/var/lib/gracemap/crawlers
+Nice=15
+MemoryMax=96M
+TimeoutStartSec=150

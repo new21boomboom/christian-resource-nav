@@ -3,7 +3,7 @@ import { publicOrigin } from "@/lib/public-origin";
 import { defaultLocale, localePath, locales } from "@/lib/i18n/locales";
 import { brandName, catalogDescription, catalogTitle, publicText } from "@/lib/i18n/messages";
 import { faithStatements } from "@/lib/i18n/faith-statement";
-import { resourcePageTitle } from "@/lib/i18n/resource-name";
+import { resourceName, resourcePageTitle } from "@/lib/i18n/resource-name";
 import { categoryPagePath, categoryPageTitle } from "@/lib/category-pages";
 import { PageView } from "./page";
 import { SiteCard } from "@/components/site-card";
@@ -50,6 +50,23 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
       ...(name === "恩典导航" ? { alternateName: ["GraceMap", "恩典導航"] } : {}),
       url: `${publicOrigin}/`,
     }).replaceAll("<", "\\u003c")}</script>` : "";
+  const urlFor = (path: string) => publicOrigin + localePath(path, locale);
+  const structured = path && (page.kind === "category" || page.kind === "detail") ? {
+    "@context": "https://schema.org",
+    "@type": page.kind === "category" ? "CollectionPage" : "WebPage",
+    name: title, description, inLanguage: locale, url: urlFor(path),
+    breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name, item: urlFor("/") },
+      { "@type": "ListItem", position: 2, name: page.kind === "detail" ? resourceName(page.site) : t(page.category.name), item: urlFor(path) },
+    ] },
+    mainEntity: page.kind === "category" ? {
+      "@type": "ItemList",
+      itemListElement: page.sites.map((site, index) => ({
+        "@type": "ListItem", position: index + 1, name: resourceName(site), url: urlFor("/sites/" + site.slug),
+      })),
+    } : { "@type": "WebSite", name: resourceName(page.site), url: page.site.url },
+  } : null;
+  const pageMarkup = structured ? '<script type="application/ld+json">' + JSON.stringify(structured).replaceAll("<", "\\u003c") + '</script>' : "";
   const social = path ? [
     `<meta property="og:site_name" content="${escape(name)}">`,
     `<meta property="og:type" content="website">`,
@@ -66,5 +83,5 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
   const client = page.kind === "category"
     ? `<script type="module">${catalog.script}</script>`
     : `<script type="application/json" id="page-data">${data}</script><script type="module" src="/${escape(script)}"></script>`;
-  return `<!doctype html><html lang="${locale}" data-scroll-behavior="smooth"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/brand/gracemap-folded-map-apple-touch-icon.png" sizes="180x180">${alternates}${social}${siteNameMarkup}${staticStyles}${preload}</head><body><div id="app">${renderToString(<PageView {...initial} />)}</div>${analytics}${client}</body></html>`;
+  return `<!doctype html><html lang="${locale}" data-scroll-behavior="smooth"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/brand/gracemap-folded-map-apple-touch-icon.png" sizes="180x180">${alternates}${social}${siteNameMarkup}${pageMarkup}${staticStyles}${preload}</head><body><div id="app">${renderToString(<PageView {...initial} />)}</div>${analytics}${client}</body></html>`;
 }

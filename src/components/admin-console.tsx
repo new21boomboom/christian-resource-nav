@@ -4,7 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
-  ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
+  Globe, ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
   LogOut, MessageSquare, Plus, Save, Settings, Tags, Upload, Wifi,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
@@ -17,6 +17,7 @@ import type { AdminSite, AvailabilityCheck, Category, SiteSettings, Tag, TagGrou
 const CommentModeration = dynamic(() => import("@/components/comment-moderation").then((module) => module.CommentModeration));
 const SiteFormModal = dynamic(() => import("@/components/site-form-modal").then((module) => module.SiteFormModal));
 const MainlandAccessPanel = dynamic(() => import("../../edge/mainland-access-panel").then((module) => module.default));
+const SearchPanel = dynamic(() => import("../../edge/search-panel").then(module => module.default));
 const AnalyticsPanel = dynamic(() => import("../../edge/analytics-panel").then((module) => module.default));
 
 interface DashboardData {
@@ -26,7 +27,7 @@ interface DashboardData {
   sites: AdminSite[];
 }
 
-type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "moderation" | "connectivity" | "analytics";
+type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "moderation" | "connectivity" | "analytics" | "search-ai";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...init });
@@ -79,7 +80,8 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
   }
 
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
-    ...(analytics ? [{ id: "analytics" as const, label: "访问统计", icon: <ChartNoAxesCombined /> }] : []),
+    ...(analytics ? [{ id: "analytics" as const, label: "访问统计", icon: <ChartNoAxesCombined /> },
+      { id: "search-ai" as const, label: "搜索引擎与 AI", icon: <Globe /> }] : []),
     { id: "sites", label: "网站管理", icon: <LayoutDashboard /> },
     { id: "connectivity", label: "连接状态", icon: <Wifi /> },
     { id: "categories", label: "分类排序", icon: <FolderTree /> },
@@ -111,6 +113,7 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
         </>}
         {tab === "connectivity" && <MainlandAccessPanel />}
         {analytics && tab === "analytics" && <AnalyticsPanel />}
+        {analytics && tab === "search-ai" && <SearchPanel />}
         {tab === "sites" && <p className="admin-probe-note">已发布的网站每 24 小时自动探测一次，从{probeOrigin}发出请求，收到 HTTP 响应即视为可用。</p>}
         {tab === "sites" && <AdminSiteTable ordering={ordering}
           categories={dashboard.categories}

@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { readFile, mkdir, open, rm, writeFile } from "node:fs/promises";
+import { readFile, rename, mkdir, open, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
@@ -10,7 +10,7 @@ import { catalogPages } from "../edge/hourly-catalog";
 import { probeWebsite } from "../src/lib/availability";
 import { getCategories, getPublicSiteJson, getSettings, getTagGroups, listSiteCards } from "../src/lib/repositories/catalog";
 import { defaultLocale, locales } from "../src/lib/i18n/locales";
-import { categoryPagePath } from "../src/lib/category-pages";
+import { categoryPagePath, categoryPageTitle } from "../src/lib/category-pages";
 import { homeSiteListParams } from "../src/lib/site-list-params";
 import { renderCard, renderPage } from "../edge/render";
 import { snapshotHtml } from "../edge/catalog-snapshot";
@@ -24,7 +24,7 @@ import { ApiError, ok, readSmallJson } from "../src/lib/api";
 import { exportData, importData, validateBackupPayload } from "../src/lib/backup";
 import { getSession } from "../src/lib/auth";
 import { sessionCookieName } from "../src/lib/constants";
-import { normalizeIp, openAnalytics } from "./analytics.mjs";
+import { classifySource, normalizeIp, openAnalytics } from "./analytics.mjs";
 import { analyticsReport } from "./analytics-report.mjs";
 import { readIndexState, notifyIndexNow } from "./indexnow.mjs";
 
@@ -140,12 +140,16 @@ async function publishAll(catalogOnly) {
   return withPublishLock(async () => {
     await inRequest(new Request(origin), env, async () => {
       const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
+      const guide = ["# GraceMap · 恩典导航", "",
+        "> A curated directory of Bible study tools, Christian apps, music, courses, media, churches and seminaries.",
+        "", "Mainland access labels describe network availability at the time of testing, not endorsements or guarantees."];
       const outputRoot = resolve(dir, "pages");
 
       for (const locale of locales) {
         const translated = locale === defaultLocale ? undefined : locale;
         const segment = translated?.toLowerCase() ?? "";
         const base = segment ? `${segment}/` : "";
+        guide.push("", "## " + locale, "", "- [GraceMap](" + origin + "/" + segment + ")");
         const homeSource = await readFile(resolve("web", segment ? `${segment}.html` : "index.html"), "utf8");
         const assets = pageAssets(homeSource);
         const list = { sort: "curated", pageSize: 24, locale: translated };
@@ -161,6 +165,7 @@ async function publishAll(catalogOnly) {
         for (const category of categories) {
           const path = categoryPagePath(category.id, locale);
           if (!path) continue;
+          guide.push("- [" + categoryPageTitle(category.id, locale) + "](" + origin + path + ")");
           const categoryList = await listSiteCards({ ...list, categoryId: category.id, categorySnapshot: true, pageSize: 100 });
           const categorySites = [...categoryList.items];
           for (let page = 2; page <= categoryList.totalPages; page++) {
@@ -187,6 +192,9 @@ async function publishAll(catalogOnly) {
           await writePublished(resolve("web", base, `${pageName}.html`), pageHtml);
         }
       }
+      guide.push("", "## More", "", "- [About](" + origin + "/about)", "- [Sitemap](" + origin + "/sitemap.xml)", "");
+      await writeFile(resolve(outputRoot, "llms.tmp"), guide.join("\n"));
+      await rename(resolve(outputRoot, "llms.tmp"), resolve(outputRoot, "llms.txt"));
       return new Response(null);
     });
   });
@@ -303,16 +311,23 @@ async function main() {
       const request=new Request(url,{headers,method:req.method,...(write?{body:req,duplex:"half"}:{})});
       const path = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
       const collect = path === "/api/analytics/collect";
-      const analyticsRead = path === "/api/admin/analytics" || path === "/api/admin/analytics/resources";
+      const crawlerRead = path === "/api/admin/analytics/crawlers";
+      const analyticsRead = crawlerRead || path === "/api/admin/analytics" || path === "/api/admin/analytics/resources";
       const archive = (req.method === "GET" && (path === "/api/admin/backup" || path === "/api/admin/export")) ||
         (req.method === "POST" && path === "/api/admin/import" && env.AIFAMILY_READ_ONLY !== "1");
       const result = collect ? await collectAnalytics(request)
-        : analyticsRead ? await inRequest(request, env, () => adminRoute(request, () => {
+        : analyticsRead ? await inRequest(request, env, () => adminRoute(request, async () => {
           if (request.method !== "GET") throw new ApiError(405, "METHOD_NOT_ALLOWED", "不支持此操作");
           const store = getAnalytics();
           if (!store) throw new ApiError(503, "ANALYTICS_UNAVAILABLE", "暂时无法读取访问统计");
           const ip = normalizeIp(request.headers.get("cf-connecting-ip"));
           excludeAdmin(ip);
+          if (crawlerRead) {
+            const report = JSON.parse(await readFile(resolve(dir, "crawlers/report.json"), "utf8"));
+            const referrals = store.db.prepare("SELECT label, sum(value) AS count FROM metrics WHERE unit='d' AND scope='domain' AND metric='entrance' AND bucket BETWEEN ? AND ? GROUP BY label ORDER BY count DESC")
+              .all(report.start, report.start + 6).filter(row => classifySource(row.label)[0] === "AI 推荐");
+            return ok({ ...report, referrals });
+          }
           const data = analyticsReport(store, url.searchParams, ip, path.endsWith("/resources"));
           if (!data) throw new ApiError(400, "INVALID_RANGE", "请选择 90 天以内的有效日期范围");
           return ok(data);
