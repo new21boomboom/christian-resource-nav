@@ -81,6 +81,10 @@ export function editorial(sites, locale, times) {
       const site = sites.get(slug);
       if (!site || (g.category === 2 && !tagged(site, 20))) continue;
       const item = { ...card(site), note: notes[i] };
+      if (g.path === "/topics/chinese-bible-apps") {
+        item.access = site.mainlandAccessStatus;
+        item.pending = site.mainlandPending;
+      }
       if (g.category === 1) {
         const status = site.mainlandAccessStatus;
         if (!["ACCESSIBLE", "PARTIAL"].includes(status)) continue;
