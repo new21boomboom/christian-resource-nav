@@ -1,14 +1,11 @@
 import { BookOpen, ChevronRight, Lightbulb } from "lucide-react";
 import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { localePath } from "@/lib/i18n/locales";
-import { mainlandAccessLabels, pendingAccessLabel } from "@/lib/site-status";
-import type { SiteCardData } from "@/lib/types";
 import { ResourceLogo } from "./resource-logo";
 
 export type GuideLink = { path: string; title: string };
 export type Discovery = {
-  items: { slug: string; name: string; logoPath?: string | null; note: string; partial?: boolean;
-    access?: SiteCardData["mainlandAccessStatus"]; pending?: SiteCardData["mainlandPending"] }[];
+  items: { slug: string; name: string; logoPath?: string | null; note: string; partial?: boolean }[];
   links: GuideLink[];
 };
 export type Guide = Discovery & GuideLink & { intro: string; tip: string };
@@ -71,9 +68,7 @@ function GuideArticle({ guide }: { guide: Guide }) {
             <ResourceLogo className="discovery-logo" name={item.name} path={item.logoPath} />
             <div className="guide-entry-title">
               <strong>{item.name}</strong>
-              {item.access ? <span data-access={item.pending ? "UNTESTED" : item.access}>
-                {t(pendingAccessLabel(item.pending) ?? mainlandAccessLabels[item.access])}
-              </span> : note && <span>{purpose}</span>}
+              {note && <span>{purpose}</span>}
             </div>
             <p>{note || item.note}</p>
             <ChevronRight size={17} aria-hidden="true" />

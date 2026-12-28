@@ -39,12 +39,12 @@ export const guides = [
       "Try airplane mode before travelling. Text, audio and notes may require separate downloads; offline reading does not guarantee offline playback."
     ],
     picks: {
-      "youversion-bible": ["养成习惯｜用短计划开始，给想再读的经文加书签。","養成習慣｜用短計畫開始，給想再讀的經文加書籤。","Building a habit · Start with a short plan and bookmark passages to revisit."],
-      "wedevote-bible": ["听读交替｜通勤听音频，回家后切换译本细读。","聽讀交替｜通勤聽音訊，回家後切換譯本細讀。","Switching modes · Listen on the commute and compare translations at home."],
-      "jingdu-bible": ["逐字研读｜对照译本，再用原文词典查一个反复出现的词。","逐字研讀｜對照譯本，再用原文詞典查一個反覆出現的詞。","Word study · Compare versions, then look up a repeated word in the original-language dictionary."],
-      "life-builds": ["串联经文｜先读上下文，再沿串珠找相关段落，最后看注解。","串聯經文｜先讀上下文，再沿串珠找相關段落，最後看註解。","Cross-references · Read the context, follow related passages, then consult notes."],
-      "bible-is": ["专心聆听｜适合想连续听一卷书的人，先试听所选语言的录音。","專心聆聽｜適合想連續聽一卷書的人，先試聽所選語言的錄音。","Listening · Sample the recording in your language before listening through a book."],
-      "bible-app-for-kids": ["亲子共读｜看完互动故事，请孩子复述，再一起读对应经文。","親子共讀｜看完互動故事，請孩子複述，再一起讀對應經文。","Family reading · Ask children to retell an interactive story before reading the passage together."]
+      "youversion-bible": ["用短计划开始，给想再读的经文加书签。","用短計畫開始，給想再讀的經文加書籤。","Start with a short plan and bookmark passages to revisit."],
+      "wedevote-bible": ["通勤听音频，回家后切换译本细读。","通勤聽音訊，回家後切換譯本細讀。","Listen on the commute and compare translations at home."],
+      "jingdu-bible": ["对照译本，再用原文词典查一个反复出现的词。","對照譯本，再用原文詞典查一個反覆出現的詞。","Compare versions, then look up a repeated word in the original-language dictionary."],
+      "life-builds": ["先读上下文，再沿串珠找相关段落，最后看注解。","先讀上下文，再沿串珠找相關段落，最後看註解。","Read the context, follow related passages, then consult notes."],
+      "bible-is": ["适合想连续听一卷书的人，先试听所选语言的录音。","適合想連續聽一卷書的人，先試聽所選語言的錄音。","Sample the recording in your language before listening through a book."],
+      "bible-app-for-kids": ["看完互动故事，请孩子复述，再一起读对应经文。","看完互動故事，請孩子複述，再一起讀對應經文。","Ask children to retell an interactive story before reading the passage together."]
     }
   },
   {
@@ -81,10 +81,6 @@ export function editorial(sites, locale) {
       const site = sites.get(slug);
       if (!site || (g.category === 2 && !tagged(site, 20))) continue;
       const item = { ...card(site), note: notes[i] };
-      if (g.path === "/topics/chinese-bible-apps") {
-        item.access = site.mainlandAccessStatus;
-        item.pending = site.mainlandPending;
-      }
       if (g.category === 1) {
         const status = site.mainlandAccessStatus;
         if (!["ACCESSIBLE", "PARTIAL"].includes(status)) continue;

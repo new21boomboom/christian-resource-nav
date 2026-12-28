@@ -15,7 +15,7 @@ test("guides use visible resources, current access and free course tags", () => 
   const { topics, related } = editorial(sites, "en");
   expect(topics[0].items.map((s: { slug: string }) => s.slug)).toEqual(["god66-bible", "only-bible"]);
   add("jingdu-bible", "PARTIAL", 1, 5);
-  expect(editorial(sites, "zh-Hans").topics[1].items).toMatchObject([{ slug: "jingdu-bible", access: "PARTIAL" }]);
+  expect(editorial(sites, "zh-Hans").topics[1].items).toMatchObject([{ slug: "jingdu-bible", note: "对照译本，再用原文词典查一个反复出现的词。" }]);
   expect(topics[2].items.map((s: { slug: string }) => s.slug)).toEqual(["bible-study-fellowship"]);
   expect(related["only-bible"].items.map((s: { slug: string }) => s.slug)).toEqual(["bible-gateway", "god66-bible"]);
   expect(editorial(sites, "zh-Hans").related["only-bible"].items[0].slug).toBe("god66-bible");

@@ -731,10 +731,6 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 .guide-entry .discovery-logo { grid-row:1/3; width:46px; height:46px; }
 .guide-entry-title { flex-wrap:wrap; justify-content:space-between; gap:4px 10px; font-size:17px; line-height:1.5; }
 .guide-entry-title span { font-size:13px; color:#096675; background:#ecf7f9; padding:2px 9px; border-radius:7px; }
-.guide-entry-title [data-access="ACCESSIBLE"] { color:#106857; background:#eaf8f2; }
-.guide-entry-title [data-access="PARTIAL"] { color:#88510e; background:#fff5e3; }
-.guide-entry-title [data-access="INACCESSIBLE"] { color:#a33a38; background:#fff0ef; }
-.guide-entry-title [data-access="UNTESTED"] { color:#526176; background:#eef2f6; }
 .guide-entry p { grid-column:2; font-size:15px; line-height:1.75; }
 .guide-entry > svg { grid-area:1/3/3/4; color:#708799; }
 .guide a:is(:hover,:focus-visible) { color:#096b76; background:#f4fafb; }
