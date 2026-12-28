@@ -3454,5 +3454,17 @@
       "shortDescription": "A Christian charity in Taiwan providing food assistance, tutoring, emergency aid and disaster relief.",
       "description": "The Chinese Christian Relief Association (CCRA) works with local churches in Taiwan to support families in need. Its English website introduces the 1919 Food Bank, tutoring for children, emergency assistance and disaster relief."
     }
+  },
+  "tmai": {
+    "zh-Hant": {
+      "name": "The Master’s Academy International (TMAI)",
+      "shortDescription": "透過各地的培訓中心，為教會領袖提供聖經教導和牧養訓練。",
+      "description": "The Master’s Academy International (TMAI)與各地教會合作，培訓當地牧者和教師。英文官網的 Schools 欄目介紹各地的培訓中心，讀者也可以了解神學教育計畫，閱讀各地牧者和學員的故事。"
+    },
+    "en": {
+      "name": "The Master’s Academy International (TMAI)",
+      "shortDescription": "A global network of training centers that equip local church leaders to teach the Bible and shepherd their congregations.",
+      "description": "The Master’s Academy International (TMAI) works with churches to train local pastors and teachers. Browse the Schools section to find training centers, explore theological education initiatives and read stories from pastors and students."
+    }
   }
 }

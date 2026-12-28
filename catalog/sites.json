@@ -9097,5 +9097,38 @@
       "/site-images/ccra-en-eb307ed7c0bf.webp"
     ],
     "urlEn": "https://1919.org.tw/2021/e-ccra/index.html"
+  },
+  {
+    "id": 296,
+    "slug": "tmai",
+    "nameZh": "The Master’s Academy International (TMAI)",
+    "nameOriginal": "The Master’s Academy International (TMAI)",
+    "url": "https://www.tmai.org/",
+    "shortDescription": "通过各地的培训中心，为教会领袖提供圣经教导和牧养训练。",
+    "description": "The Master’s Academy International (TMAI)与各地教会合作，培训当地牧者和教师。英文官网的 Schools 栏目介绍各地的培训中心，读者也可以了解神学教育项目，阅读各地牧者和学员的故事。",
+    "logoPath": "/site-logos/tmai-a87c59c0ec2f.webp",
+    "imagePath": "/site-images/tmai-acad672365f4.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      3,
+      11,
+      12,
+      16,
+      17
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 85,
+    "createdAt": "2026-12-28 02:34:12",
+    "updatedAt": "2026-12-28 02:34:12",
+    "imagePathsEn": [
+      "/site-images/tmai-acad672365f4.webp"
+    ]
   }
 ]
