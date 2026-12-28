@@ -1863,12 +1863,12 @@
     "zh-Hant": {
       "name": "詩歌本",
       "shortDescription": "以歌譜為主的中文聖詩工具，收錄多地詩歌本，提供手機和電腦版本。",
-      "description": "詩歌本以歌譜為主、歌曲為輔，面向教會聚會和詩歌敬拜，已收錄多地詩歌本。官網下載頁提供 Android、HarmonyOS、iPhone/iPad、Windows 和 macOS 等版本；網站說明 iOS 版未上架中國大陸 App Store，並列出可用的安裝方式。請按裝置選擇版本並留意頁面說明。前往[詩歌本官方下載頁](https://appsky.icu/#/hymn)。"
+      "description": "詩歌本以歌譜為主、歌曲為輔，面向教會聚會和詩歌敬拜，已收錄多地詩歌本。官網下載頁提供 Android、HarmonyOS、iPhone/iPad、Windows 和 macOS 等版本；網站說明 iOS 版未上架中國大陸 App Store，並列出可用的安裝方式。請按裝置選擇版本並留意頁面說明。前往[Android 及其他平台官方下載頁](https://appsky.icu/#/hymn)。"
     },
     "en": {
       "name": "Shigeben Hymnbook",
       "shortDescription": "A Chinese hymnbook tool with sheet music collections and mobile and desktop versions.",
-      "description": "Shigeben is a Chinese-language hymnbook and worship-song tool built around sheet music for church gatherings. Its download page lists Android, HarmonyOS, iPhone/iPad, Windows, and macOS versions. The site notes that the iOS app is not listed on the mainland China App Store and provides installation guidance. Choose the version for your device and follow the official instructions on the [download page](https://appsky.icu/#/hymn)."
+      "description": "Shigeben is a Chinese-language hymnbook and worship-song tool built around sheet music for church gatherings. Its download page lists Android, HarmonyOS, iPhone/iPad, Windows, and macOS versions. The site notes that the iOS app is not listed on the mainland China App Store and provides installation guidance. Choose the version for your device and follow the official instructions on the [Android and desktop download page](https://appsky.icu/#/hymn)."
     }
   },
   "gospel-herald": {
@@ -3477,6 +3477,18 @@
       "name": "LifeBuild – Chinese Bible",
       "shortDescription": "Read the Bible in Chinese with verse notes, cross-references, encyclopedia entries and reading plans.",
       "description": "LifeBuild displays the book list, Scripture and study materials side by side. Choose a chapter and select a verse to explore notes, cross-references and encyclopedia entries, or follow a reading plan and track your progress. The [official download page](https://life-builds.com/resource/app/) provides links to the iOS and Android apps."
+    }
+  },
+  "jingdu-bible": {
+    "zh-Hant": {
+      "name": "精讀聖經",
+      "shortDescription": "支援離線讀經、經文朗讀、譯本對照和原文查考的聖經工具。",
+      "description": "精讀聖經可離線閱讀經文，查看註釋、對照譯本、查詢原文字典，也能按讀經計畫安排每日閱讀。電腦版支援經文投影和自製查經資料。前往[Android 及其他平台官方下載頁](https://appsky.icu/#/bible)選擇裝置版本。"
+    },
+    "en": {
+      "name": "Jingdu Bible",
+      "shortDescription": "A Chinese Bible app for offline reading, audio, parallel translations and original-language study.",
+      "description": "Jingdu Bible lets you read offline, compare translations, consult commentaries and dictionaries, and follow a daily reading plan. The desktop edition supports Scripture projection and custom study materials. See the [official downloads for Android and other platforms](https://appsky.icu/#/bible)."
     }
   }
 }

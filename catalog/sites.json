@@ -4900,7 +4900,7 @@
     "nameOriginal": null,
     "url": "https://shigeben.xyz/",
     "shortDescription": "以歌谱为主的中文圣诗工具，收录多地诗歌本，提供手机和电脑版本。",
-    "description": "诗歌本以歌谱为主、歌曲为辅，面向教会聚会和诗歌敬拜，已收录多地诗歌本。官网下载页提供 Android、HarmonyOS、iPhone/iPad、Windows 和 macOS 等版本；网站说明 iOS 版未上架中国大陆 App Store，并列出可用的安装方式。请按设备选择版本并留意页面说明。前往[诗歌本官网下载页](https://appsky.icu/#/hymn)。",
+    "description": "诗歌本以歌谱为主、歌曲为辅，面向教会聚会和诗歌敬拜，已收录多地诗歌本。官网下载页提供 Android、HarmonyOS、iPhone/iPad、Windows 和 macOS 等版本；网站说明 iOS 版未上架中国大陆 App Store，并列出可用的安装方式。请按设备选择版本并留意页面说明。前往[Android 及其他平台官方下载页](https://appsky.icu/#/hymn)。",
     "logoPath": "/site-logos/shigeben-248f05fdc76c.webp",
     "imagePath": "/site-images/shigeben-cover.webp",
     "categoryId": 7,
@@ -4916,7 +4916,7 @@
       20
     ],
     "googlePlayUrl": null,
-    "appStoreUrl": null,
+    "appStoreUrl": "https://apps.apple.com/app/id678058498",
     "mainlandAccessStatus": "UNTESTED",
     "mainlandAccessNote": "",
     "mainlandAccessCheckedAt": null,
@@ -4924,7 +4924,7 @@
     "published": true,
     "position": 17,
     "createdAt": "2026-12-10 00:00:00",
-    "updatedAt": "2026-12-10 00:00:00"
+    "updatedAt": "2026-12-28 09:14:00"
   },
   {
     "id": 161,
@@ -9181,6 +9181,40 @@
     "updatedAt": "2026-12-28 07:15:00",
     "imagePathsEn": [
       "/site-images/life-builds-3f3faf5c5517.webp"
+    ]
+  },
+  {
+    "id": 298,
+    "slug": "jingdu-bible",
+    "nameZh": "精读圣经",
+    "nameOriginal": null,
+    "url": "https://appsky.icu/#/",
+    "shortDescription": "支持离线读经、经文朗读、译本对照和原文查考的圣经工具。",
+    "description": "精读圣经可离线阅读经文，查看注释、对照译本、查询原文词典，也能按读经计划安排每日阅读。电脑版支持经文投影和自制查经资料。前往[Android 及其他平台官方下载页](https://appsky.icu/#/bible)选择设备版本。",
+    "logoPath": "/site-logos/jingdu-bible-767a4f8e1764.webp",
+    "imagePath": "/site-images/jingdu-bible-5de3b34ad125.webp",
+    "categoryId": 5,
+    "extraCategoryIds": [
+      1
+    ],
+    "tagIds": [
+      1,
+      12,
+      14,
+      15
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": "https://apps.apple.com/app/id969776780",
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 13,
+    "createdAt": "2026-12-28 09:14:00",
+    "updatedAt": "2026-12-28 09:14:00",
+    "imagePathsEn": [
+      "/site-images/jingdu-bible-5de3b34ad125.webp"
     ]
   }
 ]
