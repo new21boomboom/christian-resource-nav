@@ -45,7 +45,7 @@ const copy = {
   "中文": ["中文", "Chinese"], "英文": ["英文", "English"], "多语言": ["多語言", "Multilingual"],
   "中国大陆": ["中國大陸", "Mainland China"], "港澳台": ["港澳臺", "Hong Kong, Macao & Taiwan"], "北美": ["北美", "North America"], "欧洲": ["歐洲", "Europe"], "亚洲其他": ["亞洲其他", "Other Asia"], "国际": ["國際", "International"],
   "网站": ["網站", "Website"], "在线工具": ["線上工具", "Online Tool"], "APP": ["APP", "App"], "桌面软件": ["桌面軟體", "Desktop Software"],
-  "官方": ["官方", "Official"], "机构": ["機構", "Organization"], "个人": ["個人", "Individual"], "开源项目": ["開放原始碼專案", "Open Source"],
+  "官方": ["官方", "Official"], "机构": ["機構", "Organization"], "国际机构": ["國際機構", "International Organization"], "个人": ["個人", "Individual"], "开源项目": ["開放原始碼專案", "Open Source"],
   "免费": ["免費", "Free"], "部分免费": ["部分免費", "Partly Free"], "付费": ["付費", "Paid"], "未确认": ["未確認", "Unconfirmed"],
   "本站大陆直连探测": ["本站大陸直連探測", "Mainland China Connectivity"],
   "联系我们": ["聯絡我們", "Contact us"],

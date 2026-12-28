@@ -168,6 +168,14 @@
         "color": "#4ba873",
         "enabled": true,
         "position": 3
+      },
+      {
+        "id": 24,
+        "groupId": 4,
+        "name": "国际机构",
+        "color": "#4ba873",
+        "enabled": true,
+        "position": 4
       }
     ]
   },

@@ -7,6 +7,7 @@ SELECT 296, 'tmai', 'The Masterâ€™s Academy International (TMAI)', 'The Masterâ€
   json_array('/site-images/tmai-acad672365f4.webp'), json_array('/site-images/tmai-acad672365f4.webp'),
   3, '2026-12-28 02:34:12', '2026-12-28 02:34:12', COALESCE(MAX(position), -1) + 1
 FROM sites WHERE category_id = 3
+HAVING EXISTS (SELECT 1 FROM categories WHERE id = 3 AND enabled = 1)
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT OR IGNORE INTO site_tags (site_id, tag_id)

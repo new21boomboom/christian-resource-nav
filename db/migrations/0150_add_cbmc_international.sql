@@ -7,6 +7,7 @@ SELECT 294, 'cbmc-international', 'CBMC 国际', 'CBMC International', 'https://
   json_array('/site-images/cbmc-international-f2ad7501e09d.webp'), json_array('/site-images/cbmc-international-en-124f961057f3.webp'),
   3, '2026-12-28 01:54:19', '2026-12-28 01:54:19', COALESCE(MAX(position), -1) + 1
 FROM sites WHERE category_id = 3
+HAVING EXISTS (SELECT 1 FROM categories WHERE id = 3 AND enabled = 1)
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT OR IGNORE INTO site_tags (site_id, tag_id)

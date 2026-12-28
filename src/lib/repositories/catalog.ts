@@ -401,13 +401,21 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
       orderBy = `${localized ? "COALESCE(l.display_name, s.name_zh)" : "s.name_zh"} COLLATE NOCASE, s.id`;
       break;
     default: {
+      const organizationTier = options.categoryId === 3 ? `CASE
+        WHEN s.featured = 1 THEN 0
+        WHEN EXISTS (
+          SELECT 1 FROM site_tags st
+          JOIN tags t ON t.id = st.tag_id AND t.enabled = 1 AND t.name = '国际机构'
+          JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '来源性质'
+          WHERE st.site_id = s.id
+        ) THEN 1 ELSE 2 END` : "";
       const priority = options.locale === "en" && options.categoryId ? `
         NOT EXISTS (
           SELECT 1 FROM site_tags st
           JOIN tags t ON t.id = st.tag_id AND t.enabled = 1
           JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '语言'
           WHERE st.site_id = s.id AND t.name IN ('英文', '中英双语')
-        ), s.featured DESC` : `CASE
+        ), ${organizationTier || "s.featured DESC"}` : `${organizationTier ? organizationTier + ", " : ""}CASE
         WHEN s.featured = 1 THEN 0
         WHEN s.mainland_access_status = 'INACCESSIBLE' THEN 6
         WHEN s.mainland_access_status = 'UNTESTED' THEN 5

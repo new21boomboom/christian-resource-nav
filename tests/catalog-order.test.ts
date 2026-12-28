@@ -94,10 +94,10 @@ describe("分类资源编辑排序", () => {
     const db = getDb();
     db.exec(`
       INSERT OR IGNORE INTO categories (id, name, icon, color) VALUES (3, 'Organizations', 'book', '#001'), (4, 'Seminaries', 'book', '#001');
-      INSERT INTO tag_groups (id, name) VALUES (202, '所在地区');
+      INSERT INTO tag_groups (id, name) VALUES (202, '所在地区'), (203, '来源性质');
       INSERT INTO tags (id, group_id, name) VALUES
         (201, 202, '中国大陆'), (202, 202, '港澳台'), (203, 202, '亚洲其他'),
-        (204, 202, '欧洲'), (205, 202, '北美'), (206, 202, '国际');
+        (204, 202, '欧洲'), (205, 202, '北美'), (206, 202, '国际'), (207, 203, '国际机构');
       INSERT INTO sites (id, slug, name_zh, url, short_description, description, category_id, position, featured) VALUES
         (201, 'far', 'A', 'https://example.com/far', 'regional sample', 'about', 3, 0, 0),
         (202, 'europe', 'B', 'https://example.com/europe', 'regional sample', 'about', 3, 1, 0),
@@ -118,10 +118,16 @@ describe("分类资源编辑排序", () => {
         expect((await listSiteCards(options)).items.map(({ id }) => id)).toEqual([206, 205, 204, 203]);
         expect((await listSiteCards({ ...options, page: 2 })).items.map(({ id }) => id)).toEqual([202, 201, 207, 208]);
       }
+      db.exec("INSERT INTO site_tags (site_id, tag_id) VALUES (207, 207); UPDATE sites SET mainland_access_status = 'INACCESSIBLE' WHERE id = 207");
+      for (const locale of [undefined, "zh-Hant", "en"] as const) {
+        const options = { categoryId: 3, query: "regional sample", locale, pageSize: 3, categorySnapshot: true };
+        expect((await listSiteCards(options)).items.map(({ id }) => id)).toEqual([206, 207, 205]);
+        expect((await listSites({ ...options, categoryId: 4 })).items.map(({ id }) => id)).toEqual([206, 205, 204]);
+      }
       expect((await listSites({ categoryId: 3, query: "regional sample", sort: "name" })).items.map(({ id }) => id))
         .toEqual([201, 202, 203, 204, 205, 206, 207, 208]);
     } finally {
-      db.exec("DELETE FROM sites WHERE id BETWEEN 201 AND 208; DELETE FROM tags WHERE group_id = 202; DELETE FROM tag_groups WHERE id = 202; DELETE FROM categories WHERE id IN (3, 4);");
+      db.exec("DELETE FROM sites WHERE id BETWEEN 201 AND 208; DELETE FROM tags WHERE group_id IN (202, 203); DELETE FROM tag_groups WHERE id IN (202, 203); DELETE FROM categories WHERE id IN (3, 4);");
     }
   });
 

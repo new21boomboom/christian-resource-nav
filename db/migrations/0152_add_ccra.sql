@@ -7,6 +7,7 @@ SELECT 295, 'ccra', '中华基督教救助协会', 'Chinese Christian Relief Ass
   json_array('/site-images/ccra-849076fd9227.webp'), json_array('/site-images/ccra-en-eb307ed7c0bf.webp'),
   3, '2026-12-28 02:23:23', '2026-12-28 02:23:23', COALESCE(MAX(position), -1) + 1
 FROM sites WHERE category_id = 3
+HAVING EXISTS (SELECT 1 FROM categories WHERE id = 3 AND enabled = 1)
 ON CONFLICT (slug) DO NOTHING;
 
 INSERT OR IGNORE INTO site_tags (site_id, tag_id)
