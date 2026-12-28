@@ -23,17 +23,17 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
   const { locale, page, snapshot } = initial;
   const name = brandName(snapshot.settings.siteName, locale);
   const t = publicText(locale);
-  const title = page.kind === "detail" ? resourcePageTitle(page.site, name)
+  const title = page.kind === "topic" ? `${page.guide.title}｜${name}` : page.kind === "detail" ? resourcePageTitle(page.site, name)
     : page.kind === "category" ? `${categoryPageTitle(page.category.id, locale) ?? t(page.category.name)}｜${name}`
     : page.kind === "faith-statement" ? `${t("信仰声明")} · ${name}`
     : page.kind === "submit" ? `${t("投稿")} · ${name}`
     : page.kind === "about" ? `${t("关于本站")} · ${name}`
     : page.kind === "admin" || page.kind === "login" ? `管理后台 · ${name}`
     : page.kind === "home" ? `${name}｜${t(catalogTitle)}` : name;
-  const description = page.kind === "detail" ? page.site.shortDescription
+  const description = page.kind === "topic" ? page.guide.intro : page.kind === "detail" ? page.site.shortDescription
     : page.kind === "category" ? t(page.category.description)
     : page.kind === "faith-statement" ? faithStatements[locale].introduction : t(catalogDescription);
-  const path = page.kind === "home" ? "/" : page.kind === "about" ? "/about" : page.kind === "submit" ? "/submit" : page.kind === "faith-statement" ? "/faith-statement" : page.kind === "detail" ? `/sites/${page.site.slug}` : page.kind === "category" ? categoryPagePath(page.category.id) : null;
+  const path = page.kind === "topic" ? page.guide.path : page.kind === "home" ? "/" : page.kind === "about" ? "/about" : page.kind === "submit" ? "/submit" : page.kind === "faith-statement" ? "/faith-statement" : page.kind === "detail" ? `/sites/${page.site.slug}` : page.kind === "category" ? categoryPagePath(page.category.id) : null;
   const alternates = path ? [
     `<link rel="canonical" href="${publicOrigin}${escape(localePath(path, locale))}">`,
     ...locales.map((lang) => `<link rel="alternate" hreflang="${lang}" href="${publicOrigin}${escape(localePath(path, lang))}">`),
@@ -51,15 +51,16 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
       url: `${publicOrigin}/`,
     }).replaceAll("<", "\\u003c")}</script>` : "";
   const urlFor = (path: string) => publicOrigin + localePath(path, locale);
-  const structured = path && (page.kind === "category" || page.kind === "detail") ? {
+  const structured = path && (page.kind === "topic" || page.kind === "category" || page.kind === "detail") ? {
     "@context": "https://schema.org",
-    "@type": page.kind === "category" ? "CollectionPage" : "WebPage",
+    "@type": page.kind === "topic" ? "Article" : page.kind === "category" ? "CollectionPage" : "WebPage",
     name: title, description, inLanguage: locale, url: urlFor(path),
     breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name, item: urlFor("/") },
-      { "@type": "ListItem", position: 2, name: page.kind === "detail" ? resourceName(page.site) : t(page.category.name), item: urlFor(path) },
+      { "@type": "ListItem", position: 2, name: page.kind === "topic" ? page.guide.title : page.kind === "detail" ? resourceName(page.site) : t(page.category.name), item: urlFor(path) },
     ] },
-    mainEntity: page.kind === "category" ? {
+    headline: page.kind === "topic" ? page.guide.title : undefined,
+    mainEntity: page.kind === "topic" ? undefined : page.kind === "category" ? {
       "@type": "ItemList",
       itemListElement: page.sites.map((site, index) => ({
         "@type": "ListItem", position: index + 1, name: resourceName(site), url: urlFor("/sites/" + site.slug),

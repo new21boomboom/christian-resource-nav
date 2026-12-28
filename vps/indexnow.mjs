@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { guides } from "./editorial.mjs";
 import { categoryPagePath } from "../src/lib/category-pages";
 import { localePath, locales } from "../src/lib/i18n/locales";
 import { catalogDescription, catalogTitle } from "../src/lib/i18n/messages";
@@ -48,6 +49,7 @@ function snapshot(db, previous) {
     cards.push([site.slug, site.name_zh, site.name_original, site.short_description, site.logo_path,
       site.featured, site.tags, [site.category_id, ...JSON.parse(site.extra)]]);
   }
+  for (const guide of guides) record(guide.path, [guide, cards.filter(([slug]) => Object.hasOwn(guide.picks, slug))], today);
   record("/", [settings.site_name, catalogTitle, catalogDescription, categories, cards], today);
   record("/about", settings.about_text, settings.updated_at);
   record("/faith-statement", faithStatements);

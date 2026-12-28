@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { readFile, rename, mkdir, open, rm, writeFile } from "node:fs/promises";
+import { editorial, guides } from "./editorial.mjs";
+import { stat, readFile, rename, mkdir, open, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
@@ -38,6 +39,7 @@ const pages = new Map(catalogPages.map(page => [page.key, page]));
 const queue = jobQueue(db);
 const detailAssets = new Map();
 const env = {
+  topicPaths: guides.map(g => g.path),
   renderDetail,
   async sitemapDates() {
     try { return (await readIndexState(dir))?.dates ?? {}; }
@@ -116,6 +118,24 @@ async function writePublished(path, html) {
   await publishHtml(path, html);
 }
 
+const relatedCache = new Map();
+const relatedFile = locale => resolve(dir, "related-" + locale + ".json");
+
+async function getRelated(locale, slug) {
+  try {
+    const file = relatedFile(locale);
+    const { mtimeMs } = await stat(file);
+    let cached = relatedCache.get(locale);
+    if (cached?.mtimeMs !== mtimeMs) {
+      cached = { mtimeMs, rows: JSON.parse(await readFile(file, "utf8")) };
+      relatedCache.set(locale, cached);
+    }
+    return cached.rows[slug];
+  } catch (error) {
+    if (error.code !== "ENOENT") console.error("Related resources unavailable", error.name);
+  }
+}
+
 async function renderDetail(slug, locale, head) {
   const translated = locale === defaultLocale ? undefined : locale;
   const json = await getPublicSiteJson(slug, translated);
@@ -130,9 +150,9 @@ async function renderDetail(slug, locale, head) {
     if (!assets.script || !assets.styles.length) throw Error("Missing detail assets");
     detailAssets.set(locale, assets);
   }
-  const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
+  const [settings, categories, related] = await Promise.all([getSettings(), getCategories(), getRelated(locale, slug)]);
   const snapshot = { settings, categories, tagGroups: [], results: { requestKey: "", sites: [], total: 0, page: 1, error: "" } };
-  return renderPage({ locale, snapshot, analytics: true, page: { kind: "detail", live: true, site: JSON.parse(json) } },
+  return renderPage({ locale, snapshot, analytics: true, page: { kind: "detail", live: true, related, site: JSON.parse(json) } },
     assets.script, assets.styles, { preload: assets.preload, home: "", category: "", script: "" });
 }
 
@@ -145,7 +165,9 @@ async function publishAll(catalogOnly) {
         "", "Mainland access labels describe network availability at the time of testing, not endorsements or guarantees."];
       const outputRoot = resolve(dir, "pages");
 
+      const times = new Map(db.prepare("SELECT slug, availability_checked_at FROM sites").all().map(row => [row.slug, row.availability_checked_at]));
       for (const locale of locales) {
+        const sites = new Map();
         const translated = locale === defaultLocale ? undefined : locale;
         const segment = translated?.toLowerCase() ?? "";
         const base = segment ? `${segment}/` : "";
@@ -171,14 +193,31 @@ async function publishAll(catalogOnly) {
           for (let page = 2; page <= categoryList.totalPages; page++) {
             categorySites.push(...(await listSiteCards({ ...list, categoryId: category.id, categorySnapshot: true, pageSize: 100, page })).items);
           }
+          for (const site of categorySites) sites.set(site.slug, site);
+          const links = guides.filter(g => g.category === category.id).map(g => ({ path: g.path, title: g.title[locales.indexOf(locale)] }));
           const categoryHtmlSource = await readFile(resolve("web", path.slice(1) + ".html"), "utf8");
           const categoryAssets = pageAssets(categoryHtmlSource);
           const categorySource = { settings, categories, tagGroups, results: { requestKey: "", sites: categorySites, total: categorySites.length, page: 1, error: "" } };
-          const categoryHtml = renderPage({ locale, snapshot: categorySource, analytics: true, page: { kind: "category", category, sites: categorySites } }, categoryAssets.script, categoryAssets.styles, { preload: categoryAssets.preload, home: categoryAssets.style, category: categoryAssets.style, script: categoryAssets.inlineScript });
-          const categoryTemplate = catalogTemplate(categoryHtml, { locale, snapshot: categorySource, page: { kind: "category", category, sites: categorySites } }, categorySites, renderCard);
+          const categoryHtml = renderPage({ locale, snapshot: categorySource, analytics: true, page: { kind: "category", category, guides: links, sites: categorySites } }, categoryAssets.script, categoryAssets.styles, { preload: categoryAssets.preload, home: categoryAssets.style, category: categoryAssets.style, script: categoryAssets.inlineScript });
+          const categoryTemplate = catalogTemplate(categoryHtml, { locale, snapshot: categorySource, page: { kind: "category", category, guides: links, sites: categorySites } }, categorySites, renderCard);
           const categoryPublished = snapshotHtml(categoryTemplate, categorySites);
           await writePublished(resolve(outputRoot, path.slice(1) + ".html"), categoryPublished);
         }
+
+        const { topics, related } = editorial(sites, locale, times);
+        const detail = pageAssets(await readFile(resolve("web", "_detail", segment, "fallback.html"), "utf8"));
+        if (!detail.script || !detail.styles.length) throw Error("Missing guide assets");
+        const guideSnapshot = { settings, categories, tagGroups: [], results: { ...snapshot.results, sites: [], total: 0 } };
+        for (const topic of topics) {
+          const path = base + topic.path.slice(1);
+          guide.push("- [" + topic.title + "](" + origin + "/" + path + ")");
+          const html = renderPage({ locale, snapshot: guideSnapshot, analytics: true, page: { kind: "topic", guide: topic } },
+            detail.script, detail.styles, { preload: detail.preload, home: "", category: "", script: "" });
+          await writePublished(resolve(outputRoot, path + ".html"), html);
+        }
+        const relatedPath = relatedFile(locale);
+        await writeFile(relatedPath + ".tmp", JSON.stringify(related), { mode: 0o640 });
+        await rename(relatedPath + ".tmp", relatedPath);
 
         // Children of the API service can write pages but not the web release.
         if (catalogOnly) continue;

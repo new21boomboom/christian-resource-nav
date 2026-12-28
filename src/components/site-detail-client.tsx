@@ -14,6 +14,7 @@ import { ResourceLogo } from "@/components/resource-logo";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { ShareQrImage } from "@/components/share-qr-image";
+import { Discover, type Discovery } from "./discovery";
 import { SiteComments } from "@/components/site-comments";
 import { pendingAccessLabel } from "@/lib/site-status";
 import { HealthIndicator, StatusTime } from "@/components/health-indicator";
@@ -45,7 +46,8 @@ function DetailShareCard({ slug }: { slug: string }) {
   );
 }
 
-export function SiteDetailClient({ initialSite, categories, returnTo: fallback, settings, refreshInClient = true, categoryHref }: {
+export function SiteDetailClient({ related, initialSite, categories, returnTo: fallback, settings, refreshInClient = true, categoryHref }: {
+  related?: Discovery;
   initialSite: SiteDetail;
   categories: Category[];
   returnTo: string;
@@ -201,6 +203,7 @@ export function SiteDetailClient({ initialSite, categories, returnTo: fallback, 
             <DetailShareCard slug={slug} />
           </aside>
         </div>
+        {related && related.items.length > 0 && <Discover data={related} />}
         <SiteComments slug={site.slug} />
       </main>
       <PublicFooter siteName={settings.siteName} />

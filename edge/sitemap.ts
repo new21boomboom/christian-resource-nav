@@ -14,7 +14,7 @@ function pageEntries(path: string, date?: string) {
   return variants.map(({ url }) => `<url><loc>${url}</loc>${modified}${links}</url>`).join("\n");
 }
 
-export async function sitemapResponse(db: CatalogD1, method: string, dates?: Record<string, string>) {
+export async function sitemapResponse(db: CatalogD1, method: string, dates?: Record<string, string>, topics: string[] = []) {
   const headers = { "Content-Type": "application/xml; charset=utf-8" };
   if (method === "HEAD") return new Response(null, { headers });
 
@@ -28,7 +28,7 @@ export async function sitemapResponse(db: CatalogD1, method: string, dates?: Rec
     return path ? [path] : [];
   });
   // Encoded slugs and the fixed page paths contain no XML delimiter characters.
-  const paths = ["/", "/about", "/faith-statement", ...categoryPaths, ...sites.map(({ slug }) => `/sites/${encodeURIComponent(slug)}`)];
+  const paths = ["/", "/about", "/faith-statement", ...categoryPaths, ...topics, ...sites.map(({ slug }) => `/sites/${encodeURIComponent(slug)}`)];
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',

@@ -1,3 +1,5 @@
+import { Discover } from "@/components/discovery";
+import { PublicFooter } from "@/components/public-footer";
 import { SuggestPage } from "@/components/suggest-page";
 import { lazy, Suspense, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
@@ -86,13 +88,20 @@ function LocalizedPage({ page, snapshot, locale, analytics }: InitialPage) {
   }
   if (page.kind === "home") return <HomeClient settings={settings} categories={categories} tagGroups={tagGroups} initialResults={snapshot.results} staticCatalog
     categoryHref={(id) => categoryPagePath(id, locale)} />;
-  if (page.kind === "category") return <CategoryPage tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
+  if (page.kind === "topic") return <div className="detail-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
+    <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={0}
+      onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
+      categoryHref={(id) => categoryPagePath(id, locale)} />
+    <main><Discover data={page.guide} /></main>
+    <PublicFooter siteName={settings.siteName} />
+  </div>;
+  if (page.kind === "category") return <CategoryPage guides={page.guides} tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
     settings={settings} locale={locale} navigate={router.push} />;
   if (page.kind === "about") return <AboutContent settings={settings} />;
   if (page.kind === "submit") return <SuggestPage siteName={settings.siteName} />;
   if (page.kind === "faith-statement") return <FaithStatementContent siteName={settings.siteName} />;
   if (page.kind === "login") return <AdminAuthForm mode="login" siteName={settings.siteName} moderationOnly passwordChanged={search.get("passwordChanged") === "1"} />;
-  if (site && !error) return <SiteDetailClient initialSite={site} categories={categories} returnTo={returnTo} settings={settings} refreshInClient={false}
+  if (site && !error) return <SiteDetailClient related={page.kind === "detail" ? page.related : undefined} initialSite={site} categories={categories} returnTo={returnTo} settings={settings} refreshInClient={false}
     categoryHref={(id) => categories.some((category) => category.id === id) ? categoryPagePath(id, locale) : null} />;
   return <div className="detail-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={0}

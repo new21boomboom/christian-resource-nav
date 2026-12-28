@@ -30,7 +30,7 @@ const percent = new Intl.NumberFormat("zh-CN", { style: "percent", maximumFracti
 const time = new Intl.DateTimeFormat("zh-CN", { timeZone: "Asia/Shanghai", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const dayFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
 const palette = ["#207e69", "#5865b5", "#a45230", "#a1517c", "#467b9e", "#8b721c", "#6a5a86", "#568980", "#969c9b"];
-const pageLabels: Record<string, string> = { home:"首页", category:"分类页", detail:"详情页", about:"关于本站", "faith-statement":"信仰声明", submit:"投稿" };
+const pageLabels: Record<string, string> = { home:"首页", topic:"原创专题", category:"分类页", detail:"详情页", about:"关于本站", "faith-statement":"信仰声明", submit:"投稿" };
 const periodOptions = [["today","今日"],["yesterday","昨日"],["7","近 7 天"],["30","近 30 天"],["90","近 90 天"],["custom","自定义"]] as const;
 const metrics: [Metric, string, string][] = [
   ["uv", "访客数 UV", "每天按网络和浏览器特征估算，跨日显示日均值"],

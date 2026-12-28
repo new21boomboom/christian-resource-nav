@@ -1,3 +1,4 @@
+import { GuideLinks, type GuideLink } from "@/components/discovery";
 import { categoryOrders } from "./catalog-snapshot";
 import { ArrowUp, Filter, Info, Search, X } from "lucide-react";
 import { mainlandAccessLabels } from "@/lib/site-status";
@@ -10,7 +11,8 @@ import { localePath, type Locale } from "@/lib/i18n/locales";
 import { publicText } from "@/lib/i18n/messages";
 import type { Category, SiteCardData, SiteSettings, TagGroup } from "@/lib/types";
 
-export function CategoryPage({ tagGroups, category, categories, sites, settings, locale, navigate }: {
+export function CategoryPage({ guides, tagGroups, category, categories, sites, settings, locale, navigate }: {
+  guides?: GuideLink[];
   tagGroups: TagGroup[];
   category: Category;
   categories: Category[];
@@ -73,6 +75,7 @@ export function CategoryPage({ tagGroups, category, categories, sites, settings,
         </button>
       </div>
       <p>{t(category.description)}</p>
+      {guides?.length ? <div style={{ marginBottom: 18 }}><GuideLinks links={guides} /></div> : null}
       <dialog className="filter-drawer" id="mobile-filters" aria-labelledby="mobile-filters-title">
         <div className="filter-drawer-content">
           <header className="filter-mobile-title">

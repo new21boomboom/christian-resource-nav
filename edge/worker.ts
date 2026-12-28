@@ -10,6 +10,7 @@ import { sitemapResponse } from "./sitemap";
 
 type Env = CatalogEnv & {
   sitemapDates?: () => Promise<Record<string, string>>;
+  topicPaths?: string[];
   renderDetail?: (slug: string, locale: Locale, head: boolean) => Promise<string | null>;
 };
 
@@ -24,7 +25,7 @@ async function fetchApp(request: Request, env: Env) {
   const { method } = request;
   const read = method === "GET" || method === "HEAD";
 
-  if (read && path === "/sitemap.xml") return sitemapResponse(env.DB, method, method === "GET" ? await env.sitemapDates?.() : undefined);
+  if (read && path === "/sitemap.xml") return sitemapResponse(env.DB, method, method === "GET" ? await env.sitemapDates?.() : undefined, env.topicPaths);
 
   if (localized.path.startsWith("/sites/") && read) {
     const match = /^\/sites\/([^/]+)\/?$/.exec(localized.path);

@@ -701,3 +701,24 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
   .suggest-card .comment-captcha label { flex-basis: 100%; max-width: none; }
   .suggest-card .comment-form > button[type="submit"] { width: 100%; }
 }
+
+.discovery-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 24px; }
+.discovery-list a { display:flex; gap:14px; align-items:center; padding:14px 10px; border-radius:14px; overflow-wrap:anywhere; }
+.discovery-list a:hover, .discovery-list a:focus-visible { background:#eff9f6; color:#096b76; }
+.discovery-logo { width:42px; height:42px; }
+.discovery-list span { display:block; font-size:14px; line-height:1.65; color:#516275; margin-top:4px; }
+.discovery small { display:block; color:#167064; margin-top:6px; font-size:13px; }
+.discovery small[data-partial=true] { color:#935817; }
+.discovery nav { border-top:1px solid var(--line); padding-top:18px; margin-top:18px; }
+.guide { max-width:860px; margin-inline:auto; }
+.guide h1 { margin:10px 0 16px; font-size:clamp(24px,4vw,34px); line-height:1.35; }
+.guide p { line-height:1.9; margin:18px 0; }
+.guide .discovery-list { grid-template-columns:1fr; }
+.guide .discovery-list a { border-top:1px solid var(--line); border-radius:0; }
+.guide .discovery-list span { font-size:16px; }
+@media(max-width:900px) {
+  .guide { margin-inline:16px; }
+  .discovery-list { grid-template-columns:minmax(0,1fr); gap:0; }
+  .discovery-list a { padding-inline:0; align-items:flex-start; gap:12px; }
+  .discovery-logo { width:36px; height:36px; }
+}
