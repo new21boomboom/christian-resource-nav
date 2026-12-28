@@ -6,9 +6,9 @@ export const guides = [
     path: "/topics/bible-in-china", category: 1,
     title: ["中国大陆可直连的在线圣经", "中國大陸可直連的線上聖經", "Reading the Bible online in mainland China"],
     intro: [
-      "想在中国大陆用手机或电脑读圣经，可以从下面的网页入口开始。读整章，先选熟悉的中文译本；查考一节经文，可以对照不同译本，或沿着串珠读相关经文。我们按大陆网络的访问情况分组，优先列出可直连的网站。",
-      "想在中國大陸用手機或電腦讀聖經，可以從下面的網頁入口開始。讀整章，先選熟悉的中文譯本；查考一節經文，可以對照不同譯本，或沿著串珠讀相關經文。我們按大陸網路的連線情況分組，優先列出可直連的網站。",
-      "These sites let you read or listen to Scripture in a browser in mainland China. Start with a familiar translation for a full chapter, or compare versions and follow cross-references to study a verse. Sites with direct access appear first."
+      "常用的读经网站打不开？先试试下面标为「可直连」的网站。用手机或电脑打开网页就能读圣经，不用装 App。",
+      "常用的讀經網站打不開？先試試下方標為「可直連」的網站。用手機或電腦打開網頁就能讀聖經，不用安裝 App。",
+      "If your usual Bible site won’t load in mainland China, try the sites under “Direct” first. You can read right in your browser without installing an app."
     ],
     tip: [
       "「部分直连」表示不同地区或运营商的访问情况可能不同。本站探测的是网站入口，具体章节、音频和 App 的可用性可能有差异。建议收藏两个常用入口，方便随时切换。",
@@ -46,9 +46,9 @@ export const guides = [
     path: "/topics/chinese-bible-apps", category: 5,
     title: ["中文圣经 App 怎么选？", "中文聖經 App 怎麼選？", "Choosing a Chinese Bible app"],
     intro: [
-      "与其按功能数量挑选，不如拿一段熟悉的经文试三件事：找到常用译本、听完一章、第二天接着读。哪一步最费力，往往就决定了哪个 App 更适合你。",
-      "與其按功能數量挑選，不如拿一段熟悉的經文試三件事：找到常用譯本、聽完一章、第二天接著讀。哪一步最費力，往往就決定了哪個 App 更適合你。",
-      "Take a familiar passage and try three tasks: find your preferred translation, listen to a chapter and resume the next day. Choose the app that makes the task you repeat most often easiest."
+      "上下班路上听圣经，可以用微读圣经。查经时常要对照译本、查原文，试试精读圣经。要是每天不知道该读哪一段，YouVersion 里有现成的读经计划。",
+      "上下班路上聽聖經，可以用微讀聖經。查經時常要對照譯本、查原文，試試精讀聖經。要是每天不知道該讀哪一段，YouVersion 裡有現成的讀經計畫。",
+      "Try WeDevote Bible for listening on your commute or Jingdu Bible for comparing translations and looking up Hebrew and Greek words. If you’re unsure what to read each day, YouVersion has reading plans."
     ],
     tip: [
       "出门前打开飞行模式再试一次。经文、音频和注释可能需要分别下载，能离线读文字不等于能离线听。",
@@ -68,9 +68,9 @@ export const guides = [
     path: "/topics/free-theology-courses", category: 2,
     title: ["免费中文神学课程：从哪里开始？","免費中文神學課程：從哪裡開始？","Free theology courses in Chinese: where to start"],
     intro: [
-      "第一次学神学，可以从一个问题开始：我们为什么相信圣经？喜欢听课，先听一段中文解经录音；想按顺序学习，跟着课程表读；如果要带小组，可以先看看讲义里的讨论题。",
-      "第一次學神學，可以從一個問題開始：我們為什麼相信聖經？喜歡聽課，先聽一段中文解經錄音；想按順序學習，跟著課程表讀；如果要帶小組，可以先看看講義裡的討論題。",
-      "Start with one question: Why trust the Bible? Try a recorded Bible commentary in Chinese, follow a structured course if you prefer a syllabus, or use a lesson outline to prepare a group discussion."
+      "想系统学神学，可以从良友圣经学院的「启航课程」开始。读经时碰到难懂的地方，就到「道声」找出那一章，听听老师怎么讲。",
+      "想有系統地學神學，可以從良友聖經學院的「啟航課程」開始。讀經時碰到難懂的地方，就到「道聲」找出那一章，聽聽老師怎麼講。",
+      "For a structured introduction to theology in Chinese, start with Liangyou Theological Seminary’s 启航课程. If you’re stuck on a particular Bible chapter, look it up on Dao Voices and listen to the commentary."
     ],
     tip: [
       "第一周只选一课，第二周试着不用笔记讲给别人听。这里的免费指学习内容，不代表学分、证书或学位免费，报名时请核对课程要求。",
