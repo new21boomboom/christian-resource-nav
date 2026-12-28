@@ -165,7 +165,6 @@ async function publishAll(catalogOnly) {
         "", "Mainland access labels describe network availability at the time of testing, not endorsements or guarantees."];
       const outputRoot = resolve(dir, "pages");
 
-      const times = new Map(db.prepare("SELECT slug, availability_checked_at FROM sites").all().map(row => [row.slug, row.availability_checked_at]));
       for (const locale of locales) {
         const sites = new Map();
         const translated = locale === defaultLocale ? undefined : locale;
@@ -203,7 +202,7 @@ async function publishAll(catalogOnly) {
           await writePublished(resolve(outputRoot, path.slice(1) + ".html"), categoryPublished);
         }
 
-        const { topics, related } = editorial(sites, locale, times);
+        const { topics, related } = editorial(sites, locale);
         const detail = pageAssets(await readFile(resolve("web", "_detail", segment, "fallback.html"), "utf8"));
         if (!detail.script || !detail.styles.length) throw Error("Missing guide assets");
         const guideSnapshot = { settings, categories, tagGroups: [], results: { ...snapshot.results, sites: [], total: 0 } };

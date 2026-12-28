@@ -7,7 +7,7 @@ import { ResourceLogo } from "./resource-logo";
 
 export type GuideLink = { path: string; title: string };
 export type Discovery = {
-  items: { slug: string; name: string; logoPath?: string | null; note: string; partial?: boolean; time?: string;
+  items: { slug: string; name: string; logoPath?: string | null; note: string; partial?: boolean;
     access?: SiteCardData["mainlandAccessStatus"]; pending?: SiteCardData["mainlandPending"] }[];
   links: GuideLink[];
 };
@@ -71,7 +71,6 @@ function GuideArticle({ guide }: { guide: Guide }) {
             <ResourceLogo className="discovery-logo" name={item.name} path={item.logoPath} />
             <div className="guide-entry-title">
               <strong>{item.name}</strong>
-              {item.time && <time dateTime={item.time.replace(" ", "T") + "+08:00"}>{item.time}</time>}
               {item.access ? <span data-access={item.pending ? "UNTESTED" : item.access}>
                 {t(pendingAccessLabel(item.pending) ?? mainlandAccessLabels[item.access])}
               </span> : note && <span>{purpose}</span>}

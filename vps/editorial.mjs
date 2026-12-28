@@ -6,9 +6,9 @@ export const guides = [
     path: "/topics/bible-in-china", category: 1,
     title: ["中国大陆可直连的在线圣经", "中國大陸可直連的線上聖經", "Reading the Bible online in mainland China"],
     intro: [
-      "小组读经前，先让大家用手机打开同一章，核对译本和节号。只想跟读，选按书卷翻页的入口；需要讨论措辞，再打开第二个译本。下面按本站记录分组，时间为北京时间，实际访问因网络而异。",
-      "小組讀經前，先讓大家用手機開啟同一章，核對譯本和節號。只想跟讀，選按書卷翻頁的入口；需要討論措辭，再開啟第二個譯本。以下按本站紀錄分組，時間為北京時間，實際連線因網路而異。",
-      "Before a group reading, ask everyone to open the same chapter on their phones and check the translation and verse numbers. Start with a book index; add a parallel text when wording matters. Access labels refer to the main entry we monitor, not every language or audio link. Times are Beijing time."
+      "小组读经前，先让大家用手机打开同一章，核对译本和节号。只想跟读，选按书卷翻页的入口；需要讨论措辞，再打开第二个译本。下面按本站记录分组，实际访问因网络而异。",
+      "小組讀經前，先讓大家用手機開啟同一章，核對譯本和節號。只想跟讀，選按書卷翻頁的入口；需要討論措辭，再開啟第二個譯本。以下按本站紀錄分組，實際連線因網路而異。",
+      "Before a group reading, ask everyone to open the same chapter on their phones and check the translation and verse numbers. Start with a book index; add a parallel text when wording matters. Access labels refer to the main entry we monitor, not every language or audio link."
     ],
     tip: [
       "建议收藏两个不同网站的文字版入口。页面能打开不代表音频也能播放，聚会前最好用现场网络试读一章。",
@@ -72,7 +72,7 @@ export const guides = [
 const tagged = (site, id) => site.tags.some(tag => tag.id === id);
 const card = site => ({ slug: site.slug, name: resourceName(site), logoPath: site.logoPath, note: site.shortDescription });
 
-export function editorial(sites, locale, times) {
+export function editorial(sites, locale) {
   const i = locales.indexOf(locale);
   const links = guides.map(g => ({ path: g.path, title: g.title[i], category: g.category }));
   const topics = guides.map((g, index) => {
@@ -89,8 +89,6 @@ export function editorial(sites, locale, times) {
         const status = site.mainlandAccessStatus;
         if (!["ACCESSIBLE", "PARTIAL"].includes(status)) continue;
         item.partial = status === "PARTIAL";
-        const time = Date.parse(times.get(slug));
-        if (Number.isFinite(time)) item.time = new Date(time + 8 * 3600000).toISOString().slice(0, 16).replace("T", " ");
       }
       items.push(item);
     }

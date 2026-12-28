@@ -12,11 +12,11 @@ test("guides use visible resources, current access and free course tags", () => 
   add("bible-gateway", "INACCESSIBLE", 3);
   add("thirdmill", "ACCESSIBLE", 22, 2);
   add("bible-study-fellowship", "UNTESTED", 20, 2);
-  const { topics, related } = editorial(sites, "en", new Map());
+  const { topics, related } = editorial(sites, "en");
   expect(topics[0].items.map((s: { slug: string }) => s.slug)).toEqual(["god66-bible", "only-bible"]);
   add("jingdu-bible", "PARTIAL", 1, 5);
-  expect(editorial(sites, "zh-Hans", new Map()).topics[1].items).toMatchObject([{ slug: "jingdu-bible", access: "PARTIAL" }]);
+  expect(editorial(sites, "zh-Hans").topics[1].items).toMatchObject([{ slug: "jingdu-bible", access: "PARTIAL" }]);
   expect(topics[2].items.map((s: { slug: string }) => s.slug)).toEqual(["bible-study-fellowship"]);
   expect(related["only-bible"].items.map((s: { slug: string }) => s.slug)).toEqual(["bible-gateway", "god66-bible"]);
-  expect(editorial(sites, "zh-Hans", new Map()).related["only-bible"].items[0].slug).toBe("god66-bible");
+  expect(editorial(sites, "zh-Hans").related["only-bible"].items[0].slug).toBe("god66-bible");
 });
