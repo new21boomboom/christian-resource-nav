@@ -95,7 +95,7 @@ function LocalizedPage({ page, snapshot, locale, analytics }: InitialPage) {
     <main><Discover data={page.guide} /></main>
     <PublicFooter siteName={settings.siteName} />
   </div>;
-  if (page.kind === "category") return <CategoryPage guides={page.guides} tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
+  if (page.kind === "category") return <CategoryPage tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
     settings={settings} locale={locale} navigate={router.push} />;
   if (page.kind === "about") return <AboutContent settings={settings} />;
   if (page.kind === "submit") return <SuggestPage siteName={settings.siteName} />;

@@ -194,12 +194,11 @@ async function publishAll(catalogOnly) {
             categorySites.push(...(await listSiteCards({ ...list, categoryId: category.id, categorySnapshot: true, pageSize: 100, page })).items);
           }
           for (const site of categorySites) sites.set(site.slug, site);
-          const links = guides.filter(g => g.category === category.id).map(g => ({ path: g.path, title: g.title[locales.indexOf(locale)] }));
           const categoryHtmlSource = await readFile(resolve("web", path.slice(1) + ".html"), "utf8");
           const categoryAssets = pageAssets(categoryHtmlSource);
           const categorySource = { settings, categories, tagGroups, results: { requestKey: "", sites: categorySites, total: categorySites.length, page: 1, error: "" } };
-          const categoryHtml = renderPage({ locale, snapshot: categorySource, analytics: true, page: { kind: "category", category, guides: links, sites: categorySites } }, categoryAssets.script, categoryAssets.styles, { preload: categoryAssets.preload, home: categoryAssets.style, category: categoryAssets.style, script: categoryAssets.inlineScript });
-          const categoryTemplate = catalogTemplate(categoryHtml, { locale, snapshot: categorySource, page: { kind: "category", category, guides: links, sites: categorySites } }, categorySites, renderCard);
+          const categoryHtml = renderPage({ locale, snapshot: categorySource, analytics: true, page: { kind: "category", category, sites: categorySites } }, categoryAssets.script, categoryAssets.styles, { preload: categoryAssets.preload, home: categoryAssets.style, category: categoryAssets.style, script: categoryAssets.inlineScript });
+          const categoryTemplate = catalogTemplate(categoryHtml, { locale, snapshot: categorySource, page: { kind: "category", category, sites: categorySites } }, categorySites, renderCard);
           const categoryPublished = snapshotHtml(categoryTemplate, categorySites);
           await writePublished(resolve(outputRoot, path.slice(1) + ".html"), categoryPublished);
         }
