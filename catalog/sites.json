@@ -8728,11 +8728,11 @@
     "slug": "world-vision",
     "nameZh": "世界宣明会",
     "nameOriginal": "World Vision",
-    "url": "https://www.worldvision.org.tw/",
+    "url": "https://www.worldvision.org.hk/",
     "shortDescription": "国际基督教人道组织，开展儿童助养、社区发展与紧急救援。",
-    "description": "世界宣明会与儿童、家庭及当地社区合作，开展儿童助养、社区发展和灾害救援。中文入口为台湾世界展望会，亦可访问[香港世界宣明会](https://www.worldvision.org.hk/)；英文入口为美国世界宣明会。",
+    "description": "世界宣明会与儿童、家庭及当地社区合作，开展儿童助养、社区发展和灾害救援。也可访问[台湾世界展望会官网](https://www.worldvision.org.tw/)，了解台湾的事工与服务。",
     "logoPath": "/site-logos/world-vision-b8beb394337d.webp",
-    "imagePath": "/site-images/world-vision-b0d01532c76e.webp",
+    "imagePath": "/site-images/world-vision-hk-56f23e0a513a.webp",
     "categoryId": 3,
     "extraCategoryIds": [],
     "tagIds": [
@@ -8752,7 +8752,7 @@
     "published": true,
     "position": 74,
     "createdAt": "2026-12-28 01:23:50",
-    "updatedAt": "2026-12-28 01:23:50",
+    "updatedAt": "2026-12-28 01:35:27",
     "imagePathsEn": [
       "/site-images/world-vision-en-e405af5a5987.webp"
     ],
