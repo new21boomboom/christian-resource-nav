@@ -1,3 +1,4 @@
+import { BookOpen, ChevronRight, Lightbulb } from "lucide-react";
 import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { localePath } from "@/lib/i18n/locales";
 import { ResourceLogo } from "./resource-logo";
@@ -9,7 +10,7 @@ export type Discovery = {
 };
 export type Guide = Discovery & GuideLink & { intro: string; tip: string };
 
-export function GuideLinks({ links }: { links: GuideLink[] }) {
+function GuideLinks({ links }: { links: GuideLink[] }) {
   const locale = useLocale();
   if (!links.length) return null;
   return <nav style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "8px 20px", fontSize: 14, lineHeight: 1.7 }}>
@@ -25,22 +26,64 @@ function guideLabel(locale: string) {
 
 export function Discover({ data }: { data: Discovery | Guide }) {
   const locale = useLocale();
-  const t = usePublicText();
-  const guide = "intro" in data ? data : null;
-  return <section className={"site-comments discovery" + (guide ? " guide" : "")}>
-    {guide ? <><small>{guideLabel(locale)}</small><h1>{guide.title}</h1><p>{guide.intro}</p></>
-      : <h2>{locale === "en" ? "Related resources" : locale === "zh-Hant" ? "相關推薦" : "相关推荐"}</h2>}
+  if ("intro" in data) return <GuideArticle guide={data} />;
+  return <section className="site-comments discovery">
+    <h2>{locale === "en" ? "Related resources" : locale === "zh-Hant" ? "相關推薦" : "相关推荐"}</h2>
     <div className="discovery-list">
       {data.items.map(item => <a key={item.slug} href={localePath("/sites/" + encodeURIComponent(item.slug), locale)}>
         <ResourceLogo className="discovery-logo" name={item.name} path={item.logoPath} />
-        <div><strong>{item.name}</strong>
-          {item.partial !== undefined && <small data-partial={item.partial}>{t(item.partial ? "部分直连" : "可直连")} {item.time}</small>}
-          <span>{item.note}</span>
-        </div>
+        <div><strong>{item.name}</strong><span>{item.note}</span></div>
       </a>)}
-      {!data.items.length && <span>{locale === "en" ? "No matching resources right now." : locale === "zh-Hant" ? "暫無符合條件的資源" : "暂无符合条件的资源"}</span>}
     </div>
-    {guide && <p>{guide.tip}</p>}
     <GuideLinks links={data.links} />
   </section>;
+}
+
+function GuideArticle({ guide }: { guide: Guide }) {
+  const locale = useLocale();
+  const t = usePublicText();
+  const en = locale === "en";
+  const traditional = locale === "zh-Hant";
+  const count = guide.items.length;
+  const groups = guide.items[0]?.partial === undefined ? [undefined] : [false, true];
+  return <article className="site-comments guide">
+    <header>
+      <div className="guide-meta">
+        <BookOpen size={18} aria-hidden="true" />{guideLabel(locale)}
+        <span>{count} {en ? count === 1 ? "resource" : "resources" : traditional ? "個資源" : "个资源"}</span>
+      </div>
+      <h1>{guide.title}</h1>
+      <p>{guide.intro}</p>
+    </header>
+    {groups.map(partial => {
+      const items = guide.items.filter(item => item.partial === partial);
+      if (!items.length) return null;
+      return <div className="guide-group" key={String(partial)}>
+        {partial !== undefined && <h2 data-partial={partial}>
+          {t(partial ? "部分直连" : "可直连")} <span>{items.length}</span>
+        </h2>}
+        {items.map(item => {
+          const [purpose, note] = item.note.split(en ? " · " : "｜", 2);
+          return <a className="guide-entry" key={item.slug} href={localePath("/sites/" + encodeURIComponent(item.slug), locale)}>
+            <ResourceLogo className="discovery-logo" name={item.name} path={item.logoPath} />
+            <div className="guide-entry-title">
+              <strong>{item.name}</strong>
+              {item.time && <time dateTime={item.time.replace(" ", "T") + "+08:00"}>{item.time}</time>}
+              {note && <span>{purpose}</span>}
+            </div>
+            <p>{note || item.note}</p>
+            <ChevronRight size={17} aria-hidden="true" />
+          </a>;
+        })}
+      </div>;
+    })}
+    {!count && <p>{en ? "No matching resources right now." : traditional ? "暫無符合條件的資源" : "暂无符合条件的资源"}</p>}
+    <aside><Lightbulb size={20} aria-hidden="true" /><p>{guide.tip}</p></aside>
+    <nav>
+      <h2>{en ? "More guides" : traditional ? "延伸閱讀" : "延伸阅读"}</h2>
+      {guide.links.map(link => <a key={link.path} href={localePath(link.path, locale)}>
+        {link.title}<ChevronRight size={16} aria-hidden="true" />
+      </a>)}
+    </nav>
+  </article>;
 }
