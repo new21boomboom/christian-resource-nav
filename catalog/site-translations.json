@@ -3430,5 +3430,17 @@
       "shortDescription": "A Hong Kong-based Christian relief and development organization working with partners overseas.",
       "description": "Cedar Fund collaborates with local partners on emergency relief, recovery, and community development. Its website describes projects and the Christian mission behind its work."
     }
+  },
+  "cbmc-international": {
+    "zh-Hant": {
+      "name": "CBMC 國際",
+      "shortDescription": "面向工商界和專業人士的職場事工，提供每週靈修和門徒訓練材料。",
+      "description": "CBMC 國際連繫各地的基督徒企業家和專業人士。讀者可以在《星期一甘露》（Monday Manna）中閱讀從聖經角度探討職場問題的短文，也可以查找門徒訓練材料、電子書和各地區的聯絡方式。"
+    },
+    "en": {
+      "name": "CBMC International",
+      "shortDescription": "Weekly workplace devotionals and discipleship resources for business and professional leaders.",
+      "description": "CBMC International connects Christian business and professional leaders around the world. Read Monday Manna for biblical reflections on everyday decisions at work, explore discipleship materials and ebooks, or find a regional contact."
+    }
   }
 }

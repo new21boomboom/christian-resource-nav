@@ -9027,5 +9027,40 @@
       "/site-images/cedar-fund-en-f6f177798668.webp"
     ],
     "urlEn": "https://www.cedarfund.org/en/homepage/about-cedar/"
+  },
+  {
+    "id": 294,
+    "slug": "cbmc-international",
+    "nameZh": "CBMC 国际",
+    "nameOriginal": "CBMC International",
+    "url": "https://www.cbmcint.com/zh-CN/",
+    "shortDescription": "面向工商界和专业人士的职场事工，提供每周灵修和门徒训练材料。",
+    "description": "CBMC 国际连接各地的基督徒企业家和专业人士。读者可以在《星期一甘露》（Monday Manna）中阅读从圣经角度探讨职场问题的短文，也可以查找门徒训练材料、电子书和各地区的联络方式。",
+    "logoPath": "/site-logos/cbmc-international-121306d5eae3.webp",
+    "imagePath": "/site-images/cbmc-international-f2ad7501e09d.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      11,
+      12,
+      16,
+      17
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 83,
+    "createdAt": "2026-12-28 01:54:19",
+    "updatedAt": "2026-12-28 01:54:19",
+    "imagePathsEn": [
+      "/site-images/cbmc-international-en-124f961057f3.webp"
+    ],
+    "urlEn": "https://www.cbmcint.com/"
   }
 ]
