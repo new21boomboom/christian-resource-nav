@@ -166,6 +166,7 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
             </section>}
           </article>
           <aside className="detail-sidebar" aria-label={t("资源信息")}>
+            <DetailShareCard slug={slug} />
             <section className="detail-side-card" aria-labelledby="detail-tags-heading">
               <h2 id="detail-tags-heading" className="detail-side-card-title">
                 <Tags size={18} aria-hidden="true" />{t("分类与标签")}</h2>
@@ -200,7 +201,6 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
                 </div>
               </dl>
             </section>
-            <DetailShareCard slug={slug} />
           </aside>
         </div>
         {related && related.items.length > 0 && <Discover data={related} />}
