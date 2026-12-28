@@ -3442,5 +3442,17 @@
       "shortDescription": "Weekly workplace devotionals and discipleship resources for business and professional leaders.",
       "description": "CBMC International connects Christian business and professional leaders around the world. Read Monday Manna for biblical reflections on everyday decisions at work, explore discipleship materials and ebooks, or find a regional contact."
     }
+  },
+  "ccra": {
+    "zh-Hant": {
+      "name": "中華基督教救助協會",
+      "shortDescription": "台灣基督教公益機構，提供食物援助、兒童陪讀、家庭急難救助和災害救援。",
+      "description": "中華基督教救助協會（CCRA）透過台灣各地的教會和社區服務家庭。官網介紹 1919 食物銀行、陪讀計畫、急難家庭與重災救助等服務，也可查閱各地的服務故事和財務報告。"
+    },
+    "en": {
+      "name": "Chinese Christian Relief Association",
+      "shortDescription": "A Christian charity in Taiwan providing food assistance, tutoring, emergency aid and disaster relief.",
+      "description": "The Chinese Christian Relief Association (CCRA) works with local churches in Taiwan to support families in need. Its English website introduces the 1919 Food Bank, tutoring for children, emergency assistance and disaster relief."
+    }
   }
 }

@@ -9062,5 +9062,40 @@
       "/site-images/cbmc-international-en-124f961057f3.webp"
     ],
     "urlEn": "https://www.cbmcint.com/"
+  },
+  {
+    "id": 295,
+    "slug": "ccra",
+    "nameZh": "中华基督教救助协会",
+    "nameOriginal": "Chinese Christian Relief Association",
+    "url": "https://www.ccra.org.tw/",
+    "shortDescription": "台湾基督教公益机构，提供食物援助、儿童陪读、家庭急难救助和灾害救援。",
+    "description": "中华基督教救助协会（CCRA）通过台湾各地的教会和社区服务家庭。官网介绍 1919 食物银行、陪读计划、急难家庭与重灾救助等服务，也可查阅各地的服务故事和财务报告。",
+    "logoPath": "/site-logos/ccra-6e491f4ea7a4.webp",
+    "imagePath": "/site-images/ccra-849076fd9227.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      7,
+      12,
+      16,
+      17
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 84,
+    "createdAt": "2026-12-28 02:23:23",
+    "updatedAt": "2026-12-28 02:23:23",
+    "imagePathsEn": [
+      "/site-images/ccra-en-eb307ed7c0bf.webp"
+    ],
+    "urlEn": "https://1919.org.tw/2021/e-ccra/index.html"
   }
 ]
