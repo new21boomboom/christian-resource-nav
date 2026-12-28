@@ -13,12 +13,13 @@ test("guides use visible resources, current access and Chinese course eligibilit
   add("liangyou-theological-seminary", "ACCESSIBLE", 22, 2);
   sites.get("liangyou-theological-seminary").tags.push({ id: 1 });
   add("svca-sunday-school", "UNTESTED", 1, 2);
+  add("dao-voices", "UNTESTED", 1, 2);
   add("9marks-core-seminars", "ACCESSIBLE", 3, 2);
   const { topics, related } = editorial(sites, "en");
   expect(topics[0].items.map((s: { slug: string }) => s.slug)).toEqual(["god66-bible", "only-bible"]);
   add("jingdu-bible", "PARTIAL", 1, 5);
   expect(editorial(sites, "zh-Hans").topics[1].items).toMatchObject([{ slug: "jingdu-bible", note: "对照译本，再用原文词典查一个反复出现的词。" }]);
-  expect(topics[2].items.map((s: { slug: string }) => s.slug)).toEqual(["svca-sunday-school"]);
+  expect(topics[2].items.map((s: { slug: string }) => s.slug)).toEqual(["dao-voices"]);
   expect(related["only-bible"].items.map((s: { slug: string }) => s.slug)).toEqual(["bible-gateway", "god66-bible"]);
   expect(editorial(sites, "zh-Hans").related["only-bible"].items[0].slug).toBe("god66-bible");
 });

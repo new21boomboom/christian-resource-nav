@@ -51,9 +51,9 @@ export const guides = [
     path: "/topics/free-theology-courses", category: 2,
     title: ["免费中文神学课程：从哪里开始？","免費中文神學課程：從哪裡開始？","Free theology courses in Chinese: where to start"],
     intro: [
-      "第一次学神学，可以从一个问题开始：我们为什么相信圣经？喜欢听课，先听一堂中文主日学；想按顺序学习，跟着课程表读；如果要带小组，可以先看看讲义里的讨论题。",
-      "第一次學神學，可以從一個問題開始：我們為什麼相信聖經？喜歡聽課，先聽一堂中文主日學；想按順序學習，跟著課程表讀；如果要帶小組，可以先看看講義裡的討論題。",
-      "Start with one question: Why trust the Bible? Try a recorded Sunday school class in Chinese, follow a structured course if you prefer a syllabus, or use a lesson outline to prepare a group discussion."
+      "第一次学神学，可以从一个问题开始：我们为什么相信圣经？喜欢听课，先听一段中文解经录音；想按顺序学习，跟着课程表读；如果要带小组，可以先看看讲义里的讨论题。",
+      "第一次學神學，可以從一個問題開始：我們為什麼相信聖經？喜歡聽課，先聽一段中文解經錄音；想按順序學習，跟著課程表讀；如果要帶小組，可以先看看講義裡的討論題。",
+      "Start with one question: Why trust the Bible? Try a recorded Bible commentary in Chinese, follow a structured course if you prefer a syllabus, or use a lesson outline to prepare a group discussion."
     ],
     tip: [
       "第一周只选一课，第二周试着不用笔记讲给别人听。这里的免费指学习内容，不代表学分、证书或学位免费，报名时请核对课程要求。",
@@ -63,7 +63,6 @@ export const guides = [
     picks: {
       "bible-project": ["动画导读｜先看一卷书的概览动画，记下全书的分段，再读第一章，找出贯穿全卷的主题。","動畫導讀｜先看一卷書的概覽動畫，記下全書的分段，再讀第一章，找出貫穿全卷的主題。","Animated overview · Watch a book overview, sketch its structure and look for its main theme in the opening chapter."],
       "dao-voices": ["逐章研经｜在「读经」里选一卷书，先读一章，再听对应的解经录音。遇到难懂的经节，再到「研经」里查考。","逐章研經｜在「讀經」裡選一卷書，先讀一章，再聽對應的解經錄音。遇到難懂的經節，再到「研經」裡查考。","Chapter study · Choose a book under 读经. Read a chapter before listening to the commentary, then explore difficult passages under 研经."],
-      "svca-sunday-school": ["教义入门｜在主日学目录找《基要真理》，从第一课《圣经论》开始。可以边听录音，边对照讲义里的经文。","教義入門｜在主日學目錄找《基要真理》，從第一課《聖經論》開始。可以邊聽錄音，邊對照講義裡的經文。","Foundations · Find 基要真理 in the Sunday school archive. Start with 聖經論 and follow the Scripture references in the outline as you listen."],
       "liangyou-theological-seminary": ["系统学习｜初学者可从「启航课程」开始。先看课程表，选一科按次序收听，每课记下一个想继续查考的问题。","系統學習｜初學者可從「啟航課程」開始。先看課程表，選一科按次序收聽，每課記下一個想繼續查考的問題。","Structured study · Start with the introductory 啟航課程 track. Pick one subject, listen in sequence and note a question after each lesson."],
       "9marks-core-seminars": ["小组学习｜打开「系统神学」，从第一讲《我们为什么要学习神学》开始。小组讨论时，试着用生活中的例子回答这个问题。","小組學習｜打開「系統神學」，從第一講《我們為什麼要學習神學》開始。小組討論時，試著用生活中的例子回答這個問題。","Group study · Open 系统神学 and read the first lesson on why we study theology. Ask each person for one example from daily life."],
       "shepherds-global-classroom": ["带领训练｜选一课中文门徒训练教材，预备两个能让组员开口的问题。","帶領訓練｜選一課中文門徒訓練教材，預備兩個能讓組員開口的問題。","Leading others · Use a Chinese discipleship lesson to prepare two open questions for your group."]
