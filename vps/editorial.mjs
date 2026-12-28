@@ -51,9 +51,9 @@ export const guides = [
     path: "/topics/free-theology-courses", category: 2,
     title: ["免费中文神学课程：从哪里开始？","免費中文神學課程：從哪裡開始？","Free theology courses in Chinese: where to start"],
     intro: [
-      "第一次自学，可以先写下一个想弄明白的问题，例如「福音书为什么从不同的地方讲起？」带着它听一课，记下老师引用的经文，再回到整章核对。以下区分教义入门、系统学习、带领训练与小组研经。",
-      "第一次自學，可以先寫下一個想弄明白的問題，例如「福音書為什麼從不同的地方講起？」帶著它聽一課，記下老師引用的經文，再回到整章核對。以下區分教義入門、系統學習、帶領訓練與小組研經。",
-      "Start with one question, such as why the Gospels begin at different points. Take it into a lesson, note the passages cited and read each chapter in context. These options range from introductory doctrine to guided group study."
+      "第一次学神学，可以从一个问题开始：我们为什么相信圣经？喜欢听课，先听一堂中文主日学；想按顺序学习，跟着课程表读；如果要带小组，可以先看看讲义里的讨论题。",
+      "第一次學神學，可以從一個問題開始：我們為什麼相信聖經？喜歡聽課，先聽一堂中文主日學；想按順序學習，跟著課程表讀；如果要帶小組，可以先看看講義裡的討論題。",
+      "Start with one question: Why trust the Bible? Try a recorded Sunday school class in Chinese, follow a structured course if you prefer a syllabus, or use a lesson outline to prepare a group discussion."
     ],
     tip: [
       "第一周只选一课，第二周试着不用笔记讲给别人听。这里的免费指学习内容，不代表学分、证书或学位免费，报名时请核对课程要求。",
@@ -61,10 +61,12 @@ export const guides = [
       "Choose one lesson for week one. In week two, explain it to someone without notes. Free learning materials do not imply free credits, certificates or degrees. Check enrolment terms separately."
     ],
     picks: {
-      "christian-leaders-christian-foundations": ["教义入门｜按自己的进度学习基础教义，每课用自己的话解释一个术语。","教義入門｜按自己的進度學習基礎教義，每課用自己的話解釋一個術語。","Foundations · Study basic doctrine at your own pace and define one term per lesson."],
-      "thirdmill": ["系统学习｜想了解一卷书，先选旧约或新约课程；想梳理一个教义，再看系统神学。","系統學習｜想了解一卷書，先選舊約或新約課程；想梳理一個教義，再看系統神學。","Structured study · Choose Old or New Testament for a book, systematic theology for a doctrine."],
-      "shepherds-global-classroom": ["带领训练｜选一课中文门徒训练教材，预备两个能让组员开口的问题。","帶領訓練｜選一課中文門徒訓練教材，預備兩個能讓組員開口的問題。","Leading others · Use a Chinese discipleship lesson to prepare two open questions for your group."],
-      "bible-study-fellowship": ["小组研经｜如果需要同伴，先独立观察经文，再参加讨论。这是逐段研经，不是系统神学课。","小組研經｜如果需要同伴，先獨立觀察經文，再參加討論。這是逐段研經，不是系統神學課。","Group study · Observe the passage independently before discussion. This is Bible study rather than a systematic theology course."]
+      "bible-project": ["动画导读｜先看一卷书的概览动画，记下全书的分段，再读第一章，找出贯穿全卷的主题。","動畫導讀｜先看一卷書的概覽動畫，記下全書的分段，再讀第一章，找出貫穿全卷的主題。","Animated overview · Watch a book overview, sketch its structure and look for its main theme in the opening chapter."],
+      "dao-voices": ["逐章研经｜在「读经」里选一卷书，先读一章，再听对应的解经录音。遇到难懂的经节，再到「研经」里查考。","逐章研經｜在「讀經」裡選一卷書，先讀一章，再聽對應的解經錄音。遇到難懂的經節，再到「研經」裡查考。","Chapter study · Choose a book under 读经. Read a chapter before listening to the commentary, then explore difficult passages under 研经."],
+      "svca-sunday-school": ["教义入门｜在主日学目录找《基要真理》，从第一课《圣经论》开始。可以边听录音，边对照讲义里的经文。","教義入門｜在主日學目錄找《基要真理》，從第一課《聖經論》開始。可以邊聽錄音，邊對照講義裡的經文。","Foundations · Find 基要真理 in the Sunday school archive. Start with 聖經論 and follow the Scripture references in the outline as you listen."],
+      "liangyou-theological-seminary": ["系统学习｜初学者可从「启航课程」开始。先看课程表，选一科按次序收听，每课记下一个想继续查考的问题。","系統學習｜初學者可從「啟航課程」開始。先看課程表，選一科按次序收聽，每課記下一個想繼續查考的問題。","Structured study · Start with the introductory 啟航課程 track. Pick one subject, listen in sequence and note a question after each lesson."],
+      "9marks-core-seminars": ["小组学习｜打开「系统神学」，从第一讲《我们为什么要学习神学》开始。小组讨论时，试着用生活中的例子回答这个问题。","小組學習｜打開「系統神學」，從第一講《我們為什麼要學習神學》開始。小組討論時，試著用生活中的例子回答這個問題。","Group study · Open 系统神学 and read the first lesson on why we study theology. Ask each person for one example from daily life."],
+      "shepherds-global-classroom": ["带领训练｜选一课中文门徒训练教材，预备两个能让组员开口的问题。","帶領訓練｜選一課中文門徒訓練教材，預備兩個能讓組員開口的問題。","Leading others · Use a Chinese discipleship lesson to prepare two open questions for your group."]
     }
   }
 ];
@@ -79,7 +81,9 @@ export function editorial(sites, locale) {
     const items = [];
     for (const [slug, notes] of Object.entries(g.picks)) {
       const site = sites.get(slug);
-      if (!site || (g.category === 2 && !tagged(site, 20))) continue;
+      if (!site) continue;
+      // The selected lessons are free even where the host has no site-wide pricing tag.
+      if (g.category === 2 && (!tagged(site, 1) || tagged(site, 22))) continue;
       const item = { ...card(site), note: notes[i] };
       if (g.category === 1) {
         const status = site.mainlandAccessStatus;
