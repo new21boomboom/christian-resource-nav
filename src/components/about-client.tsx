@@ -119,6 +119,13 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
         <p>{t("前方的道路依旧艰难，我们没有为战损的弟兄过多的停留，也没有忘记为他们祷告。“我差你们去，如同羊进入狼群，所以你们要灵巧像蛇，驯良像鸽子。”——马太福音 10:16")}</p>
         <Scripture reference={scripture.encourage[1]}>{scripture.encourage[0]}</Scripture>
       </section>
+      <section className="about-share detail-side-card" aria-labelledby="about-share-heading">
+        <h2 id="about-share-heading" className="detail-side-card-title">
+          <QrCode size={18} aria-hidden="true" />{t("网站二维码")}
+        </h2>
+        <ShareQrImage url={homeUrl} alt={t("扫码打开网站首页")} />
+        <p>{t("扫码分享本站")}</p>
+      </section>
       <div className="about-connectivity detail-side-card">
         <MainlandConnectivity />
         <section className="about-contact" aria-labelledby="about-contact-heading">
@@ -128,13 +135,6 @@ export function AboutContent({ settings }: { settings: SiteSettings }) {
           <a href="mailto:contact@gracemap.link">contact@gracemap.link</a>
         </section>
       </div>
-      <section className="about-share detail-side-card" aria-labelledby="about-share-heading">
-        <h2 id="about-share-heading" className="detail-side-card-title">
-          <QrCode size={18} aria-hidden="true" />{t("网站二维码")}
-        </h2>
-        <ShareQrImage url={homeUrl} alt={t("扫码打开网站首页")} />
-        <p>{t("扫码分享本站")}</p>
-      </section>
     </main>
   );
 }
