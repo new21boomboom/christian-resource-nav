@@ -3310,5 +3310,125 @@
       "shortDescription": "Free early church courses, an Ante-Nicene Fathers library, audio Bibles, and Bible study tools.",
       "description": "Operated by the Society of the Good Shepherd, this education site approaches early Christianity from an Anabaptist perspective. Browse [courses](https://thehistoricfaith.com/course-catalog-v2), listen to audio Bibles, or read early Christian writings in modern English alongside the source texts."
     }
+  },
+  "salvation-army": {
+    "zh-Hant": {
+      "name": "救世軍",
+      "shortDescription": "國際基督教會及社會服務機構，從事救災、社區服務和關懷事工。",
+      "description": "救世軍既是基督教會，也是社會服務機構。台灣官網介紹在地事工和服務；另可查閱[港澳軍區的信仰與歷史](https://www.salvationarmy.org.hk/about-us/?lang=zh-hant)及[國際總部的英文事工介紹](https://www.salvationarmy.org/our-work)。"
+    },
+    "en": {
+      "name": "The Salvation Army",
+      "shortDescription": "An international Christian church and social service organization working in disaster response and community care.",
+      "description": "The International Headquarters website provides an [overview of The Salvation Army’s work](https://www.salvationarmy.org/our-work), including disaster response and community services. The [Hong Kong and Macau Command](https://www.salvationarmy.org.hk/about-us/?lang=zh-hant) also publishes a Traditional Chinese introduction."
+    }
+  },
+  "world-vision": {
+    "zh-Hant": {
+      "name": "世界宣明會",
+      "shortDescription": "國際基督教人道組織，從事兒童助養、社區發展與緊急救援。",
+      "description": "世界宣明會與兒童、家庭及當地社區合作，推動兒童助養、社區發展和災害救援。中文入口為台灣世界展望會，亦可造訪[香港世界宣明會](https://www.worldvision.org.hk/)；英文入口為美國世界宣明會。"
+    },
+    "en": {
+      "name": "World Vision",
+      "shortDescription": "A Christian humanitarian organization focused on children, community development, and emergency relief.",
+      "description": "World Vision works with children, families, and communities through child sponsorship, community development, and disaster relief. The English link leads to World Vision U.S. The Chinese page links to World Vision Taiwan and the [Hong Kong branch](https://www.worldvision.org.hk/)."
+    }
+  },
+  "compassion-international": {
+    "zh-Hant": {
+      "name": "Compassion International",
+      "shortDescription": "與當地教會合作，為貧困兒童提供助養及成長支援。",
+      "description": "Compassion International 是基督教兒童發展機構，與當地教會合作，為兒童提供教育、健康和成長支援。英文官網介紹[兒童助養如何運作](https://www.compassion.com/sponsor_a_child/default.htm)。"
+    },
+    "en": {
+      "name": "Compassion International",
+      "shortDescription": "A Christian child development organization that partners with local churches to support children in poverty.",
+      "description": "Compassion International works through local churches to support children’s education, health, and development. Its website explains [how its child sponsorship model works](https://www.compassion.com/sponsor_a_child/default.htm)."
+    }
+  },
+  "samaritans-purse": {
+    "zh-Hant": {
+      "name": "撒瑪利亞救援會",
+      "shortDescription": "國際福音派人道組織，從事災害應變、醫療援助與社區救助。",
+      "description": "撒瑪利亞救援會在災害和人道危機中提供救助，也推動醫療服務及長期援助計畫。英文官網可查閱[機構歷史](https://www.samaritanspurse.org/our-ministry/history/)和不同地區的事工。"
+    },
+    "en": {
+      "name": "Samaritan’s Purse",
+      "shortDescription": "An international evangelical Christian relief organization working in disaster response and medical aid.",
+      "description": "Samaritan’s Purse responds to disasters and humanitarian crises and runs medical and other assistance programs. The official site explains its [history](https://www.samaritanspurse.org/our-ministry/history/) and describes its work by program and region."
+    }
+  },
+  "habitat-for-humanity": {
+    "zh-Hant": {
+      "name": "仁人家園",
+      "shortDescription": "以基督教信仰為基礎的國際住房公益組織，從事房屋修繕與災後重建。",
+      "description": "仁人家園與家庭和當地伙伴合作，改善居住條件。香港分會官網介紹家居維修、社區服務和災後支援計畫；[國際官網](https://www.habitat.org/about)介紹組織在全球的工作。"
+    },
+    "en": {
+      "name": "Habitat for Humanity",
+      "shortDescription": "A global Christian housing nonprofit working with families and local partners to improve housing.",
+      "description": "Habitat for Humanity partners with families and communities to build and improve homes and support disaster recovery. The Hong Kong site describes local projects; the [international website](https://www.habitat.org/about) explains its work worldwide."
+    }
+  },
+  "international-justice-mission": {
+    "zh-Hant": {
+      "name": "國際行義會（IJM）",
+      "shortDescription": "與當地機構合作打擊人口販運和現代奴役，協助倖存者重建生活。",
+      "description": "國際行義會是基督教背景的人權組織，與當地伙伴和司法機構合作打擊人口販運、強迫勞動和其他暴力，支援倖存者。香港官網提供中英文事工介紹、教會參與方式和活動資訊。"
+    },
+    "en": {
+      "name": "International Justice Mission (IJM)",
+      "shortDescription": "Works with local partners to address human trafficking and modern slavery and to support survivors.",
+      "description": "International Justice Mission works with local partners and justice systems to combat trafficking, forced labor, and other forms of violence. Its Hong Kong website provides information about its work and ways churches can get involved."
+    }
+  },
+  "tearfund": {
+    "zh-Hant": {
+      "name": "Tearfund",
+      "shortDescription": "英國基督教援助機構，與當地教會合作從事災害應變和長期減貧。",
+      "description": "Tearfund 與當地教會及社區伙伴合作，在危機期間提供緊急援助，並支援社區應對貧窮與災害風險。英文官網有事工及背景介紹；[Tearfund Learn](https://learn.tearfund.org/en)另提供給社區工作者的文章與實務指南。"
+    },
+    "en": {
+      "name": "Tearfund",
+      "shortDescription": "A Christian relief and development organization working through local churches and partners.",
+      "description": "Tearfund supports local churches and partners in disaster response and long-term community development. [Tearfund Learn](https://learn.tearfund.org/en) publishes practical guides and articles for community workers."
+    }
+  },
+  "world-relief": {
+    "zh-Hant": {
+      "name": "World Relief",
+      "shortDescription": "國際基督教人道組織，服務難民及流離失所者，也提供緊急援助。",
+      "description": "World Relief 與教會及社區合作，支援難民和流離失所家庭，在美國協助難民安置，並在海外推動災害應變與社區計畫。[機構介紹](https://worldrelief.org/about-us/)說明其工作和信仰背景。"
+    },
+    "en": {
+      "name": "World Relief",
+      "shortDescription": "A Christian humanitarian organization serving displaced people and responding to crises around the world.",
+      "description": "World Relief works with churches and communities to resettle refugees in the United States and support displaced families, disaster response, and community development internationally. Read more [about the organization](https://worldrelief.org/about-us/)."
+    }
+  },
+  "mercy-ships": {
+    "zh-Hant": {
+      "name": "慈善醫療船",
+      "shortDescription": "基督教背景的國際醫療慈善組織，以醫院船提供手術與在地醫護培訓。",
+      "description": "Mercy Ships 營運醫院船，與非洲伙伴合作，為缺乏手術機會的人提供免費服務，同時培訓在地醫護人員。英文官網介紹醫院船、服務計畫及志工團隊，另有[亞洲站](https://mercyships.asia/)。"
+    },
+    "en": {
+      "name": "Mercy Ships",
+      "shortDescription": "A faith-based international medical charity providing surgery and training through hospital ships.",
+      "description": "Mercy Ships operates hospital ships alongside African partners, providing free surgery and training local medical teams. Its international website and [Asia site](https://mercyships.asia/) describe its ships, programs, and volunteer roles."
+    }
+  },
+  "cedar-fund": {
+    "zh-Hant": {
+      "name": "施達基金會",
+      "shortDescription": "由香港發起的基督教慈善機構，與各地伙伴合作從事救災及社區發展。",
+      "description": "施達基金會與各地伙伴合作，參與緊急救援、災後重建與社區發展。中文官網介紹計畫、機構使命和信念。"
+    },
+    "en": {
+      "name": "Cedar Fund",
+      "shortDescription": "A Hong Kong-based Christian relief and development organization working with partners overseas.",
+      "description": "Cedar Fund collaborates with local partners on emergency relief, recovery, and community development. Its website describes projects and the Christian mission behind its work."
+    }
   }
 }
