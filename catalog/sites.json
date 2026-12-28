@@ -9148,5 +9148,39 @@
     "imagePathsEn": [
       "/site-images/tmai-acad672365f4.webp"
     ]
+  },
+  {
+    "id": 297,
+    "slug": "life-builds",
+    "nameZh": "智慧圣经 · 生命建造",
+    "nameOriginal": "LifeBuild – Chinese Bible",
+    "url": "https://life-builds.com/",
+    "shortDescription": "在线阅读中文圣经，查阅注解、串珠和百科，按计划读经打卡。",
+    "description": "生命建造的智慧圣经把书卷目录、经文和研读资料放在同一页。选择书卷和章节后，可点选经文查看注解、串珠与百科，也可以跟着读经计划记录进度。手机用户可从[官方下载页](https://life-builds.com/resource/app/)获取 iOS 或 Android 应用。",
+    "logoPath": "/site-logos/life-builds-3c49bed5c0d1.webp",
+    "imagePath": "/site-images/life-builds-3f3faf5c5517.webp",
+    "categoryId": 1,
+    "extraCategoryIds": [
+      5
+    ],
+    "tagIds": [
+      1,
+      12,
+      13,
+      14
+    ],
+    "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.lifebuild.mobile_app",
+    "appStoreUrl": "https://apps.apple.com/app/id6759809650",
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 35,
+    "createdAt": "2026-12-28 07:15:00",
+    "updatedAt": "2026-12-28 07:15:00",
+    "imagePathsEn": [
+      "/site-images/life-builds-3f3faf5c5517.webp"
+    ]
   }
 ]

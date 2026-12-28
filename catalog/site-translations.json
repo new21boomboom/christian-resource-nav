@@ -3466,5 +3466,17 @@
       "shortDescription": "A global network of training centers that equip local church leaders to teach the Bible and shepherd their congregations.",
       "description": "The Master’s Academy International (TMAI) works with churches to train local pastors and teachers. Browse the Schools section to find training centers, explore theological education initiatives and read stories from pastors and students."
     }
+  },
+  "life-builds": {
+    "zh-Hant": {
+      "name": "智慧聖經 · 生命建造",
+      "shortDescription": "線上閱讀中文聖經，查閱註解、串珠和百科，按計畫讀經打卡。",
+      "description": "生命建造的智慧聖經將書卷目錄、經文和研讀資料放在同一頁。選擇書卷和章節後，可點選經文查看註解、串珠與百科，也可以跟著讀經計畫記錄進度。手機使用者可從[官方下載頁](https://life-builds.com/resource/app/)取得 iOS 或 Android 應用程式。"
+    },
+    "en": {
+      "name": "LifeBuild – Chinese Bible",
+      "shortDescription": "Read the Bible in Chinese with verse notes, cross-references, encyclopedia entries and reading plans.",
+      "description": "LifeBuild displays the book list, Scripture and study materials side by side. Choose a chapter and select a verse to explore notes, cross-references and encyclopedia entries, or follow a reading plan and track your progress. The [official download page](https://life-builds.com/resource/app/) provides links to the iOS and Android apps."
+    }
   }
 }
