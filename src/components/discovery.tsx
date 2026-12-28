@@ -48,11 +48,11 @@ function GuideArticle({ guide }: { guide: Guide }) {
   const groups = guide.items[0]?.partial === undefined ? [undefined] : [false, true];
   return <article className="site-comments guide">
     <header>
+      <h1>{guide.title}</h1>
       <div className="guide-meta">
-        <BookOpen size={18} aria-hidden="true" />{guideLabel(locale)}
+        <BookOpen size={17} aria-hidden="true" />{guideLabel(locale)}
         <span>{count} {en ? count === 1 ? "resource" : "resources" : traditional ? "個資源" : "个资源"}</span>
       </div>
-      <h1>{guide.title}</h1>
       <p>{guide.intro}</p>
     </header>
     {groups.map(partial => {
