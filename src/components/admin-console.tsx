@@ -4,7 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
-  Globe, ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
+  ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
   LogOut, MessageSquare, Plus, Save, Settings, Tags, Upload, Wifi,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
@@ -27,7 +27,7 @@ interface DashboardData {
   sites: AdminSite[];
 }
 
-type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "moderation" | "connectivity" | "analytics" | "search-ai";
+type Tab = "sites" | "categories" | "tags" | "settings" | "backup" | "moderation" | "connectivity" | "analytics";
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, { cache: "no-store", ...init });
@@ -40,6 +40,7 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
   const router = useRouter();
   const [dashboard, setDashboard] = useState<DashboardData>(initialDashboard);
   const [tab, setTab] = useState<Tab>(analytics ? "analytics" : "sites");
+  const [showCrawlers, setShowCrawlers] = useState(false);
   const [reviewType, setReviewType] = useState<"comments" | "suggestions">("comments");
   const [ordering, setOrdering] = useState(false);
   const [editingSite, setEditingSite] = useState<AdminSite | null | undefined>(undefined);
@@ -80,8 +81,7 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
   }
 
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode }> = [
-    ...(analytics ? [{ id: "analytics" as const, label: "访问统计", icon: <ChartNoAxesCombined /> },
-      { id: "search-ai" as const, label: "搜索引擎与 AI", icon: <Globe /> }] : []),
+    ...(analytics ? [{ id: "analytics" as const, label: "访问统计", icon: <ChartNoAxesCombined /> }] : []),
     { id: "sites", label: "网站管理", icon: <LayoutDashboard /> },
     { id: "connectivity", label: "连接状态", icon: <Wifi /> },
     { id: "categories", label: "分类排序", icon: <FolderTree /> },
@@ -112,8 +112,13 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
           <CommentModeration key={reviewType} suggestions={reviewType === "suggestions"} />
         </>}
         {tab === "connectivity" && <MainlandAccessPanel />}
-        {analytics && tab === "analytics" && <AnalyticsPanel />}
-        {analytics && tab === "search-ai" && <SearchPanel />}
+        {analytics && tab === "analytics" && <>
+          <div className="admin-section-switch" role="group" aria-label="统计类型">
+            <button type="button" className="comment-secondary" aria-pressed={!showCrawlers} onClick={() => setShowCrawlers(false)}>访问概览</button>
+            <button type="button" className="comment-secondary" aria-pressed={showCrawlers} onClick={() => setShowCrawlers(true)}>搜索引擎与 AI</button>
+          </div>
+          {showCrawlers ? <SearchPanel /> : <AnalyticsPanel />}
+        </>}
         {tab === "sites" && <p className="admin-probe-note">已发布的网站每 24 小时自动探测一次，从{probeOrigin}发出请求，收到 HTTP 响应即视为可用。</p>}
         {tab === "sites" && <AdminSiteTable ordering={ordering}
           categories={dashboard.categories}
