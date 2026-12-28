@@ -166,7 +166,6 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
             </section>}
           </article>
           <aside className="detail-sidebar" aria-label={t("资源信息")}>
-            <DetailShareCard slug={slug} />
             <section className="detail-side-card" aria-labelledby="detail-tags-heading">
               <h2 id="detail-tags-heading" className="detail-side-card-title">
                 <Tags size={18} aria-hidden="true" />{t("分类与标签")}</h2>
@@ -180,6 +179,7 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
                 {site.tags.map((tag) => <span key={tag.id}>{t(tag.name)}</span>)}
               </div>
             </section>
+            <DetailShareCard slug={slug} />
             <section className="detail-side-card status-card" aria-labelledby="detail-status-heading">
               <h2 id="detail-status-heading" className="detail-side-card-title">
                 <ShieldCheck size={18} aria-hidden="true" />{t("网站在线状态")}</h2>
