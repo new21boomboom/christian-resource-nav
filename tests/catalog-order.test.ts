@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
-import { createSite, reorderSites, updateSite } from "@/lib/repositories/admin";
+import { createSite, getSiteTranslations, reorderSites, updateSite } from "@/lib/repositories/admin";
+import { exportData, importData } from "@/lib/backup";
+import { siteInputSchema } from "@/lib/validation";
 import { getPublicSiteJson, getSiteBySlug, listAdminSites, listSiteCards, listSites } from "@/lib/repositories/catalog";
 import type { SiteInput } from "@/lib/types";
 
@@ -34,6 +36,36 @@ afterAll(() => {
 });
 
 describe("分类资源编辑排序", () => {
+  it("编辑独立译文，改名和旧版编辑请求保留其他语言，备份可恢复译文", async () => {
+    const base = { slug: "copy-test", nameZh: "测试名称", shortDescription: "简介", description: "详情",
+      categoryId: 1, tagIds: [], url: "https://example.org" };
+    const en = { displayName: "Name", shortDescription: "Summary", description: "Details" };
+    const hant = { displayName: "測試名稱", shortDescription: "簡介", description: "詳情" };
+    expect(siteInputSchema.safeParse({ ...base, translations: { en: { ...en, description: " " } } }).success).toBe(false);
+    expect(siteInputSchema.safeParse({ ...base, translations: { fr: en } }).success).toBe(false);
+    const site = await createSite(siteInputSchema.parse({ ...base, translations: { en, "zh-Hant": hant } }));
+    const renamed = { ...base, slug: "copy-test-renamed" };
+    const edited = { ...en, description: "Updated English copy" };
+    try {
+      await updateSite(site.id, siteInputSchema.parse({ ...renamed, translations: { en: edited } }));
+      await updateSite(site.id, siteInputSchema.parse(renamed));
+      const translations = { en: edited, "zh-Hant": hant };
+      expect(await getSiteTranslations(site.id)).toEqual(translations);
+      expect(JSON.parse((await getPublicSiteJson(renamed.slug, "en"))!)).toMatchObject(edited);
+      expect(JSON.parse((await getPublicSiteJson(renamed.slug, "zh-Hant"))!)).toMatchObject(hant);
+      expect(JSON.parse((await getPublicSiteJson(renamed.slug))!).description).toBe(base.description);
+      const backup = await exportData();
+      await importData({ ...backup, tables: { ...backup.tables, site_translations: undefined } });
+      expect(await getSiteTranslations(site.id)).toEqual(translations);
+      getDb().prepare("DELETE FROM site_translations WHERE slug = ?").run(renamed.slug);
+      await importData(backup);
+      expect(await getSiteTranslations(site.id)).toEqual(translations);
+    } finally {
+      getDb().prepare("DELETE FROM site_translations WHERE slug IN (?, ?)").run(base.slug, renamed.slug);
+      getDb().prepare("DELETE FROM sites WHERE id = ?").run(site.id);
+    }
+  });
+
   it("保留推荐优先，同一优先级的主分类资源按后台顺序排列，再显示跨分类资源", async () => {
     const adminIds = (await listAdminSites())
       .filter((site) => site.category.id === 2 && site.published)

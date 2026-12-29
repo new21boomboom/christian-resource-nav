@@ -5,11 +5,13 @@
 import { useState } from "react";
 import { ImagePlus, LoaderCircle, X } from "lucide-react";
 import { mainlandAccessLabels } from "@/lib/site-status";
-import type { MainlandAccessStatus, Category, AdminSite, TagGroup } from "@/lib/types";
+import { defaultLocale, languageNames, locales, type Locale, type TranslatedLocale } from "@/lib/i18n/locales";
+import type { MainlandAccessStatus, Category, AdminSite, SiteCopy, SiteTranslations, TagGroup } from "@/lib/types";
 import "./site-form-modal.css";
 
 type ImageField = "imagePaths" | "imagePathsEn";
 type UploadField = ImageField | "logoPath";
+const emptyCopy: SiteCopy = { displayName: "", shortDescription: "", description: "" };
 
 interface FormState {
   nameZh: string;
@@ -65,6 +67,15 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
   onSaved: () => void | Promise<void>;
 }) {
   const [form, setForm] = useState(() => initialState(categories, site));
+  const [language, setLanguage] = useState<Locale>(defaultLocale);
+  const [savedCopy, setSavedCopy] = useState<SiteTranslations | null>(site ? null : {});
+  const [drafts, setDrafts] = useState<SiteTranslations>({});
+  const [loadingCopy, setLoadingCopy] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  const primary = language === defaultLocale;
+  const copy = primary
+    ? { displayName: form.nameZh, shortDescription: form.shortDescription, description: form.description }
+    : drafts[language] ?? savedCopy?.[language] ?? emptyCopy;
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState<UploadField | null>(null);
   const [imageField, setImageField] = useState<ImageField>("imagePaths");
@@ -73,6 +84,29 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
   const [error, setError] = useState("");
   function set<K extends keyof FormState>(key: K, value: FormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+  }
+
+  async function switchLanguage(next: Locale) {
+    setLanguage(next);
+    setCopyError("");
+    if (next === defaultLocale || savedCopy || !site || loadingCopy) return;
+    setLoadingCopy(true);
+    try {
+      const response = await fetch(`/api/admin/sites/${site.id}`, { cache: "no-store" });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error();
+      setSavedCopy(result.data);
+    } catch {
+      setCopyError("译文读取失败，请重新选择语言重试。");
+    } finally {
+      setLoadingCopy(false);
+    }
+  }
+
+  function editCopy(field: keyof SiteCopy, value: string) {
+    setCopyError("");
+    if (primary) set(field === "displayName" ? "nameZh" : field, value);
+    else setDrafts({ ...drafts, [language]: { ...copy, [field]: value } });
   }
 
   async function asWebp(file: File, forceWebp = false) {
@@ -145,12 +179,28 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (uploading || busy) return;
+    if (uploading || busy || (!primary && !savedCopy)) return;
+    const showCopyError = (locale: Locale) => {
+      setLanguage(locale);
+      setCopyError("请填写完整的名称、简介和详细介绍。");
+      event.currentTarget.querySelector(".form-scroll")?.scrollTo(0, 0);
+    };
+    if (!form.nameZh.trim() || !form.shortDescription.trim() || !form.description.trim()) {
+      return showCopyError(defaultLocale);
+    }
+    const translations: SiteTranslations = {};
+    for (const lang of Object.keys(drafts) as TranslatedLocale[]) {
+      const draft = drafts[lang]!;
+      if (!savedCopy?.[lang] && Object.values(draft).every(value => !value.trim())) continue;
+      if (Object.values(draft).some(value => !value.trim())) return showCopyError(lang);
+      translations[lang] = draft;
+    }
     setBusy(true);
     setError("");
     try {
       const payload = {
         ...form,
+        translations,
         nameOriginal: form.nameOriginal || null,
         logoPath: form.logoPath || null,
         imagePath: form.imagePaths[0] || null,
@@ -164,6 +214,7 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      if (response.status === 413) throw new Error("提交内容过长，请精简介绍后重试。");
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error(result.error?.message || "保存失败");
       await onSaved();
@@ -181,17 +232,28 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
       <form className="site-form-modal" onSubmit={submit}>
         <header><div><span>SITE EDITOR</span><h2>{site ? "编辑网站" : "新增网站"}</h2></div><button type="button" aria-label="关闭网站编辑" onClick={onClose}><X /></button></header>
         <div className="form-scroll">
+          <section className="site-copy-editor" aria-label="页面文案">
+            <div className="resource-image-language" role="group" aria-label="页面语言">
+              {locales.map(lang => <button type="button" key={lang} aria-pressed={language === lang}
+                onClick={() => void switchLanguage(lang)}>{languageNames[lang]}</button>)}
+            </div>
+            {copyError && <p className="form-error" role="alert">{copyError}</p>}
+            {!primary && !savedCopy ? (loadingCopy && <p role="status">正在读取译文…</p>) : <>
+              {!primary && !savedCopy?.[language] && <small>尚无译文。留空沿用简体中文，新增时请填写以下三项。</small>}
+              <label><span>{primary ? "中文名称 *" : language === "en" ? "英文显示名称" : "繁体显示名称"}</span>
+                <input lang={language} maxLength={primary ? 80 : 120} value={copy.displayName} onChange={e => editCopy("displayName", e.target.value)} required={primary} /></label>
+              <label><span>一句话简介{primary && " *"}</span><input lang={language} maxLength={180} value={copy.shortDescription} onChange={e => editCopy("shortDescription", e.target.value)} required={primary} /></label>
+              <label><span>详细介绍{primary && " *"}</span><textarea lang={language} maxLength={5000} rows={5} value={copy.description} onChange={e => editCopy("description", e.target.value)} required={primary} /></label>
+            </>}
+          </section>
           <div className="form-grid two">
-            <label><span>中文名称 *</span><input value={form.nameZh} onChange={(event) => set("nameZh", event.target.value)} required /></label>
-            <label><span>英文或原文名称</span><input value={form.nameOriginal} onChange={(event) => set("nameOriginal", event.target.value)} /></label>
+            <label><span>英文或原文名称（共用副标题）</span><input maxLength={120} value={form.nameOriginal} onChange={(event) => set("nameOriginal", event.target.value)} /></label>
+            <label><span>固定 Slug</span><input value={form.slug} onChange={(event) => set("slug", event.target.value)} placeholder="留空则自动生成" /></label>
           </div>
           <div className="form-grid two">
             <label><span>官方网址 *</span><input type="url" value={form.url} onChange={(event) => set("url", event.target.value)} required /></label>
-            <label><span>固定 Slug</span><input value={form.slug} onChange={(event) => set("slug", event.target.value)} placeholder="留空则自动生成" /></label>
+            <label><span>英文官方网址</span><input type="url" value={form.urlEn} onChange={(event) => set("urlEn", event.target.value)} placeholder="留空时使用默认官方网址" /></label>
           </div>
-          <label><span>英文官方网址</span><input type="url" value={form.urlEn} onChange={(event) => set("urlEn", event.target.value)} placeholder="留空时使用上面的官方网址" /></label>
-          <label><span>一句话简介 *</span><input maxLength={180} value={form.shortDescription} onChange={(event) => set("shortDescription", event.target.value)} required /></label>
-          <label><span>详细介绍 *</span><textarea rows={5} value={form.description} onChange={(event) => set("description", event.target.value)} required /></label>
           <div className="form-grid two">
             <label><span>主分类 *</span><select value={form.categoryId} onChange={(event) => {
               const categoryId = Number(event.target.value);
@@ -253,7 +315,7 @@ export function SiteFormModal({ site, categories, tagGroups, onClose, onSaved }:
           <div className="toggle-row"><label><input type="checkbox" checked={form.featured} onChange={(event) => set("featured", event.target.checked)} />编辑推荐</label><label><input type="checkbox" checked={form.published} onChange={(event) => set("published", event.target.checked)} />公开发布</label></div>
           {error && <p className="form-error">{error}</p>}
         </div>
-        <footer><button type="button" className="secondary" onClick={onClose}>取消</button><button type="submit" disabled={busy || Boolean(uploading)}>{busy && <LoaderCircle className="spin" />}保存网站</button></footer>
+        <footer><button type="button" className="secondary" onClick={onClose}>取消</button><button type="submit" disabled={busy || Boolean(uploading) || (!primary && !savedCopy)}>{busy && <LoaderCircle className="spin" />}保存网站</button></footer>
       </form>
     </div>
   );

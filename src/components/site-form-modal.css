@@ -1,3 +1,31 @@
+.site-copy-editor {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.site-copy-editor .resource-image-language {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f1f5f7;
+}
+
+.site-copy-editor button[aria-pressed] {
+  padding-inline: 2px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.site-copy-editor button[aria-pressed="false"] {
+  background: transparent;
+  border-color: transparent;
+}
+
 .resource-image-language {
   display: flex;
   flex-wrap: wrap;

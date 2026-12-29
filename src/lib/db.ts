@@ -60,13 +60,13 @@ export function getDb(): DatabaseSync {
   db.exec("PRAGMA journal_mode = WAL");
   db.exec("PRAGMA busy_timeout = 5000");
   applyMigrations(db);
-  // A repo-managed translation release is independent of imported catalog backups.
+  // Seed missing translations without overwriting edits or restored backups.
   const translationVersion = createHash("sha256").update(JSON.stringify(siteTranslations)).digest("hex");
   const marker = `catalog-translations:${translationVersion}`;
   if (!db.prepare("SELECT 1 FROM schema_migrations WHERE name = ?").get(marker)) {
     db.exec("BEGIN IMMEDIATE");
     try {
-      db.exec(translationsSql(translationRows(siteTranslations)));
+      db.exec(translationsSql(translationRows(siteTranslations), { seed: true }));
       db.exec("DELETE FROM schema_migrations WHERE name LIKE 'catalog-translations:%'");
       db.prepare("INSERT INTO schema_migrations (name) VALUES (?)").run(marker);
       db.exec("COMMIT");

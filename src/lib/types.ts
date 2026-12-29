@@ -1,3 +1,5 @@
+import type { TranslatedLocale } from "@/lib/i18n/locales";
+
 export const availabilityStatuses = [
   "DIRECT",
   "UNSTABLE",
@@ -132,7 +134,11 @@ export interface AdminSite extends SiteDetail {
   healthConsecutiveFailures: number;
 }
 
+export type SiteCopy = { displayName: string; shortDescription: string; description: string };
+export type SiteTranslations = Partial<Record<TranslatedLocale, SiteCopy>>;
+
 export interface SiteInput {
+  translations?: SiteTranslations;
   nameZh: string;
   nameOriginal?: string | null;
   slug?: string;

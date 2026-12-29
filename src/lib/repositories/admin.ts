@@ -3,15 +3,19 @@ import "server-only";
 import { ApiError } from "@/lib/api";
 import { all, batch, one, sql, type Statement } from "@/lib/data";
 import { getCategories, getSettings, getSiteById, getTagGroups, listAdminSites } from "@/lib/repositories/catalog";
-import type { SiteInput, SiteSettings } from "@/lib/types";
+import type { SiteCopy, SiteInput, SiteSettings, SiteTranslations } from "@/lib/types";
 import { legacyFromMainland } from "@/lib/site-status";
 import { slugify } from "@/lib/utils";
 
 async function withUniqueSlug<T>(requested: string, exclude: number | null, write: (slug: string) => Promise<T>) {
   const base = slugify(requested);
   for (let attempt = 0; attempt < 4; attempt++) {
-    const candidates = await all<{ slug: string }>(sql(`SELECT slug FROM sites
-      WHERE (slug = ? OR slug GLOB ?) AND id IS NOT ?`, base, `${base}-[0-9]*`, exclude));
+    // A translation may outlive its site. Never attach that copy to a different resource.
+    const candidates = await all<{ slug: string }>(sql(`SELECT slug FROM (
+      SELECT slug FROM sites WHERE id IS NOT ?
+      UNION ALL SELECT slug FROM site_translations WHERE NOT EXISTS
+        (SELECT 1 FROM sites WHERE id = ? AND sites.slug = site_translations.slug)
+    ) WHERE slug = ? OR slug GLOB ?`, exclude, exclude, base, `${base}-[0-9]*`));
     const used = new Set(candidates.map(({ slug }) => slug));
     let slug = base;
     for (let suffix = 2; used.has(slug); suffix++) slug = `${base}-${suffix}`;
@@ -31,10 +35,23 @@ export async function getDashboard() {
   return { settings, categories, tagGroups, sites };
 }
 
+export async function getSiteTranslations(id: number): Promise<SiteTranslations> {
+  const rows = await all<SiteCopy & { locale: string }>(sql(`SELECT locale, display_name AS displayName,
+    short_description AS shortDescription, description FROM site_translations
+    WHERE slug = (SELECT slug FROM sites WHERE id = ?)`, id));
+  return Object.fromEntries(rows.map(({ locale, ...copy }) => [locale, copy]));
+}
+
 function relations(input: SiteInput, selector: Statement, creating = false) {
   const extraIds = JSON.stringify([...new Set(input.extraCategoryIds)].filter((id) => id !== input.categoryId));
   const site = `(${selector.sql})`;
   return [
+    ...Object.entries(input.translations ?? {}).map(([locale, copy]) =>
+      sql(`INSERT INTO site_translations (slug, locale, display_name, short_description, description)
+        SELECT slug, ?, ?, ?, ? FROM sites WHERE id = ${site}
+        ON CONFLICT (slug, locale) DO UPDATE SET display_name = excluded.display_name,
+          short_description = excluded.short_description, description = excluded.description`,
+      locale, copy.displayName, copy.shortDescription, copy.description, ...selector.values)),
     ...(input.extraCategoryIds === undefined && !creating ? [
       sql(`DELETE FROM site_extra_categories WHERE site_id = ${site} AND category_id = ?`, ...selector.values, input.categoryId),
     ] : [
@@ -87,8 +104,9 @@ export async function updateSite(id: number, input: SiteInput) {
   const imagePaths = input.imagePaths ?? (input.imagePath === undefined ? undefined : input.imagePath ? [input.imagePath] : []);
   const update = async (slug: string | null) => {
     const note = input.mainlandAccessNote || "";
-    const [, result] = await batch([
+    const [, , result] = await batch([
       sql(`DELETE FROM site_check_leases WHERE site_id = ? AND EXISTS (SELECT 1 FROM sites WHERE id = ? AND url <> ?)`, id, id, input.url),
+      sql(`UPDATE site_translations SET slug = ? WHERE slug = (SELECT slug FROM sites WHERE id = ?) AND slug <> ?`, slug, id, slug),
       sql(`UPDATE sites SET
         slug = COALESCE(?, slug), name_zh = ?, name_original = ?, url = ?, short_description = ?, description = ?, logo_path = ?,
         image_path = CASE WHEN ? THEN image_path ELSE ? END,

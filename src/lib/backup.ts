@@ -36,6 +36,13 @@ const backupSchema = z.object({
       }
     }, "英文官网或配图格式不正确")),
     site_tags: z.array(z.record(z.string(), z.unknown())),
+    site_translations: z.array(z.object({
+      slug: z.string().min(1),
+      locale: z.enum(["zh-Hant", "en"]),
+      display_name: z.string().min(1).max(120),
+      short_description: z.string().min(1).max(180),
+      description: z.string().min(1).max(5000),
+    })).optional(),
     site_extra_categories: z.array(z.record(z.string(), z.unknown())).optional(),
     resource_comments: z.array(commentBackupRow).optional(),
   }),
@@ -47,6 +54,7 @@ const exportTables = [
   "tag_groups",
   "tags",
   "sites",
+  "site_translations",
   "site_tags",
   "site_extra_categories",
 ] as const;
@@ -140,13 +148,15 @@ export async function importData(input: unknown) {
       throw new ApiError(400, "INVALID_BACKUP", "备份中的留言关联无效");
     }
   }
-  const schema = await batch(exportTables.map((table) => sql(`PRAGMA table_info(${table})`)));
-  const writes = exportTables.flatMap((table, index) => insertRows(table, restore[table],
+  // Older archives did not include translations. Leave existing copy intact.
+  const restoreTables = exportTables.filter(table => restore[table] !== undefined);
+  const schema = await batch(restoreTables.map((table) => sql(`PRAGMA table_info(${table})`)));
+  const writes = restoreTables.flatMap((table, index) => insertRows(table, restore[table]!,
     new Set(schema[index].results.map(({ name }) => String(name)))));
   await batch([
     ...(comments === undefined ? [sql(`INSERT INTO backup_preserved_comments ${commentSelect}`)] : []),
     sql("DELETE FROM availability_checks"),
-    ...[...exportTables].reverse().map((table) => sql(`DELETE FROM ${table}`)),
+    ...[...restoreTables].reverse().map((table) => sql(`DELETE FROM ${table}`)),
     ...writes,
     ...(comments === undefined ? [
       sql(`INSERT INTO resource_comments (id, site_id, name, body, status, created_at, reviewed_at)

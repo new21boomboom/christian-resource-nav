@@ -17,7 +17,14 @@ const imagePathSchema = z.string().trim().max(500)
 const imagePathsSchema = z.array(imagePathSchema).max(10, "最多上传 10 张介绍配图")
   .refine((paths) => new Set(paths).size === paths.length, "介绍配图不能重复").optional();
 
+const siteCopy = z.object({
+  displayName: z.string().trim().min(1).max(120),
+  shortDescription: z.string().trim().min(1).max(180),
+  description: z.string().trim().min(1).max(5000),
+});
+
 export const siteInputSchema = z.object({
+  translations: z.strictObject({ "zh-Hant": siteCopy.optional(), en: siteCopy.optional() }).optional(),
   nameZh: z.string().trim().min(1).max(80),
   nameOriginal: z.string().trim().max(120).nullable().optional(),
   slug: z.string().trim().max(120).optional(),
@@ -28,8 +35,8 @@ export const siteInputSchema = z.object({
     const url = URL.parse(value);
     return url && ["http:", "https:"].includes(url.protocol) && !url.username && !url.password;
   }, "请输入 HTTP 或 HTTPS 英文官网地址").nullable().optional(),
-  shortDescription: z.string().trim().min(1).max(180),
-  description: z.string().trim().min(1).max(5000),
+  shortDescription: siteCopy.shape.shortDescription,
+  description: siteCopy.shape.description,
   logoPath: z.string().trim().max(500).nullable().optional(),
   imagePath: imagePathSchema.nullable().optional(),
   imagePaths: imagePathsSchema,

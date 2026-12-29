@@ -13,13 +13,12 @@ export function translationRows(data) {
   });
 }
 
-// The table contains only repository-managed copy. No settings, health, or editorial state are changed.
-export function translationsSql(rows) {
+export function translationsSql(rows, { seed = false } = {}) {
   const literal = (text) => `'${text.replaceAll("'", "''")}'`;
-  const statements = ['DELETE FROM site_translations;'];
+  const statements = seed ? [] : ['DELETE FROM site_translations;'];
   for (let offset = 0; offset < rows.length; offset += 40) {
     const values = rows.slice(offset, offset + 40).map((row) => `(${row.map(literal).join(', ')})`);
-    statements.push(`INSERT INTO site_translations (slug, locale, display_name, short_description, description) VALUES\n${values.join(',\n')};`);
+    statements.push(`INSERT INTO site_translations (slug, locale, display_name, short_description, description) VALUES\n${values.join(',\n')}${seed ? ' ON CONFLICT (slug, locale) DO NOTHING' : ''};`);
   }
   return statements.join('\n') + '\n';
 }

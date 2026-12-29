@@ -1,7 +1,16 @@
 import { ApiError, ok, parseJson } from "@/lib/api";
 import { adminRoute } from "@/lib/admin-route";
-import { permanentlyDeleteSite, restoreSite, trashSite, updateSite } from "@/lib/repositories/admin";
+import { getSiteTranslations, permanentlyDeleteSite, restoreSite, trashSite, updateSite } from "@/lib/repositories/admin";
 import { siteInputSchema } from "@/lib/validation";
+
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  return adminRoute(request, async () => {
+    const { id } = await context.params;
+    const response = ok(await getSiteTranslations(Number(id)));
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  });
+}
 
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   return adminRoute(request, async () => {
