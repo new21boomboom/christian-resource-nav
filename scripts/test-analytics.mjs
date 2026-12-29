@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, request as forward } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -56,6 +56,7 @@ try {
     catch (error) { if (i > 40 || server.exitCode !== null) throw error; await sleep(100); }
   }
   assert.equal((await testRequest("/api/admin/analytics")).status, 401);
+  assert.equal((await testRequest("/api/admin/analytics/crawlers")).status, 401);
   const auth = await testRequest("/api/admin/auth/login", { method: "POST", headers: { Origin: base, "Content-Type": "application/json" },
     body: JSON.stringify({ username: "analytics-test", password }) });
   assert.equal(auth.status, 200);
@@ -200,6 +201,25 @@ try {
     await admin.setViewportSize({width:1400,height:960});
     await admin.screenshot({ path:process.env.ANALYTICS_SCREENSHOT + "-1400.png", fullPage:true });
   }
+  await mkdir(join(dir,"crawlers"), {recursive:true});
+  await writeFile(join(dir,"crawlers/report.json"), JSON.stringify({
+    start: Math.floor((Date.now()+8*3600000)/86400000)-6, since:"2026-12-28", updated:"12-29 18:37",
+    groups:["国内搜索"], bots:[{name:"Baiduspider",group:"国内搜索",hits:1,ok:1,pages:1,errors:0,last:"12-29 17:00",verified:null}],
+    trend:[{date:"2026-12-29",counts:[1]}], coverage:[],
+  }));
+  for (const host of ["m.baidu.com","www.so.com","m.sogou.com","m.sm.cn","so.toutiao.com","so.com.example.org","chatgpt.com"])
+    await send([view("/", {host})], "192.0.2.79");
+  await sleep(1500);
+  const crawlers = await read("/crawlers");
+  for (const name of ["百度","360 搜索","搜狗","神马","头条搜索"])
+    assert(crawlers.searchReferrals.some(r => r.source === name));
+  assert(!crawlers.searchReferrals.some(r => r.label === "so.com.example.org"));
+  assert(crawlers.referrals.some(r => r.label === "chatgpt.com"));
+  await admin.setViewportSize({width:390,height:844});
+  await admin.getByRole("button", {name:"搜索引擎与 AI"}).click();
+  await admin.getByText("国内搜索 · 1 次").waitFor();
+  await admin.getByText("百度 · m.baidu.com").waitFor();
+  assert(await admin.evaluate(() => document.documentElement.scrollWidth <= 390));
   console.log("Analytics ingestion, privacy, exclusions, attribution, authorization, search and 390 px dashboard OK");
 } finally {
   await browser?.close();

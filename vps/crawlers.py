@@ -11,11 +11,14 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 GROUPS = {
-    "搜索引擎": "Googlebot Bingbot YandexBot DuckDuckBot Applebot Bravebot",
+    "国际搜索": "Googlebot Bingbot YandexBot DuckDuckBot Applebot Bravebot",
     "AI 搜索": "OAI-SearchBot Claude-SearchBot PerplexityBot",
     "AI 用户请求": "ChatGPT-User Claude-User Perplexity-User",
     "模型训练": "GPTBot ClaudeBot",
+    "国内搜索": "Baiduspider 360Spider SogouWebSpider SogouWapSpider YisouSpider",
+    "其他爬虫": "Bytespider",
 }
+SEARCH_GROUPS = {"国内搜索", "国际搜索", "AI 搜索"}
 FEEDS = {
     "oai-searchbot": "https://openai.com/searchbot.json",
     "chatgpt-user": "https://openai.com/chatgpt-user.json",
@@ -72,24 +75,27 @@ def report(now, paths, logs, nets):
                 bot["hits"] += 1
                 bot["ok"] += status.startswith("2")
                 bot["errors"] += status.startswith(("4", "5"))
-                when = stamp[5:16].replace("T", " ")
+                when = stamp[:16]
                 if bot["last"] == "—" or when > bot["last"]:
                     bot["last"] = when
                 if method == '"GET' and status == "200" and path in paths:
                     bot["pages"].add(path)
-                    if group < 2:
+                    if bot["group"] in SEARCH_GROUPS:
                         seen.add(path)
                 if bot["verified"] is not None and len(parts) == 10:
                     address = ipaddress.ip_address(parts[9])
                     bot["verified"] += any(address in net for net in nets[key])
     for bot in bots.values():
         bot["pages"] = len(bot["pages"])
+        if bot["last"] != "—":
+            bot["last"] = bot["last"][5:].replace("T", " ")
     coverage = []
-    for label, pattern in [("首页", r"/(?:en|zh-hant)?"), ("分类页", r".*/categories/.+"), ("详情页", r".*/sites/.+")]:
+    for label, pattern in [("首页", r"/(?:en|zh-hant)?"), ("分类页", r".*/categories/.+"),
+                           ("详情页", r".*/sites/.+"), ("专题页", r".*/topics/.+")]:
         urls = {p for p in paths if re.fullmatch(pattern, p)}
         coverage.append(dict(label=label, seen=len(urls & seen), total=len(urls)))
     return dict(updated=now.strftime("%m-%d %H:%M"), start=(start-date(1970, 1, 1)).days,
-                since=since, trend=trend, bots=list(bots.values()), coverage=coverage)
+                since=since, groups=list(GROUPS), trend=trend, bots=list(bots.values()), coverage=coverage)
 
 
 if __name__ == "__main__":

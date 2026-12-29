@@ -361,9 +361,16 @@ async function main() {
           excludeAdmin(ip);
           if (crawlerRead) {
             const report = JSON.parse(await readFile(resolve(dir, "crawlers/report.json"), "utf8"));
-            const referrals = store.db.prepare("SELECT label, sum(value) AS count FROM metrics WHERE unit='d' AND scope='domain' AND metric='entrance' AND bucket BETWEEN ? AND ? GROUP BY label ORDER BY count DESC")
-              .all(report.start, report.start + 6).filter(row => classifySource(row.label)[0] === "AI 推荐");
-            return ok({ ...report, referrals });
+            const domains = store.db.prepare("SELECT label, sum(value) AS count FROM metrics WHERE unit='d' AND scope='domain' AND metric='entrance' AND bucket BETWEEN ? AND ? GROUP BY label ORDER BY count DESC")
+              .all(report.start, report.start + 6);
+            const referrals = [], searchReferrals = [];
+            for (const row of domains) {
+              const [source] = classifySource(row.label);
+              if (source === "AI 推荐") referrals.push(row);
+              else if (["百度", "360 搜索", "搜狗", "神马", "头条搜索", "Google", "Bing", "其他搜索引擎"].includes(source))
+                searchReferrals.push({ ...row, source });
+            }
+            return ok({ ...report, referrals, searchReferrals });
           }
           const data = analyticsReport(store, url.searchParams, ip, path.endsWith("/resources"));
           if (!data) throw new ApiError(400, "INVALID_RANGE", "请选择 90 天以内的有效日期范围");

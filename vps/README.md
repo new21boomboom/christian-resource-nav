@@ -46,6 +46,8 @@
 
 ### 搜索引擎与 AI
 
+- 国内搜索按百度、360、搜狗网页/移动及神马的请求标识分组；搜狗的多词标识由 Nginx 转为单个日志字段。Bytespider 只计入其他爬虫。覆盖率仅统计国内搜索、国际搜索和 AI 搜索对站点地图中页面的 GET 200；不表示收录。新增标识不靠 IP 倒推历史。搜索来源与 AI 推荐均取自已有来源域名统计，和抓取次数分开。
+
 - 部署 vps/crawlers.py 到 /srv/gracemap，创建属主 gracemap、权限 0700 的 /var/lib/gracemap/crawlers。将 crawlers.service 和 crawlers.timer 以 gracemap-crawlers 为前缀安装到 /etc/systemd/system。运行 systemctl daemon-reload、systemctl start gracemap-crawlers.service、systemctl enable --now gracemap-crawlers.timer。
 - 仅定时任务通过 SupplementaryGroups=adm 读取 Nginx 访问日志。每小时第 07 和 37 分钟重算北京时间近七日主域名汇总；不导出 IP 和路径。官方地址段每日刷新，连续不可用超过七日则不再核验。后台的 AI 推荐落地次数来自已有访问统计库，不按爬虫请求计算。
 - 更新 production.conf 和 server.cjs 后重新发布目录，确认 /llms.txt 可读、匿名请求 /api/admin/analytics/crawlers 返回 401。运行 python scripts/test-crawlers.py 检查分组、去重、时间范围和 IP 脱敏。

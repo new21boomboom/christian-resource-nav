@@ -1,6 +1,10 @@
 .crawl h2 {font-size:16px;margin:0 0 16px}
 .crawl>.analytics-panel {margin-top:16px}
-.crawl table {white-space:nowrap;min-width:750px}
+.crawl .analytics-grid + .analytics-grid {margin-top:16px}
+.crawl table {white-space:nowrap;min-width:600px}
+.crawl .crawl-group {background:#eaf5f0;color:#216b58}
+.crawl th[scope=row] {position:sticky;left:0;background:white;font-weight:500}
+.crawl th small {display:block;font-size:11px;color:var(--analytics-muted)}
 .crawl .analytics-source-wrap {overflow:auto}
 .crawl .crawl-rate {display:flex;align-items:center;gap:12px;margin:16px 0;font-size:13px;overflow-wrap:anywhere}
 .crawl progress {flex:1;min-width:40px;height:10px;accent-color:#207e69}
@@ -14,3 +18,5 @@
 .crawl-chart i:nth-of-type(2),.crawl-key span:nth-child(2) i {background:#5865b5}
 .crawl-chart i:nth-of-type(3),.crawl-key span:nth-child(3) i {background:#b76832}
 .crawl-chart i:nth-of-type(4),.crawl-key span:nth-child(4) i {background:#9875ad}
+.crawl-chart i:nth-of-type(5),.crawl-key span:nth-child(5) i {background:#2575a7}
+.crawl-chart i:nth-of-type(6),.crawl-key span:nth-child(6) i {background:#78857d}

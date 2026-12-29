@@ -58,7 +58,11 @@ export function classifySource(value) {
   if (/(^|\.)google\.(?:com|[a-z]{2}|(?:com|co)\.[a-z]{2})$/.test(host)) return ["Google", host];
   if (matches("bing.com")) return ["Bing", host];
   if (matches("baidu.com")) return ["百度", host];
-  if (["yahoo.com", "duckduckgo.com", "yandex.com", "yandex.ru", "sogou.com", "so.com", "ecosia.org"].some(matches)) return ["其他搜索引擎", host];
+  if (matches("so.com")) return ["360 搜索", host];
+  if (matches("sogou.com")) return ["搜狗", host];
+  if (matches("sm.cn")) return ["神马", host];
+  if (matches("so.toutiao.com")) return ["头条搜索", host];
+  if (["yahoo.com", "duckduckgo.com", "yandex.com", "yandex.ru", "ecosia.org"].some(matches)) return ["其他搜索引擎", host];
   if (matches("github.com") || matches("github.io")) return ["GitHub", host];
   if (["chatgpt.com", "openai.com", "perplexity.ai", "claude.ai", "copilot.microsoft.com", "deepseek.com"].some(matches)) return ["AI 推荐", host];
   if (["facebook.com", "instagram.com", "weixin.qq.com", "wechat.com", "x.com", "twitter.com", "reddit.com", "t.co", "youtube.com"].some(matches)) return ["社交媒体", host];
