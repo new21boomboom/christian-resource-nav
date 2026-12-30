@@ -76,6 +76,25 @@ function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "cont
 afterEach(() => vi.unstubAllGlobals());
 
 describe("每日官网探测", () => {
+  it("只平均同轮三网 HTTP 总耗时，错误响应有标记，换网址清除耗时", async () => {
+    const rows = control.map(({ probe, result }, i) => ({
+      probe, result: { ...result, statusCode: i === 1 ? 403 : 206, timings: { total: [101, 200, 301][i] } },
+    }));
+    expect(classifyMainland(verified.nodes, [control[0], ...rows.slice(1)], 200).averageMs).toBeNull();
+    expect(classifyMainland(verified.nodes, [chinaDown[0], ...rows.slice(1)], 200).averageMs).toBeNull();
+    const { db, d1 } = fixture();
+    try {
+      stubApi(rows);
+      db.prepare("UPDATE sites SET health_last_auto_round = ?, health_auto_http_status = 200").run(now);
+      await checkMainland(d1, 1, now, verified, []);
+      const read = () => db.prepare("SELECT mainland_avg_ms, mainland_http_error, mainland_probe_summary FROM sites").get();
+      expect(read()).toMatchObject({ mainland_avg_ms: 201, mainland_http_error: 403,
+        mainland_probe_summary: expect.stringMatching(/电信 .*101 ms.*联通 .*200 ms.*移动 .*301 ms/) });
+      db.exec("UPDATE sites SET url = 'https://example.org/'");
+      expect(read()).toEqual({ mainland_avg_ms: null, mainland_http_error: null, mainland_probe_summary: null });
+    } finally { db.close(); }
+  });
+
   it("使用本站自动探测的 HTTP 回应判定大陆连通性", () => {
     expect(classifyMainland(verified.nodes, control, 200).status).toBe("ACCESSIBLE");
     expect(classifyMainland(verified.nodes, [control[0], ...chinaDown.slice(1)], 200).status).toBe("PARTIAL");

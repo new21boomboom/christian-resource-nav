@@ -18,7 +18,7 @@ const measurementId = /^[A-Za-z0-9_-]{8,80}$/;
 
 interface ProbeRow {
   probe: { country: string; city: string; asn: number };
-  result: { status: string; statusCode?: number | null; rawBody?: string | null; rawHeaders?: string | null; rawOutput?: string | null };
+  result: { status: string; statusCode?: number | null; timings?: { total?: number | null }; rawBody?: string | null; rawHeaders?: string | null; rawOutput?: string | null };
 }
 
 class GlobalpingError extends Error {}
@@ -125,16 +125,26 @@ export function classifyMainland(controlNodes: MainlandControl["nodes"], rows: P
   const passed = rows.filter(({ result }) => isSuccessfulStatus(result.statusCode ?? null)).length;
   const failed = rows.filter(networkFailure).length;
   const online = isSuccessfulStatus(onlineHttpStatus);
+  const durations: number[] = [];
+  let httpError: number | null = null;
   const details = rows.map((row) => {
     const { probe, result } = row;
     const outcome = result.statusCode == null ? "未连通" : `HTTP ${result.statusCode}`;
-    return `${networks.get(probe.asn)} ${probe.city} ${outcome}`;
+    const total = result.timings?.total;
+    const timed = controlHasHttpResponse(row) && typeof total === "number" && Number.isSafeInteger(total) && total >= 0;
+    if (timed) durations.push(total);
+    if (result.statusCode != null && result.statusCode >= 400 && result.statusCode <= 599) httpError ??= result.statusCode;
+    return `${networks.get(probe.asn)} ${probe.city} ${outcome}${timed ? ` · ${total} ms` : ""}`;
   });
   details.push(`本站自动探测${online ? `HTTP ${onlineHttpStatus}` : "未连通"}`);
   const summary = details.join(" · ");
   const status = !online || passed + failed !== locations.length ? null : passed === locations.length ? "ACCESSIBLE" :
     failed === locations.length ? "INACCESSIBLE" : "PARTIAL";
-  return { status, summary } satisfies { status: MainlandAccessStatus | null; summary: string };
+  const averageMs = durations.length === locations.length
+    ? Math.round(durations.reduce((sum, ms) => sum + ms, 0) / locations.length) : null;
+  return { status, summary, averageMs, httpError } satisfies {
+    status: MainlandAccessStatus | null; summary: string; averageMs: number | null; httpError: number | null;
+  };
 }
 
 type Attempt = ReturnType<typeof classifyMainland>;
@@ -216,7 +226,7 @@ export async function checkMainland(db: CatalogD1, siteId: number, round: number
     if (error instanceof GlobalpingRateLimit) {
       await db.batch([
         deferMainlandProbes(db, error.retryAt),
-        db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?, mainland_last_auto_round = 0
+        db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?, mainland_avg_ms = NULL, mainland_http_error = NULL, mainland_last_auto_round = 0
           WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
           .bind(error.message, new Date().toISOString(), siteId, value, round),
       ]);
@@ -228,9 +238,10 @@ export async function checkMainland(db: CatalogD1, siteId: number, round: number
   const checkedAt = new Date().toISOString();
   const guard = [siteId, value, round];
   await db.batch([
-    db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?, mainland_probe_failures = CASE WHEN ? THEN 0 ELSE min(4, mainland_probe_failures + 1) END
+    db.prepare(`UPDATE sites SET mainland_probe_summary = ?, mainland_probe_checked_at = ?,
+      mainland_avg_ms = ?, mainland_http_error = ?, mainland_probe_failures = CASE WHEN ? THEN 0 ELSE min(4, mainland_probe_failures + 1) END
       WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
-      .bind(result.summary, checkedAt, result.status ? 1 : 0, ...guard),
+      .bind(result.summary, checkedAt, result.averageMs ?? null, result.httpError ?? null, result.status ? 1 : 0, ...guard),
     ...(result.status ? [db.prepare(`UPDATE sites SET mainland_auto_status = ?, mainland_auto_checked_at = ?
         WHERE id = ? AND url = ? AND mainland_last_auto_round = ? AND deleted_at IS NULL`)
       .bind(result.status, checkedAt, ...guard),

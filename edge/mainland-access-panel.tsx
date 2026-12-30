@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
+import { MainlandLatency } from "@/components/mainland-latency";
 import { StatusTime } from "@/components/health-indicator";
 import { broadcastHealthChange } from "@/lib/health-refresh";
 import { healthLabels, mainlandAccessLabels } from "@/lib/site-status";
@@ -80,6 +81,10 @@ function StatusRow({ site }: { site: MainlandAccessEntry }) {
       </form>
     </td>
     <td>
+      <span className="connection-caption">大陆访问耗时</span>
+      <MainlandLatency {...current} />
+    </td>
+    <td>
       <details className="connection-details">
         <summary>探测详情</summary>
         <p>在线自动探测：{autoHealthLabel}{current.autoHealthCheckedAt && <> · <StatusTime value={current.autoHealthCheckedAt} /></>}</p>
@@ -94,6 +99,6 @@ function StatusRow({ site }: { site: MainlandAccessEntry }) {
 
 export default function MainlandAccessPanel() {
   return <AdminSiteList<MainlandAccessEntry> endpoint={endpoint}
-    headers={["网站名称", "网站在线", "大陆直连", "探测记录"]}
+    headers={["网站名称", "网站在线", "大陆直连", "大陆访问耗时", "探测记录"]}
     renderRow={(site) => <StatusRow key={site.id} site={site} />} />;
 }

@@ -10,6 +10,7 @@ const pageSize = 20;
 const statusFields = `id, mainland_access_status AS status, availability_checked_at AS checkedAt,
   mainland_access_manual AS manual, mainland_auto_status AS autoStatus, mainland_auto_checked_at AS autoCheckedAt,
   mainland_probe_summary AS probeSummary, mainland_probe_checked_at AS probeCheckedAt,
+  mainland_avg_ms AS averageMs, mainland_http_error AS httpError,
   health_status AS autoHealthStatus, health_checked_at AS autoHealthCheckedAt,
   health_manual_status AS manualHealthStatus, health_manual_at AS manualHealthCheckedAt`;
 

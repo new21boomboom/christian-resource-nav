@@ -42,7 +42,8 @@ try {
   });
   p.on("dialog", (d) => d.accept());
   let connection = { id: 1, slug: "example-0", name: "连接测试", url: "https://example.org",
-    status: "PARTIAL", manual: false, autoStatus: "PARTIAL", autoHealthStatus: "UP", probeSummary: "电信 Guilin 未连通 · 本站自动探测（Cloudflare）HTTP 200" };
+    status: "ACCESSIBLE", manual: false, autoStatus: "ACCESSIBLE", autoHealthStatus: "UP", averageMs: 200, httpError: 403,
+    probeSummary: "电信 Guilin HTTP 403 · 100 ms · 联通 Nanning HTTP 200 · 200 ms · 移动 Beijing HTTP 200 · 300 ms · 本站自动探测（Cloudflare）HTTP 200" };
   await p.route("**/*", (route) => {
     const req = route.request(),
       path = new URL(req.url()).pathname,
@@ -53,13 +54,14 @@ try {
     }
     let data = {};
     const site = sites.find((s) => path.split("/")[4] === String(s.id));
+    if (path.startsWith("/api/admin/analytics")) return route.fulfill({ status: 503, json: { ok: false } });
     if (path.endsWith("/status")) data = { authenticated: true };
     else if (path.endsWith("/dashboard"))
       data = { categories, sites, tagGroups: [], settings: { siteName: "恩典导航" } };
     else if (path === "/api/admin/categories/2") {
       if (method === "PATCH") categoryOrder = req.postDataJSON().siteIds;
       const ids = sites.filter(site => site.categories.some(c => c.id === 2)).map(site => site.id);
-      data = { manual: categoryOrder !== null, siteIds: categoryOrder ?? ids };
+      data = { manual: categoryOrder !== null, siteIds: categoryOrder ?? ids, timings: { 2: { averageMs: 200, httpError: 403 } } };
     }
     else if (path === "/api/admin/mainland-access") {
       const query = new URL(req.url()).searchParams;
@@ -91,6 +93,7 @@ try {
   await p.goto("https://admin.test/admin");
   const rows = p.locator(".ledger-scroll tbody tr"),
     btn = (name) => p.getByRole("button", { name, exact: true }).first().click();
+  await btn("网站管理");
   await rows.first().waitFor();
   assert.equal(await rows.count(), 20);
   assert.equal(await rows.first().locator("strong").innerText(), "圣经资源 46");
@@ -102,6 +105,8 @@ try {
   const ordered = p.locator(".category-sites .sortable-admin-row");
   await ordered.first().waitFor();
   assert.equal(await ordered.count(), 23);
+  await ordered.first().locator(".mainland-latency").filter({ hasText: "200 ms" }).waitFor();
+  await ordered.nth(1).getByText("—", { exact: true }).waitFor();
   await btn("下移 圣经资源 1");
   await btn("返回分类");
   assert.deepEqual(categoryOrder.slice(0, 2), [4, 2]);
@@ -137,6 +142,7 @@ try {
     assert.equal(await width(), before + delta);
   }
   await p.reload();
+  await btn("网站管理");
   await rows.first().waitFor();
   assert.equal(await width(), original + 48);
   await grip.dblclick();
@@ -234,7 +240,9 @@ try {
   const table = p.getByRole("table", { name: "网站连接状态" });
   await table.getByText("连接测试").waitFor();
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
-  const probeSummary = table.getByText("电信 Guilin 未连通 · 本站自动探测HTTP 200", { exact: true });
+  await table.locator(".mainland-latency").filter({ hasText: "200 ms" }).waitFor();
+  await table.getByText("含 HTTP 403").waitFor();
+  const probeSummary = table.getByText(/电信 Guilin HTTP 403 · 100 ms.*300 ms · 本站自动探测HTTP 200/);
   assert.equal(await probeSummary.isVisible(), false);
   await table.getByText("探测详情").click();
   await probeSummary.waitFor();
@@ -246,7 +254,7 @@ try {
   await table.getByText(/不可直连 · 人工/).waitFor();
   await table.getByLabel("连接测试的大陆直连状态").selectOption("AUTO");
   await btn("保存大陆直连状态");
-  await table.getByText(/部分直连 · 自动/).waitFor();
+  await table.getByText(/可直连 · 自动/).waitFor();
   await p.getByLabel("按网站名称或网址搜索").fill("missing");
   await btn("搜索");
   await p.getByText("没有找到符合条件的网站。").waitFor();

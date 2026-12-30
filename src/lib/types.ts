@@ -12,7 +12,11 @@ export type AvailabilityStatus = (typeof availabilityStatuses)[number];
 export type SiteAvailabilityFilter = AvailabilityStatus | "OTHER";
 export const mainlandAccessStatuses = ["ACCESSIBLE", "PARTIAL", "INACCESSIBLE", "UNTESTED"] as const;
 export type MainlandAccessStatus = (typeof mainlandAccessStatuses)[number];
-export interface MainlandAccessEntry {
+export interface MainlandTiming {
+  averageMs: number | null;
+  httpError: number | null;
+}
+export interface MainlandAccessEntry extends MainlandTiming {
   id: number;
   slug: string;
   name: string;

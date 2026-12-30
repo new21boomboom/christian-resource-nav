@@ -72,7 +72,9 @@ describe("分类资源编辑排序", () => {
     const manual = [6, 5, 4, 2, 1, 3];
     try {
       await setCategorySiteOrder(2, manual);
-      expect(await getCategorySiteOrder(2)).toEqual({ manual: true, siteIds: manual });
+      getDb().exec("UPDATE sites SET mainland_avg_ms = 126, mainland_http_error = 403 WHERE id = 6");
+      expect(await getCategorySiteOrder(2)).toMatchObject({ manual: true, siteIds: manual,
+        timings: { 6: { averageMs: 126, httpError: 403 }, 1: { averageMs: null, httpError: null } } });
       for (const locale of [undefined, "en", "zh-Hant"] as const) {
         const page = await listSiteCards({ categoryId: 2, categorySnapshot: true, locale });
         expect(page.items.map(s => s.id)).toEqual([6, 5, 2, 1, 3]);

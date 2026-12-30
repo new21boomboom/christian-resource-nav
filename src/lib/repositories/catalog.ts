@@ -488,12 +488,18 @@ export async function getCategorySiteOrder(categoryId: number) {
   const order = siteOrder({ categoryId });
   const [category, members] = await batch([
     sql("SELECT site_order IS NOT NULL AS manual FROM categories WHERE id = ?", categoryId),
-    sql(`SELECT s.id FROM sites s JOIN categories c ON c.id = s.category_id
+    sql(`SELECT s.id, s.mainland_avg_ms, s.mainland_http_error FROM sites s JOIN categories c ON c.id = s.category_id
       WHERE s.deleted_at IS NULL AND (s.category_id = ? OR s.id IN
         (SELECT site_id FROM site_extra_categories WHERE category_id = ?))
       ORDER BY ${order.sql}`, categoryId, categoryId, ...order.values),
   ]);
-  return { manual: Boolean(category.results[0]?.manual), siteIds: members.results.map(row => Number(row.id)) };
+  return {
+    manual: Boolean(category.results[0]?.manual),
+    siteIds: members.results.map(row => Number(row.id)),
+    timings: Object.fromEntries(members.results.map(row => [Number(row.id), {
+      averageMs: row.mainland_avg_ms, httpError: row.mainland_http_error,
+    }])),
+  };
 }
 
 export async function listAdminSites(): Promise<AdminSite[]> {

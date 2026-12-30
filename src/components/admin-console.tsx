@@ -8,12 +8,13 @@ import {
   LogOut, MessageSquare, Plus, Save, Settings, Tags, Upload, Wifi,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { MainlandLatency } from "./mainland-latency";
 import { ResourceLogo } from "@/components/resource-logo";
 import { CategoryIcon } from "@/components/category-icon";
 import { AdminSiteTable } from "./admin-site-table";
 import { SortableAdminList } from "@/components/admin-sortables";
 import { broadcastHealthChange } from "@/lib/health-refresh";
-import type { AdminSite, AvailabilityCheck, Category, SiteSettings, Tag, TagGroup } from "@/lib/types";
+import type { AdminSite, AvailabilityCheck, Category, MainlandTiming, SiteSettings, Tag, TagGroup } from "@/lib/types";
 
 const CommentModeration = dynamic(() => import("@/components/comment-moderation").then((module) => module.CommentModeration));
 const SiteFormModal = dynamic(() => import("@/components/site-form-modal").then((module) => module.SiteFormModal));
@@ -185,7 +186,7 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
   mutate: <T>(url: string, method: string, data?: unknown) => Promise<T>;
   setNotice: (value: string) => void;
 }) {
-  type Order = { manual: boolean; siteIds: number[] };
+  type Order = { manual: boolean; siteIds: number[]; timings: Record<number, MainlandTiming> };
   const [selected, setSelected] = useState<{ category: Category; order: Order }>();
   const [pending, setPending] = useState(false);
 
@@ -221,6 +222,7 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
           <h2>{category.name} · {order.siteIds.length} 个网站</h2>
           <p role="status">{pending ? "正在保存…" : order.manual ? "手动排序 · 已保存，新网站排在末尾。" : "自动排序 · 当前按简体中文顺序预览。"}
             拖动或点击上下箭头即保存，三种语言共用此分类的手动顺序，不影响首页和其他分类。</p>
+          <p>大陆访问耗时为电信、联通、移动的 HTTP 请求平均值，三网数据不全时显示「—」。</p>
         </div>
         <div className="row-actions">
           {order.manual && <button disabled={pending} onClick={() => {
@@ -237,6 +239,7 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
               <div className="row-copy"><strong>{site.name}</strong>
                 <span>{!site.published && "未发布 · "}{site.category.id !== category.id && "附加分类 · "}{site.url}</span>
               </div>
+              <MainlandLatency {...order.timings[site.id]} />
             </>} />}
     </section>;
   }

@@ -213,11 +213,14 @@
 .connection-ledger .admin-site-list-search { padding: 14px 16px; margin: 0 }
 .connection-ledger .admin-site-list-search input { margin: 0 }
 .connection-ledger .admin-site-list-pages { justify-content: center; padding: 12px }
-.connection-ledger .ledger-scroll table { min-width: 760px }
+.connection-ledger .ledger-scroll table { min-width: 920px }
 .connection-ledger .ledger-scroll :is(th,td):last-child { right: auto; box-shadow: none }
 .connection-ledger td:last-child { position: static }
 .connection-ledger th:first-child { width: 23% }
-.connection-ledger th:last-child { width: 24% }
+.connection-ledger th:nth-child(4) { width: 116px }
+.connection-ledger th:last-child { width: 21% }
+.mainland-latency { display:inline-grid; flex:none; text-align:right; white-space:nowrap; font-size:13px; font-variant-numeric:tabular-nums; color:#31545a }
+.mainland-latency small { font-size:11px; color:#90540b }
 .connection-ledger td { padding-block: 12px }
 .connection-ledger .admin-site-list-edit { margin-top: 6px; max-width: 250px }
 .connection-ledger .admin-site-list-edit select { font-size: 13px; min-height: 36px }
