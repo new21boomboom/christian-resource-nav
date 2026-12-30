@@ -1,7 +1,8 @@
 import { ok, parseJson } from "@/lib/api";
 import { adminRoute } from "@/lib/admin-route";
-import { deleteCategory, updateCategory } from "@/lib/repositories/admin";
-import { categoryInputSchema } from "@/lib/validation";
+import { deleteCategory, setCategorySiteOrder, updateCategory } from "@/lib/repositories/admin";
+import { getCategorySiteOrder } from "@/lib/repositories/catalog";
+import { categoryInputSchema, categoryOrderSchema } from "@/lib/validation";
 
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
   return adminRoute(request, async () => {
@@ -16,5 +17,18 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
     const replacement = Number(new URL(request.url).searchParams.get("replacement"));
     await deleteCategory(Number(id), Number.isInteger(replacement) && replacement > 0 ? replacement : undefined);
     return ok({ deleted: true });
+  }, { mutate: true });
+}
+
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  return adminRoute(request, async () => ok(await getCategorySiteOrder(Number((await context.params).id))));
+}
+
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
+  return adminRoute(request, async () => {
+    const id = Number((await context.params).id);
+    const { siteIds } = categoryOrderSchema.parse(await parseJson(request));
+    await setCategorySiteOrder(id, siteIds);
+    return ok(await getCategorySiteOrder(id));
   }, { mutate: true });
 }

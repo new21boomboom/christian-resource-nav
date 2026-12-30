@@ -94,3 +94,7 @@ export const siteReorderSchema = z.object({
     }),
   ),
 });
+
+export const categoryOrderSchema = z.object({
+  siteIds: z.array(z.number().int().positive()).min(1).nullable(),
+});

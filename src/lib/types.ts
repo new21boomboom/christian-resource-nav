@@ -60,6 +60,7 @@ export interface Category {
   enabled: boolean;
   position: number;
   siteCount?: number;
+  manualSiteOrder?: boolean;
 }
 
 export interface Tag {

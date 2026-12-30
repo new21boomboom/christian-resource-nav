@@ -3,10 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
-import { createSite, getSiteTranslations, reorderSites, updateSite } from "@/lib/repositories/admin";
+import { createSite, getSiteTranslations, setCategorySiteOrder, reorderSites, updateSite } from "@/lib/repositories/admin";
 import { exportData, importData } from "@/lib/backup";
 import { siteInputSchema } from "@/lib/validation";
-import { getPublicSiteJson, getSiteBySlug, listAdminSites, listSiteCards, listSites } from "@/lib/repositories/catalog";
+import { getCategorySiteOrder, getPublicSiteJson, getSiteBySlug, listAdminSites, listSiteCards, listSites } from "@/lib/repositories/catalog";
 import type { SiteInput } from "@/lib/types";
 
 const fixtureDir = mkdtempSync(join(tmpdir(), "nav-catalog-order-"));
@@ -64,6 +64,39 @@ describe("分类资源编辑排序", () => {
       getDb().prepare("DELETE FROM site_translations WHERE slug IN (?, ?)").run(base.slug, renamed.slug);
       getDb().prepare("DELETE FROM sites WHERE id = ?").run(site.id);
     }
+  });
+
+  it("分类手动顺序覆盖自动分组，跨分类独立，恢复后仍按原规则排列", async () => {
+    const ids = async (categoryId?: number) => (await listSiteCards({ categoryId })).items.map(s => s.id);
+    const home = await ids(), other = await ids(1), initial = await ids(2);
+    const manual = [6, 5, 4, 2, 1, 3];
+    try {
+      await setCategorySiteOrder(2, manual);
+      expect(await getCategorySiteOrder(2)).toEqual({ manual: true, siteIds: manual });
+      for (const locale of [undefined, "en", "zh-Hant"] as const) {
+        const page = await listSiteCards({ categoryId: 2, categorySnapshot: true, locale });
+        expect(page.items.map(s => s.id)).toEqual([6, 5, 2, 1, 3]);
+      }
+      expect(await ids()).toEqual(home);
+      expect(await ids(1)).toEqual(other);
+      const db = getDb();
+      db.exec("INSERT INTO sites (id, slug, name_zh, url, short_description, description, category_id, position, featured, published) VALUES (99, 'late', 'Late', 'https://example.com/late', 'summary', 'about', 2, 0, 1, 1)");
+      try {
+        expect(await ids(2)).toEqual([6, 5, 2, 1, 3, 99]);
+      } finally {
+        db.exec("DELETE FROM sites WHERE id = 99");
+      }
+      const backup = await exportData();
+      await setCategorySiteOrder(2, null);
+      await importData(backup);
+      await expect(setCategorySiteOrder(2, [1, 1, 2, 3, 4, 5])).rejects.toMatchObject({ status: 409 });
+      await expect(setCategorySiteOrder(2, [1, 2, 3, 4, 5, 999])).rejects.toMatchObject({ status: 409 });
+      await expect(setCategorySiteOrder(2, [1])).rejects.toMatchObject({ status: 409 });
+      expect((await getCategorySiteOrder(2)).siteIds).toEqual(manual);
+    } finally {
+      await setCategorySiteOrder(2, null);
+    }
+    expect(await ids(2)).toEqual(initial);
   });
 
   it("保留推荐优先，同一优先级的主分类资源按后台顺序排列，再显示跨分类资源", async () => {

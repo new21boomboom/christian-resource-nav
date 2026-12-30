@@ -33,6 +33,7 @@ try {
     healthCheckedAt: "2026-01-02T03:04:00Z",
     healthConsecutiveFailures: 0,
   }));
+  let categoryOrder = null;
   const errors = [],
     orders = [];
   p.on("pageerror", (e) => {
@@ -55,6 +56,11 @@ try {
     if (path.endsWith("/status")) data = { authenticated: true };
     else if (path.endsWith("/dashboard"))
       data = { categories, sites, tagGroups: [], settings: { siteName: "恩典导航" } };
+    else if (path === "/api/admin/categories/2") {
+      if (method === "PATCH") categoryOrder = req.postDataJSON().siteIds;
+      const ids = sites.filter(site => site.categories.some(c => c.id === 2)).map(site => site.id);
+      data = { manual: categoryOrder !== null, siteIds: categoryOrder ?? ids };
+    }
     else if (path === "/api/admin/mainland-access") {
       const query = new URL(req.url()).searchParams;
       data = { page: 1, nextAfter: null, items: query.has("q") ? [] : [connection] };
@@ -91,6 +97,31 @@ try {
   async function capture(name) {
     if (process.env.TABLE_PREVIEW) await p.screenshot({ path: "data/hk/" + name + ".png" });
   }
+  await btn("分类排序");
+  await btn("APP与软件的网站排序");
+  const ordered = p.locator(".category-sites .sortable-admin-row");
+  await ordered.first().waitFor();
+  assert.equal(await ordered.count(), 23);
+  await btn("下移 圣经资源 1");
+  await btn("返回分类");
+  assert.deepEqual(categoryOrder.slice(0, 2), [4, 2]);
+  await btn("APP与软件的网站排序");
+  await ordered.first().getByText("圣经资源 3").waitFor();
+  const categoryHandles = ordered.locator(".drag-handle");
+  await categoryHandles.first().dragTo(categoryHandles.nth(2), { steps: 12 });
+  await ordered.first().getByText("圣经资源 1").waitFor();
+  assert.deepEqual(categoryOrder.slice(0, 3), [2, 6, 4]);
+  await p.setViewportSize({ width: 390, height: 844 });
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await btn("恢复自动排序");
+  await p.getByText(/自动排序 · 当前/).waitFor();
+  assert.equal(categoryOrder, null);
+  assert.equal(orders.length, 0);
+  await btn("返回分类");
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await p.setViewportSize({ width: 1229, height: 900 });
+  await btn("网站管理");
+  await rows.first().waitFor();
   await capture("ledger");
   const grip = p.getByRole("separator", { name: "网站名称列宽" });
   assert.equal(await p.getByRole("separator").count(), 8);

@@ -82,7 +82,7 @@ export async function getCategories(options?: { includeDisabled?: boolean }) {
       GROUP BY c.id
       ORDER BY c.position, c.id
     `));
-  return rows.map(mapCategory);
+  return rows.map(row => includeDisabled ? { ...mapCategory(row), manualSiteOrder: row.site_order != null } : mapCategory(row));
 }
 
 export async function getTagGroups(options?: { includeDisabled?: boolean }) {
@@ -388,6 +388,29 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   }
 
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
+  const { sql: orderBy, values: orderParams } = siteOrder(options);
+  const pageSize = clamp(options.pageSize ?? defaultPageSize, 1, maxPageSize);
+  const page = Math.max(options.page ?? 1, 1);
+  const from = `FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join} ${whereSql}`;
+  const [totalResult, siteResult] = await batch([
+    sql(`SELECT COUNT(*) AS count ${from}`, ...params),
+    sql(`SELECT json_group_array(json(item)) AS items FROM (
+      SELECT ${listedSiteJson(publicOnly, view === "cards", options.locale, options.categorySnapshot)} AS item ${from}
+      ORDER BY ${orderBy} LIMIT ? OFFSET ?
+    )`, ...params, ...orderParams, pageSize, (page - 1) * pageSize),
+  ]);
+  const total = Number(totalResult.results[0].count);
+  return {
+    itemsJson: String(siteResult.results[0].items),
+    page,
+    pageSize,
+    total,
+    totalPages: Math.max(Math.ceil(total / pageSize), 1),
+  };
+}
+
+function siteOrder(options: SiteListOptions) {
+  const localized = Boolean(translationJoin(options.locale));
   const orderParams: number[] = [];
   let orderBy: string;
   switch (options.sort) {
@@ -432,7 +455,12 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
         ), 4)
       END`;
       const categoryPriority = options.categoryId ? "(s.category_id <> ?), c.position, c.id" : "c.position";
-      if (options.categoryId) orderParams.push(options.categoryId);
+      // Only the selected category can override its default order. New members follow ranked ones.
+      const manual = options.categoryId ? `COALESCE((
+        SELECT j.key FROM json_each((SELECT site_order FROM categories WHERE id = ?)) j
+        WHERE j.value = s.id
+      ), 2147483647), ` : "";
+      if (options.categoryId) orderParams.push(options.categoryId, options.categoryId);
       // Keep PerfectCast at the end of its priority tier in Apps & Software.
       const categoryTail = options.categoryId === 5 ? "(s.slug = 'perfectcast-projection'), " : "";
       // Both categories use the nearest enabled region tag when a resource has several.
@@ -449,28 +477,23 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
         INNER JOIN tag_groups g ON g.id = t.group_id AND g.enabled = 1 AND g.name = '所在地区'
         WHERE st.site_id = s.id
       ), 5), ` : "";
-      orderBy = `${priority}, ${categoryTail}${regionPriority}${categoryPriority}, s.position, s.id`;
+      orderBy = `${manual}${priority}, ${categoryTail}${regionPriority}${categoryPriority}, s.position, s.id`;
       break;
     }
   }
-  const pageSize = clamp(options.pageSize ?? defaultPageSize, 1, maxPageSize);
-  const page = Math.max(options.page ?? 1, 1);
-  const from = `FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join} ${whereSql}`;
-  const [totalResult, siteResult] = await batch([
-    sql(`SELECT COUNT(*) AS count ${from}`, ...params),
-    sql(`SELECT json_group_array(json(item)) AS items FROM (
-      SELECT ${listedSiteJson(publicOnly, view === "cards", options.locale, options.categorySnapshot)} AS item ${from}
-      ORDER BY ${orderBy} LIMIT ? OFFSET ?
-    )`, ...params, ...orderParams, pageSize, (page - 1) * pageSize),
+  return sql(orderBy, ...orderParams);
+}
+
+export async function getCategorySiteOrder(categoryId: number) {
+  const order = siteOrder({ categoryId });
+  const [category, members] = await batch([
+    sql("SELECT site_order IS NOT NULL AS manual FROM categories WHERE id = ?", categoryId),
+    sql(`SELECT s.id FROM sites s JOIN categories c ON c.id = s.category_id
+      WHERE s.deleted_at IS NULL AND (s.category_id = ? OR s.id IN
+        (SELECT site_id FROM site_extra_categories WHERE category_id = ?))
+      ORDER BY ${order.sql}`, categoryId, categoryId, ...order.values),
   ]);
-  const total = Number(totalResult.results[0].count);
-  return {
-    itemsJson: String(siteResult.results[0].items),
-    page,
-    pageSize,
-    total,
-    totalPages: Math.max(Math.ceil(total / pageSize), 1),
-  };
+  return { manual: Boolean(category.results[0]?.manual), siteIds: members.results.map(row => Number(row.id)) };
 }
 
 export async function listAdminSites(): Promise<AdminSite[]> {

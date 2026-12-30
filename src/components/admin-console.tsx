@@ -8,6 +8,7 @@ import {
   LogOut, MessageSquare, Plus, Save, Settings, Tags, Upload, Wifi,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { ResourceLogo } from "@/components/resource-logo";
 import { CategoryIcon } from "@/components/category-icon";
 import { AdminSiteTable } from "./admin-site-table";
 import { SortableAdminList } from "@/components/admin-sortables";
@@ -184,6 +185,61 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
   mutate: <T>(url: string, method: string, data?: unknown) => Promise<T>;
   setNotice: (value: string) => void;
 }) {
+  type Order = { manual: boolean; siteIds: number[] };
+  const [selected, setSelected] = useState<{ category: Category; order: Order }>();
+  const [pending, setPending] = useState(false);
+
+  async function showOrder(category: Category, siteIds?: number[] | null) {
+    if (pending) return;
+    setNotice("");
+    setPending(true);
+    try {
+      const order = await mutate<Order>(`/api/admin/categories/${category.id}`, siteIds === undefined ? "GET" : "PATCH",
+        siteIds === undefined ? undefined : { siteIds });
+      setSelected({ category, order });
+      if (siteIds !== undefined) {
+        setDashboard(current => ({ ...current, categories: current.categories.map(item =>
+          item.id === category.id ? { ...item, manualSiteOrder: order.manual } : item) }));
+      }
+    } catch {
+      // mutate displays errors; retain the last confirmed order.
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (selected) {
+    const { category, order } = selected;
+    const sites = new Map(dashboard.sites.map(site => [site.id, site]));
+    const items = order.siteIds.flatMap(id => {
+      const site = sites.get(id);
+      return site ? [{ ...site, name: site.nameZh }] : [];
+    });
+    return <section className="admin-panel category-sites">
+      <div className="panel-heading">
+        <div>
+          <h2>{category.name} · {order.siteIds.length} 个网站</h2>
+          <p role="status">{pending ? "正在保存…" : order.manual ? "手动排序 · 已保存，新网站排在末尾。" : "自动排序 · 当前按简体中文顺序预览。"}
+            拖动或点击上下箭头即保存，三种语言共用此分类的手动顺序，不影响首页和其他分类。</p>
+        </div>
+        <div className="row-actions">
+          {order.manual && <button disabled={pending} onClick={() => {
+            if (window.confirm(`清除「${category.name}」的手动顺序，恢复各语言的自动排序？`)) void showOrder(category, null);
+          }}>恢复自动排序</button>}
+          <button disabled={pending} onClick={() => setSelected(undefined)}>返回分类</button>
+        </div>
+      </div>
+      {items.length !== order.siteIds.length ? <p role="alert">网站列表已变化，请刷新页面。</p>
+        : !items.length ? <p>此分类暂无网站。</p>
+        : <SortableAdminList items={items} onChange={next => showOrder(category, next.map(item => item.id))}
+            render={site => <>
+              <ResourceLogo className="category-order-logo" name={site.name} path={site.logoPath} />
+              <div className="row-copy"><strong>{site.name}</strong>
+                <span>{!site.published && "未发布 · "}{site.category.id !== category.id && "附加分类 · "}{site.url}</span>
+              </div>
+            </>} />}
+    </section>;
+  }
   async function add() {
     const name = window.prompt("新分类名称"); if (!name) return;
     const category = await mutate<Category>("/api/admin/categories", "POST", { name, icon: "BookHeart", color: "#36b7c9", description: "", enabled: true });
@@ -201,7 +257,29 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
     await mutate(`/api/admin/categories/${category.id}${replacement ? `?replacement=${replacement.id}` : ""}`, "DELETE");
     window.location.reload();
   }
-  return <section className="admin-panel"><div className="panel-heading"><div><h2>分类顺序</h2><p>拖动或使用上移、下移按钮调整前台分类顺序。</p></div><button className="primary-button" onClick={() => void add()}><Plus />新增分类</button></div><SortableAdminList items={dashboard.categories} onChange={async (items) => { setNotice(""); await mutate("/api/admin/categories/reorder", "POST", { ids: items.map((item) => item.id) }); setDashboard((current) => ({ ...current, categories: items })); setNotice("分类顺序已保存"); }} render={(category) => <><span className="row-color" style={{ background: category.color }}><CategoryIcon name={category.icon} /></span><div className="row-copy"><strong>{category.name}</strong><span>{category.description || "暂无说明"}</span></div><em>{category.siteCount || 0} 个网站</em><div className="row-actions"><button onClick={() => void edit(category)}>编辑</button><button className="danger" onClick={() => void remove(category)}>删除</button></div></>} /></section>;
+  return <section className="admin-panel category-manager">
+    <div className="panel-heading">
+      <div><h2>分类顺序</h2><p>拖动调整分类顺序。点击「网站排序」调整分类内的网站。</p></div>
+      <button className="primary-button" onClick={() => void add()}><Plus />新增分类</button>
+    </div>
+    <SortableAdminList items={dashboard.categories} onChange={async (items) => {
+      setNotice("");
+      await mutate("/api/admin/categories/reorder", "POST", { ids: items.map(item => item.id) });
+      setDashboard(current => ({ ...current, categories: items }));
+      setNotice("分类顺序已保存");
+    }} render={category => <>
+      <span className="row-color" style={{ background: category.color }}><CategoryIcon name={category.icon} /></span>
+      <div className="row-copy"><strong>{category.name}</strong>
+        <span>{category.manualSiteOrder ? "手动排序" : "自动排序"} · {category.siteCount ?? 0} 个已发布网站</span>
+      </div>
+      <div className="row-actions">
+        <button className="category-order-open" aria-label={`${category.name}的网站排序`} disabled={pending}
+          onClick={() => void showOrder(category)}>网站排序</button>
+        <button onClick={() => void edit(category)}>编辑</button>
+        <button className="danger" onClick={() => void remove(category)}>删除</button>
+      </div>
+    </>} />
+  </section>;
 }
 
 function TagManager({ dashboard, setDashboard, mutate, reload, setNotice }: {

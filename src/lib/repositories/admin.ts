@@ -268,6 +268,21 @@ export async function reorderRows(table: "categories" | "tag_groups" | "tags", i
     FROM json_each(?) ordered WHERE ${table}.id = ordered.value`, JSON.stringify(ids))]);
 }
 
+export async function setCategorySiteOrder(id: number, siteIds: number[] | null) {
+  const order = siteIds === null ? null : JSON.stringify(siteIds);
+  // Validate the complete membership in the same write; never reassign a site's primary category.
+  await requireChange(sql(`WITH members AS (
+      SELECT id FROM sites WHERE deleted_at IS NULL AND (category_id = ? OR id IN
+        (SELECT site_id FROM site_extra_categories WHERE category_id = ?))
+    ), requested AS (SELECT value FROM json_each(?))
+    UPDATE categories SET site_order = ?, updated_at = CURRENT_TIMESTAMP
+    WHERE id = ? AND (? IS NULL OR (
+      (SELECT count(*) FROM members) = (SELECT count(*) FROM requested)
+      AND NOT EXISTS (SELECT id FROM members EXCEPT SELECT value FROM requested)
+    ))`, id, id, order, order, id, order),
+    409, "CATEGORY_MEMBERS_CHANGED", "分类中的网站已变化，请刷新后重新排序");
+}
+
 export async function reorderSites(groups: Array<{ categoryId: number; siteIds: number[] }>) {
   const items = new Map(groups.flatMap(({ categoryId, siteIds }) => siteIds.map((id, position) => [id, [id, categoryId, position]] as const)));
   const payload = JSON.stringify([...items.values()]);
