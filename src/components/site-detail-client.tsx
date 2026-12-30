@@ -46,6 +46,17 @@ function DetailShareCard({ slug }: { slug: string }) {
   );
 }
 
+export function DetailBackRow({ returnTo }: { returnTo: string }) {
+  const t = usePublicText();
+  return <div className="detail-back-row">
+    <Link href={returnTo} prefetch={false} className="back-link" onNavigate={(event) => {
+      if (window.history.length <= 1) return;
+      event.preventDefault();
+      window.history.back();
+    }}><ArrowLeft size={14} aria-hidden="true" />{t("返回")}</Link>
+  </div>;
+}
+
 export function SiteDetailClient({ related, initialSite, categories, returnTo: fallback, settings, refreshInClient = true, categoryHref }: {
   related?: Discovery;
   initialSite: SiteDetail;
@@ -109,13 +120,7 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
         onCategory={(categoryId) => router.push(localePath(categoryId ? `/?category=${categoryId}` : "/", locale))}
       />
       <main>
-        <div className="detail-back-row">
-          <Link href={returnTo} prefetch={false} className="back-link" onClick={(event) => {
-            event.preventDefault();
-            if (window.history.length > 1) window.history.back();
-            else router.push(returnTo);
-          }}><ArrowLeft size={17} aria-hidden="true" />{t("返回")}</Link>
-        </div>
+        <DetailBackRow returnTo={returnTo} />
         <section className="detail-hero" style={{ "--category-color": site.category.color } as React.CSSProperties}>
           <ResourceLogo className="detail-logo" name={name} path={site.logoPath} eager />
           <div className="detail-heading">

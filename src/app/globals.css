@@ -719,6 +719,8 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
   .discovery-logo { width:36px; height:36px; }
 }
 
+.guide-page .detail-back-row { max-width: 912px; padding-inline: 16px; }
+.guide-page .guide { margin-top: 4px; }
 .guide {
   max-width: 880px;
   margin-inline: auto;

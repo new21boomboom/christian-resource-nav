@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PublicHeader } from "@/components/public-header";
 import { HomeClient } from "@/components/home-client";
-import { SiteDetailClient } from "@/components/site-detail-client";
+import { DetailBackRow, SiteDetailClient } from "@/components/site-detail-client";
 import { AboutContent } from "@/components/about-client";
 import { FaithStatementContent } from "@/components/faith-statement-content";
 import { AdminAuthForm } from "@/components/admin-auth-form";
@@ -92,7 +92,10 @@ function LocalizedPage({ page, snapshot, locale, analytics }: InitialPage) {
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={0}
       onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
       categoryHref={(id) => categoryPagePath(id, locale)} />
-    <main><Discover data={page.guide} /></main>
+    <main className="guide-page">
+      <DetailBackRow returnTo={localePath("/", locale)} />
+      <Discover data={page.guide} />
+    </main>
     <PublicFooter siteName={settings.siteName} />
   </div>;
   if (page.kind === "category") return <CategoryPage tagGroups={tagGroups} category={page.category} categories={categories} sites={page.sites}
