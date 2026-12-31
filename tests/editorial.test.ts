@@ -15,7 +15,9 @@ test("guides use visible resources, current access and Chinese course eligibilit
   add("svca-sunday-school", "UNTESTED", 1, 2);
   add("dao-voices", "UNTESTED", 1, 2);
   add("9marks-core-seminars", "ACCESSIBLE", 3, 2);
-  const { topics, related } = editorial(sites, "en");
+  const { topics, related, index } = editorial(sites, "en");
+  expect(index.links).toHaveLength(4);
+  for (const link of index.links) expect(link.intro?.trim()).toBeTruthy();
   expect(topics[0].items.map((s: { slug: string }) => s.slug)).toEqual(["god66-bible", "only-bible"]);
   add("jingdu-bible", "PARTIAL", 1, 5);
   expect(editorial(sites, "zh-Hans").topics[1].items).toMatchObject([{ slug: "jingdu-bible", note: "对照译本，再用原文词典查一个反复出现的词。" }]);

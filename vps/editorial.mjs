@@ -1,4 +1,5 @@
 import { guidePages, guideIndex, accessReport } from "../src/lib/guide-pages";
+import { reportIntro } from "./mainland-report.mjs";
 import { locales } from "../src/lib/i18n/locales";
 import { resourceName } from "../src/lib/i18n/resource-name";
 
@@ -193,7 +194,7 @@ export function editorial(sites, locale) {
     ranked.sort((a,b) => b.score - a.score || Math.abs(a.site.id - source.site.id) - Math.abs(b.site.id - source.site.id) || a.site.id - b.site.id);
     related[source.site.slug] = { items: ranked.slice(0,4).map(row => card(row.site)), links: matches };
   }
-  const index = { ...directory, directory: true, items: [], links: [...topics.map(({ path, title, intro }) => ({ path, title, intro })), report],
+  const index = { ...directory, directory: true, items: [], links: [...topics.map(({ path, title, intro }) => ({ path, title, intro })), { ...report, intro: reportIntro[i] }],
     intro: ["想用浏览器读圣经、挑一款手机 App，还是找一门中文课程？从你想做的事开始。", "想用瀏覽器讀聖經、挑一款手機 App，還是找一門中文課程？從你想做的事開始。", "Find a Chinese Bible reader, choose an app or start a theology course in Chinese."][i] };
   return { index, topics, related };
 }

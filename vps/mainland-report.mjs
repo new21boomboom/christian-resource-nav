@@ -3,6 +3,10 @@ import { locales } from "../src/lib/i18n/locales";
 import { resourceName } from "../src/lib/i18n/resource-name";
 import { categoryPagePath, categoryPageTitle } from "../src/lib/category-pages";
 
+export const reportIntro = ["哪些网站从中国大陆打开比较快？先看各分类的直连情况，再比较最近一周的三网响应时间。",
+  "哪些網站從中國大陸開啟比較快？先看各分類的直連情況，再比較最近一週的三網回應時間。",
+  "Compare access to Christian resources from mainland China and recent HTTP response times across three networks."];
+
 const day = 86400000;
 const carriers = ["telecom", "unicom", "mobile"];
 const ok = code => code >= 200 && code < 300;
@@ -53,9 +57,7 @@ export function mainlandReport(sites, categories, history, locale, now) {
   });
   return { path: accessReport.path, title: accessReport.title[i], items: [],
     links: [{ path: guideIndex.path, title: guideIndex.title[i] }],
-    intro: ["哪些网站从中国大陆打开比较快？先看各分类的直连情况，再比较最近一周的三网响应时间。",
-      "哪些網站從中國大陸開啟比較快？先看各分類的直連情況，再比較最近一週的三網回應時間。",
-      "Compare access to Christian resources from mainland China and recent HTTP response times across three networks."][i],
+    intro: reportIntro[i],
     report: { updated: stamp(now), totals: counts(visible), groups, rounds: rows.length,
       since: rows.length ? stamp(rows.reduce((t,r) => Math.min(t, r.checked_at), now)) : null,
       measured: visible.filter(s => history.has(s.id)).length,
