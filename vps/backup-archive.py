@@ -16,7 +16,7 @@ def validate(entries, data_name):
     for name, size in entries:
         if name in names or not (name == data_name or IMAGE.fullmatch(name) or STATIC.fullmatch(name)):
             raise ValueError('Unexpected archive member')
-        if not 0 < size <= (4 if name == data_name else 2) * 1024 * 1024:
+        if not 0 < size <= (8 if name == data_name else 2) * 1024 * 1024:
             raise ValueError('Invalid member size')
         names.add(name)
         total += size

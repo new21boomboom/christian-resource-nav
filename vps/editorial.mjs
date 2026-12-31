@@ -1,14 +1,21 @@
+import { guidePages, guideIndex, accessReport } from "../src/lib/guide-pages";
 import { locales } from "../src/lib/i18n/locales";
 import { resourceName } from "../src/lib/i18n/resource-name";
 
 export const guides = [
   {
-    path: "/topics/bible-in-china", category: 1,
-    title: ["中国大陆可直连的在线圣经", "中國大陸可直連的線上聖經", "Reading the Bible online in mainland China"],
+    ...guidePages[0],
+    choices: [
+      [["按章读", "按章讀", "Read by chapter"], "hangzhou-church-online-bible", "wedevote-bible", "life-builds"],
+      [["中英对照", "中英對照", "Parallel text"], "godsj-online-bible", "chinese-bible-online", "bible-gateway"],
+      [["听经", "聽經", "Listen"], "wordproject", "only-bible", "pengyou-lingting"],
+    ],
+    question: ["不装 App，怎么直接读圣经？", "不裝 App，怎麼直接讀聖經？", "Can I read without installing an app?"],
+    answer: ["在「可直连」中选一个网站，点「访问官网」，再按书卷和章数找经文。聚会前可以把常读的章节存为浏览器书签。", "在「可直連」中選一個網站，點「訪問官網」，再按書卷和章數找經文。聚會前可以把常讀的章節存為瀏覽器書籤。", "Choose a reader under Direct and follow the website link. Find a book and chapter, then bookmark that chapter before your group meets."],
     intro: [
-      "常用的读经网站打不开？先试试下面标为「可直连」的网站。用手机或电脑打开网页就能读圣经，不用装 App。",
-      "常用的讀經網站打不開？先試試下方標為「可直連」的網站。用手機或電腦打開網頁就能讀聖經，不用安裝 App。",
-      "If your usual Bible site won’t load in mainland China, try the sites under “Direct” first. You can read right in your browser without installing an app."
+      "只想读一章，选按书卷排列的读经网站。记不清经文出处，选能搜关键词的。和朋友一起读英文圣经，可以找支持中英对照的网站。下面按中国大陆的直连情况分组。",
+      "只想讀一章，選按書卷排列的讀經網站。記不清經文出處，選能搜尋關鍵詞的。和朋友一起讀英文聖經，可以找支援中英對照的網站。下方按中國大陸的直連情況分組。",
+      "Choose a book index to read a chapter, keyword search to find a verse or parallel text for a bilingual group. Readers are grouped by network access in mainland China."
     ],
     tip: [
       "「部分直连」表示不同地区或运营商的访问情况可能不同。本站探测的是网站入口，具体章节、音频和 App 的可用性可能有差异。建议收藏两个常用入口，方便随时切换。",
@@ -53,8 +60,14 @@ export const guides = [
     }
   },
   {
-    path: "/topics/chinese-bible-apps", category: 5,
-    title: ["中文圣经 App 怎么选？", "中文聖經 App 怎麼選？", "Choosing a Chinese Bible app"],
+    ...guidePages[1],
+    choices: [
+      [["读经计划", "讀經計畫", "Reading plans"], "youversion-bible"],
+      [["听经", "聽經", "Audio"], "wedevote-bible", "bible-is"],
+      [["查原文", "查原文", "Word study"], "jingdu-bible"],
+    ],
+    question: ["两款 App 都能读经，该怎么选？", "兩款 App 都能讀經，該怎麼選？", "How do I compare two Bible apps?"],
+    answer: ["试着在两款 App 里找到同一节经文，切换到你常用的译本，再关掉重开。若是给长辈选，也让他们自己试试能不能放大字体、找到播放键。", "試著在兩款 App 裡找到同一節經文，切換到你常用的譯本，再關掉重開。若是給長輩選，也讓他們自己試試能不能放大字體、找到播放鍵。", "Find the same verse in both apps, switch to your usual translation and reopen each app. If you’re choosing for a relative, let them try enlarging the text and starting the audio."],
     intro: [
       "上下班路上听圣经，可以用微读圣经。查经时常要对照译本、查原文，试试精读圣经。要是每天不知道该读哪一段，YouVersion 里有现成的读经计划。",
       "上下班路上聽聖經，可以用微讀聖經。查經時常要對照譯本、查原文，試試精讀聖經。要是每天不知道該讀哪一段，YouVersion 裡有現成的讀經計畫。",
@@ -79,8 +92,14 @@ export const guides = [
     }
   },
   {
-    path: "/topics/free-theology-courses", category: 2,
-    title: ["免费中文神学课程：从哪里开始？","免費中文神學課程：從哪裡開始？","Free theology courses in Chinese: where to start"],
+    ...guidePages[2],
+    choices: [
+      [["认识一卷书", "認識一卷書", "Book overview"], "bible-project"],
+      [["逐章研经", "逐章研經", "Chapter study"], "dao-voices"],
+      [["系统学习", "系統學習", "Structured course"], "liangyou-theological-seminary"],
+    ],
+    question: ["想带小组查经，需要先学完整套课程吗？", "想帶小組查經，需要先學完整套課程嗎？", "Do I need a full course to lead a Bible study?"],
+    answer: ["可以先从这周要读的经文开始。用「圣经项目」了解整卷书的脉络，再听「道声」的逐章讲解。预备问题时，回到经文本身，看看组员能从哪一节找到答案。", "可以先從這週要讀的經文開始。用「聖經項目」了解整卷書的脈絡，再聽「道聲」的逐章講解。預備問題時，回到經文本身，看看組員能從哪一節找到答案。", "Start with this week’s passage. Watch a BibleProject book overview, then listen to the chapter study on Dao Voices. For each discussion question, identify a verse the group can return to."],
     intro: [
       "想系统学神学，可以从良友圣经学院的「启航课程」开始。读经时碰到难懂的地方，就到「道声」找出那一章，听听老师怎么讲。",
       "想有系統地學神學，可以從良友聖經學院的「啟航課程」開始。讀經時碰到難懂的地方，就到「道聲」找出那一章，聽聽老師怎麼講。",
@@ -106,12 +125,16 @@ export const guides = [
   }
 ];
 
+export const topicPaths = [guideIndex.path, ...guidePages.map(g => g.path), accessReport.path];
+
 const tagged = (site, id) => site.tags.some(tag => tag.id === id);
 const card = site => ({ slug: site.slug, name: resourceName(site), logoPath: site.logoPath, note: site.shortDescription });
 
 export function editorial(sites, locale) {
   const i = locales.indexOf(locale);
   const links = guides.map(g => ({ path: g.path, title: g.title[i], category: g.category }));
+  const directory = { path: guideIndex.path, title: guideIndex.title[i] };
+  const report = { path: accessReport.path, title: accessReport.title[i] };
   const topics = guides.map((g, index) => {
     const items = [];
     for (const [slug, notes] of Object.entries(g.picks)) {
@@ -127,8 +150,12 @@ export function editorial(sites, locale) {
       }
       items.push(item);
     }
-    return { ...links[index], intro: g.intro[i], tip: g.tip[i], items: items.sort((a,b) => Number(!!a.partial) - Number(!!b.partial)),
-      links: links.filter(link => link.path !== g.path) };
+    const choices = g.choices.flatMap(([label, ...slugs]) => {
+      const match = slugs.map(slug => items.find(item => item.slug === slug && !item.partial)).find(Boolean);
+      return match ? [{ label: label[i], slug: match.slug, name: match.name }] : [];
+    });
+    return { ...links[index], choices, intro: g.intro[i], question: g.question[i], answer: g.answer[i], tip: g.tip[i], items: items.sort((a,b) => Number(!!a.partial) - Number(!!b.partial)),
+      links: [...links.filter(link => link.path !== g.path), report] };
   });
 
   // Score once per pair at publication, never during a visitor request.
@@ -166,5 +193,7 @@ export function editorial(sites, locale) {
     ranked.sort((a,b) => b.score - a.score || Math.abs(a.site.id - source.site.id) - Math.abs(b.site.id - source.site.id) || a.site.id - b.site.id);
     related[source.site.slug] = { items: ranked.slice(0,4).map(row => card(row.site)), links: matches };
   }
-  return { topics, related };
+  const index = { ...directory, directory: true, items: [], links: [...topics.map(({ path, title, intro }) => ({ path, title, intro })), report],
+    intro: ["想用浏览器读圣经、挑一款手机 App，还是找一门中文课程？从你想做的事开始。", "想用瀏覽器讀聖經、挑一款手機 App，還是找一門中文課程？從你想做的事開始。", "Find a Chinese Bible reader, choose an app or start a theology course in Chinese."][i] };
+  return { index, topics, related };
 }

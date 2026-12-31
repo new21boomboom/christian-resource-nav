@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, usePublicText } from "@/lib/i18n/context";
-import { localePath } from "@/lib/i18n/locales";
+import { accessReport, guideIndex, guidePages } from "@/lib/guide-pages";
+import { localePath, locales } from "@/lib/i18n/locales";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Filter, X } from "lucide-react";
@@ -36,6 +37,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
   categoryHref?: (categoryId: number) => string | null;
 }) {
   const locale = useLocale();
+  const language = locales.indexOf(locale);
   const t = usePublicText();
   const pathname = localePath(usePathname(), locale);
   const searchParams = useSearchParams();
@@ -391,6 +393,10 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
               )}
               <span className="visually-hidden" role="status">{!loading && sites.length > 0 ? `${sites.length} / ${total}` : ""}</span>
             </section>
+            {staticCatalog && <nav className="home-guides" aria-label={guideIndex.title[language]}>
+              <a href={localePath(guideIndex.path, locale)}>{guideIndex.title[language]} →</a>
+              {[...guidePages, accessReport].map(link => <a key={link.path} href={localePath(link.path, locale)}>{link.title[language]}</a>)}
+            </nav>}
           </section>
         </div>
       </main>

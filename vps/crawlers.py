@@ -91,7 +91,7 @@ def report(now, paths, logs, nets):
             bot["last"] = bot["last"][5:].replace("T", " ")
     coverage = []
     for label, pattern in [("首页", r"/(?:en|zh-hant)?"), ("分类页", r".*/categories/.+"),
-                           ("详情页", r".*/sites/.+"), ("专题页", r".*/topics/.+")]:
+                           ("详情页", r".*/sites/.+"), ("专题页", r".*/(?:topics(?:/.+)?|reports/mainland-access)")]:
         urls = {p for p in paths if re.fullmatch(pattern, p)}
         coverage.append(dict(label=label, seen=len(urls & seen), total=len(urls)))
     return dict(updated=now.strftime("%m-%d %H:%M"), start=(start-date(1970, 1, 1)).days,

@@ -8,7 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import { promisify } from 'node:util';
 
 const limit = 128 * 1024 * 1024;
-const jsonLimit = 4 * 1024 * 1024;
+const jsonLimit = 8 * 1024 * 1024;
 const run = promisify(execFile);
 let busy = false;
 

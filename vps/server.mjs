@@ -1,5 +1,6 @@
 import { createServer } from "node:http";
-import { editorial, guides } from "./editorial.mjs";
+import { mainlandReport, readHistory } from "./mainland-report.mjs";
+import { editorial, topicPaths } from "./editorial.mjs";
 import { stat, readFile, rename, mkdir, open, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -39,7 +40,7 @@ const pages = new Map(catalogPages.map(page => [page.key, page]));
 const queue = jobQueue(db);
 const detailAssets = new Map();
 const env = {
-  topicPaths: guides.map(g => g.path),
+  topicPaths,
   renderDetail,
   async sitemapDates() {
     try { return (await readIndexState(dir))?.dates ?? {}; }
@@ -160,6 +161,8 @@ async function publishAll(catalogOnly) {
   return withPublishLock(async () => {
     await inRequest(new Request(origin), env, async () => {
       const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
+      const now = Date.now();
+      const history = readHistory(db, now);
       const guide = ["# GraceMap · 恩典导航", "",
         "> A curated directory of Bible study tools, Christian apps, music, courses, media, churches and seminaries.",
         "", "Mainland access labels describe network availability at the time of testing, not endorsements or guarantees."];
@@ -202,11 +205,12 @@ async function publishAll(catalogOnly) {
           await writePublished(resolve(outputRoot, path.slice(1) + ".html"), categoryPublished);
         }
 
-        const { topics, related } = editorial(sites, locale);
+        const { index, topics, related } = editorial(sites, locale);
+        const report = mainlandReport(sites, categories, history, locale, now);
         const detail = pageAssets(await readFile(resolve("web", "_detail", segment, "fallback.html"), "utf8"));
         if (!detail.script || !detail.styles.length) throw Error("Missing guide assets");
         const guideSnapshot = { settings, categories, tagGroups: [], results: { ...snapshot.results, sites: [], total: 0 } };
-        for (const topic of topics) {
+        for (const topic of [index, ...topics, report]) {
           const path = base + topic.path.slice(1);
           guide.push("- [" + topic.title + "](" + origin + "/" + path + ")");
           const html = renderPage({ locale, snapshot: guideSnapshot, analytics: true, page: { kind: "topic", guide: topic } },

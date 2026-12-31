@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { accessReport, guideIndex, guidePages } from "../src/lib/guide-pages";
 import { guides } from "./editorial.mjs";
 import { categoryPagePath } from "../src/lib/category-pages";
 import { localePath, locales } from "../src/lib/i18n/locales";
@@ -50,7 +51,9 @@ function snapshot(db, previous) {
       site.featured, site.tags, [site.category_id, ...JSON.parse(site.extra)]]);
   }
   for (const guide of guides) record(guide.path, [guide, cards.filter(([slug]) => Object.hasOwn(guide.picks, slug))], today);
-  record("/", [settings.site_name, catalogTitle, catalogDescription, categories, cards], today);
+  record(guideIndex.path, [guideIndex, guides.map(g => [g.title, g.intro]), accessReport], today);
+  record(accessReport.path, [accessReport, categories, cards.map(([slug]) => slug)], today);
+  record("/", [settings.site_name, catalogTitle, catalogDescription, categories, cards, guidePages, accessReport], today);
   record("/about", settings.about_text, settings.updated_at);
   record("/faith-statement", faithStatements);
   for (const category of categories) {

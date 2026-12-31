@@ -5,6 +5,7 @@ import { brandName, catalogDescription, catalogTitle, publicText } from "@/lib/i
 import { faithStatements } from "@/lib/i18n/faith-statement";
 import { resourceName, resourcePageTitle } from "@/lib/i18n/resource-name";
 import { categoryPagePath, categoryPageTitle } from "@/lib/category-pages";
+import { categoryItems } from "./catalog-snapshot";
 import { PageView } from "./page";
 import { SiteCard } from "@/components/site-card";
 import { LocaleProvider } from "@/lib/i18n/context";
@@ -53,18 +54,16 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
   const urlFor = (path: string) => publicOrigin + localePath(path, locale);
   const structured = path && (page.kind === "topic" || page.kind === "category" || page.kind === "detail") ? {
     "@context": "https://schema.org",
-    "@type": page.kind === "topic" ? "Article" : page.kind === "category" ? "CollectionPage" : "WebPage",
+    "@type": page.kind === "topic" ? (page.guide.directory ? "CollectionPage" : "Article") : page.kind === "category" ? "CollectionPage" : "WebPage",
     name: title, description, inLanguage: locale, url: urlFor(path),
     breadcrumb: { "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name, item: urlFor("/") },
       { "@type": "ListItem", position: 2, name: page.kind === "topic" ? page.guide.title : page.kind === "detail" ? resourceName(page.site) : t(page.category.name), item: urlFor(path) },
     ] },
-    headline: page.kind === "topic" ? page.guide.title : undefined,
+    headline: page.kind === "topic" && !page.guide.directory ? page.guide.title : undefined,
     mainEntity: page.kind === "topic" ? undefined : page.kind === "category" ? {
       "@type": "ItemList",
-      itemListElement: page.sites.map((site, index) => ({
-        "@type": "ListItem", position: index + 1, name: resourceName(site), url: urlFor("/sites/" + site.slug),
-      })),
+      itemListElement: categoryItems(page.sites, locale),
     } : { "@type": "WebSite", name: resourceName(page.site), url: page.site.url },
   } : null;
   const pageMarkup = structured ? '<script type="application/ld+json">' + JSON.stringify(structured).replaceAll("<", "\\u003c") + '</script>' : "";

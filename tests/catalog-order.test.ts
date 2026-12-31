@@ -54,11 +54,14 @@ describe("分类资源编辑排序", () => {
       expect(JSON.parse((await getPublicSiteJson(renamed.slug, "en"))!)).toMatchObject(edited);
       expect(JSON.parse((await getPublicSiteJson(renamed.slug, "zh-Hant"))!)).toMatchObject(hant);
       expect(JSON.parse((await getPublicSiteJson(renamed.slug))!).description).toBe(base.description);
+      getDb().prepare("INSERT INTO mainland_history VALUES (?, ?, 200, 206, 200, 100, 110, 120)").run(site.id, Date.now());
       const backup = await exportData();
-      await importData({ ...backup, tables: { ...backup.tables, site_translations: undefined } });
+      await importData({ ...backup, tables: { ...backup.tables, site_translations: undefined, mainland_history: undefined } });
+      expect(getDb().prepare("SELECT * FROM mainland_history").all()).toEqual([]);
       expect(await getSiteTranslations(site.id)).toEqual(translations);
       getDb().prepare("DELETE FROM site_translations WHERE slug = ?").run(renamed.slug);
       await importData(backup);
+      expect(getDb().prepare("SELECT * FROM mainland_history").all()).toMatchObject([{ site_id: site.id, mobile_ms: 120 }]);
       expect(await getSiteTranslations(site.id)).toEqual(translations);
     } finally {
       getDb().prepare("DELETE FROM site_translations WHERE slug IN (?, ?)").run(base.slug, renamed.slug);

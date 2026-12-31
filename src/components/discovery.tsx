@@ -1,14 +1,15 @@
 import { BookOpen, ChevronRight, Lightbulb } from "lucide-react";
 import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { localePath } from "@/lib/i18n/locales";
+import { AccessReport, type Report } from "./access-report";
 import { ResourceLogo } from "./resource-logo";
 
-export type GuideLink = { path: string; title: string };
+export type GuideLink = { path: string; title: string; intro?: string };
 export type Discovery = {
   items: { slug: string; name: string; logoPath?: string | null; note: string; partial?: boolean }[];
   links: GuideLink[];
 };
-export type Guide = Discovery & GuideLink & { intro: string; tip: string };
+export type Guide = Discovery & GuideLink & { intro: string; tip?: string; directory?: boolean; report?: Report; question?: string; answer?: string; choices?: { label: string; slug: string; name: string }[] };
 
 function GuideLinks({ links }: { links: GuideLink[] }) {
   const locale = useLocale();
@@ -49,12 +50,19 @@ function GuideArticle({ guide }: { guide: Guide }) {
   return <article className="site-comments guide">
     <header>
       <h1>{guide.title}</h1>
-      <div className="guide-meta">
-        <BookOpen size={17} aria-hidden="true" />{guideLabel(locale)}
-        <span>{count} {en ? count === 1 ? "resource" : "resources" : traditional ? "個資源" : "个资源"}</span>
-      </div>
+      {!guide.directory && <div className="guide-meta">
+        <BookOpen size={17} aria-hidden="true" /><a href={localePath("/topics", locale)}>{guideLabel(locale)}</a>
+        {guide.report ? <span>{en ? "Updated" : "更新"} {guide.report.updated} UTC+8</span> : <span>{count} {en ? count === 1 ? "resource" : "resources" : traditional ? "個資源" : "个资源"}</span>}
+      </div>}
       <p>{guide.intro}</p>
+      {!!guide.choices?.length && <dl className="guide-choices">
+        {guide.choices.map(choice => <div key={choice.slug}>
+          <dt>{choice.label}</dt>
+          <dd><a href={localePath("/sites/" + choice.slug, locale)}>{choice.name}</a></dd>
+        </div>)}
+      </dl>}
     </header>
+    {guide.report && <AccessReport data={guide.report} />}
     {groups.map(partial => {
       const items = guide.items.filter(item => item.partial === partial);
       if (!items.length) return null;
@@ -76,12 +84,13 @@ function GuideArticle({ guide }: { guide: Guide }) {
         })}
       </div>;
     })}
-    {!count && <p>{en ? "No matching resources right now." : traditional ? "暫無符合條件的資源" : "暂无符合条件的资源"}</p>}
-    <aside><Lightbulb size={20} aria-hidden="true" /><p>{guide.tip}</p></aside>
+    {!guide.report && !guide.directory && !count && <p>{en ? "No matching resources right now." : traditional ? "暫無符合條件的資源" : "暂无符合条件的资源"}</p>}
+    {guide.question && <section className="guide-question"><h2>{guide.question}</h2><p>{guide.answer}</p></section>}
+    {guide.tip && <aside><Lightbulb size={20} aria-hidden="true" /><p>{guide.tip}</p></aside>}
     <nav>
-      <h2>{en ? "More guides" : traditional ? "延伸閱讀" : "延伸阅读"}</h2>
+      {!guide.directory && <h2>{en ? "More guides" : traditional ? "延伸閱讀" : "延伸阅读"}</h2>}
       {guide.links.map(link => <a key={link.path} href={localePath(link.path, locale)}>
-        {link.title}<ChevronRight size={16} aria-hidden="true" />
+        <span>{link.title}{link.intro && <small>{link.intro}</small>}</span><ChevronRight size={16} aria-hidden="true" />
       </a>)}
     </nav>
   </article>;

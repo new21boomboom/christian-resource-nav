@@ -1,5 +1,14 @@
+import { resourceName } from "@/lib/i18n/resource-name";
+import { localePath, type Locale } from "@/lib/i18n/locales";
+import { publicOrigin } from "@/lib/public-origin";
 import type { InitialPage } from "./types";
 import type { SiteCardData } from "@/lib/types";
+
+export function categoryItems(sites: SiteCardData[], locale: Locale) {
+  return sites.map((site, index) => ({
+    "@type": "ListItem", position: index + 1, name: resourceName(site), url: publicOrigin + localePath("/sites/" + site.slug, locale),
+  }));
+}
 
 export interface CatalogTemplate {
   initial: InitialPage;
@@ -57,7 +66,14 @@ export function snapshotHtml(template: CatalogTemplate, sites: SiteCardData[]) {
   const before = template.before.replace(/<link rel="preload" as="image" (?:href|imageSrcSet)="[^"]+"\/>/g, "")
     .replace('<div class="public-page"', () => [...preloads].join("") + '<div class="public-page"');
   if (initial.page.kind === "category") {
-    return before.replace(/data-orders="[0-9,;]*"/, 'data-orders="' + categoryOrders(sites) + '"') + grid + template.after;
+    // Keep the search engines' list in sync with the visible card order.
+    const updated = before.replace(/<script type="application\/ld\+json">([^<]+)<\/script>/g, (tag, json) => {
+      const data = JSON.parse(json);
+      if (data.mainEntity?.["@type"] !== "ItemList") return tag;
+      data.mainEntity.itemListElement = categoryItems(sites, initial.locale);
+      return '<script type="application/ld+json">' + JSON.stringify(data).replaceAll("<", "\\u003c") + "</script>";
+    });
+    return updated.replace(/data-orders="[0-9,;]*"/, 'data-orders="' + categoryOrders(sites) + '"') + grid + template.after;
   }
   return before + grid + template.after + JSON.stringify(initial).replaceAll("<", "\\u003c") + template.tail;
 }

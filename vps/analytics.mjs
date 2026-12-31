@@ -4,7 +4,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import ipaddr from "ipaddr.js";
-import { guides } from "./editorial.mjs";
+import { topicPaths } from "./editorial.mjs";
 import { categoryPagePath } from "../src/lib/category-pages";
 import { visibleMembership } from "../src/lib/repositories/catalog";
 
@@ -15,7 +15,7 @@ const minute = 60_000;
 const journeyAge = 30 * minute;
 const locales = new Set(["zh-Hans", "zh-Hant", "en"]);
 const categoryPaths = new Map([1, 2, 3, 4, 5, 6, 7].map(id => [categoryPagePath(id), "category-" + id]));
-const publicPages = new Map([...guides.map(g => [g.path, "topic"]), ["/", "home"], ["/about", "about"], ["/faith-statement", "faith-statement"], ["/submit", "submit"]]);
+const publicPages = new Map([...topicPaths.map(path => [path, "topic"]), ["/", "home"], ["/about", "about"], ["/faith-statement", "faith-statement"], ["/submit", "submit"]]);
 const linkKinds = new Set(["official", "description", "google-play", "app-store"]);
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const automation = /bot\b|chatgpt-user|claude-user|perplexity-user|crawler|spider|slurp|facebookexternalhit|headless|preview|uptime|monitor|globalping|christianresourcenav|aifamily\/|wget|curl|httpclient|python-requests/i;

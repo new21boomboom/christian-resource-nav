@@ -84,13 +84,17 @@ describe("每日官网探测", () => {
     expect(classifyMainland(verified.nodes, [chinaDown[0], ...rows.slice(1)], 200).averageMs).toBeNull();
     const { db, d1 } = fixture();
     try {
-      stubApi(rows);
+      stubApi([rows[2], rows[0], rows[1]]);
       db.prepare("UPDATE sites SET health_last_auto_round = ?, health_auto_http_status = 200").run(now);
       await checkMainland(d1, 1, now, verified, []);
       const read = () => db.prepare("SELECT mainland_avg_ms, mainland_http_error, mainland_probe_summary FROM sites").get();
       expect(read()).toMatchObject({ mainland_avg_ms: 201, mainland_http_error: 403,
-        mainland_probe_summary: expect.stringMatching(/电信 .*101 ms.*联通 .*200 ms.*移动 .*301 ms/) });
+        mainland_probe_summary: expect.stringMatching(/移动 .*301 ms.*电信 .*101 ms.*联通 .*200 ms/) });
+      const history = db.prepare("SELECT * FROM mainland_history");
+      expect(history.all()).toMatchObject([{ telecom: 206, unicom: 403, mobile: 206,
+        telecom_ms: 101, unicom_ms: 200, mobile_ms: 301 }]);
       db.exec("UPDATE sites SET url = 'https://example.org/'");
+      expect(history.all()).toEqual([]);
       expect(read()).toEqual({ mainland_avg_ms: null, mainland_http_error: null, mainland_probe_summary: null });
     } finally { db.close(); }
   });

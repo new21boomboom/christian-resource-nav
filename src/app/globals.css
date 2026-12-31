@@ -160,6 +160,10 @@ a.detail-category:hover, .detail-tags a:hover { text-decoration: underline; }
 .list-toolbar h2 { margin: 2px 0 0; font-size: 24px; letter-spacing: -.025em; }
 .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .site-list-section { margin-top: 38px; }
+.home-guides { display:flex; flex-wrap:wrap; gap:4px 24px; align-items:center; padding-top:18px; border-top:1px solid var(--line); margin-top:36px; font-size:14px; color:#40566c }
+.home-guides a { display:flex; min-height:44px; align-items:center }
+.home-guides a:first-child, .home-guides a:hover { color:#096b76 }
+@media(max-width:700px) { .home-guides { display:grid; gap:0; margin-top:24px; padding-top:10px } }
 .list-actions { display: flex; align-items: center; gap: 7px; color: #8592a2; font-size: 13px; }.list-actions strong { color: var(--ink); }.list-actions select { margin-left: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: white; color: #59677a; }
 
 .site-card { position: relative; min-width: 0; min-height: 238px; padding: 21px; overflow: hidden; border: 1px solid #dee8f0; border-radius: 22px; background: linear-gradient(145deg, #fff 65%, #f9fcff); box-shadow: 0 9px 26px rgba(46,70,96,.06); display: flex; flex-direction: column; justify-content: space-between; row-gap: 8px; transition: transform .18s, box-shadow .18s, border-color .18s; }
@@ -777,4 +781,31 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
   .guide-entry > svg { grid-row: 1; }
   .guide-entry p { grid-column: 1/-1; font-size: 13px; }
   .guide aside { padding: 14px; gap: 8px; margin: 8px 0 24px; }
+}
+.guide nav small { display:block; font-size:14px; color:#435970; margin-top:5px }
+.guide header h1 + p { margin-top:16px }
+.guide-choices { display:flex; flex-wrap:wrap; gap:8px 26px; margin:16px 0 0; font-size:14px; line-height:1.6 }
+.guide-choices div { display:flex; gap:10px; align-items:baseline }
+.guide-choices dt { color:#54697b }
+.guide-choices dd { margin:0 }
+.guide-choices a { display:inline-block; padding:6px 0; color:#096b76; text-underline-offset:4px; text-decoration:underline }
+@media(max-width:700px) { .guide-choices { display:grid; gap:0 } .guide-choices dt { min-width:7em } }
+.guide-question { padding:18px 0; border-top:1px solid var(--line) }
+.guide-question h2, .access-report h2 { font-size:17px; line-height:1.55; margin:0 0 10px }
+.access-report { margin-bottom:28px; font-variant-numeric:tabular-nums }
+.access-report h2:not(:first-child) { margin-top:28px }
+.access-report h3 { font-size:15px; color:#315765; margin:22px 0 10px }
+.access-report dl { display:grid; grid-template-columns:repeat(3,1fr); margin:14px 0; border-radius:12px; background:#eff8fa; padding:16px 4px; font-size:13px; text-align:center }
+.access-report dd { color:#096b76; font-size:19px; margin:5px 0 0 }
+.access-report p + p { margin-top:10px }
+.report-scroll { overflow-x:auto; margin:10px 0 14px; border-radius:10px }
+.report-scroll table { width:100%; border-collapse:collapse; text-align:right; font-size:13px }
+.report-scroll :is(td,th) { padding:12px 9px; white-space:nowrap; border-bottom:1px solid var(--line); font-weight:400 }
+.report-scroll th:first-child { text-align:left; white-space:normal; min-width:118px }
+.report-scroll :is(thead,tfoot) { color:#315765; background:#eff8fa }
+.report-scroll a { color:#096b76 }
+.report-scroll small { display:block; font-size:11px; color:#54697b; white-space:nowrap; margin-top:3px }
+@media(max-width:700px) {
+  .report-scroll th:first-child { position:sticky; left:0; background:#eff8fa; max-width:142px }
+  .report-scroll tbody th:first-child { background:white; box-shadow:4px 0 6px -6px #315765 }
 }

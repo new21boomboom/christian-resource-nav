@@ -44,6 +44,7 @@ const backupSchema = z.object({
       description: z.string().min(1).max(5000),
     })).optional(),
     site_extra_categories: z.array(z.record(z.string(), z.unknown())).optional(),
+    mainland_history: z.array(z.record(z.string(), z.number().int().nonnegative().nullable())).optional(),
     resource_comments: z.array(commentBackupRow).optional(),
   }),
 });
@@ -57,6 +58,7 @@ const exportTables = [
   "site_translations",
   "site_tags",
   "site_extra_categories",
+  "mainland_history",
 ] as const;
 
 const commentSelect = `SELECT c.id, s.slug AS site_slug, c.name, c.body, c.status, c.created_at, c.reviewed_at

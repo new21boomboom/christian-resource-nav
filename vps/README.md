@@ -51,3 +51,9 @@
 - 部署 vps/crawlers.py 到 /srv/gracemap，创建属主 gracemap、权限 0700 的 /var/lib/gracemap/crawlers。将 crawlers.service 和 crawlers.timer 以 gracemap-crawlers 为前缀安装到 /etc/systemd/system。运行 systemctl daemon-reload、systemctl start gracemap-crawlers.service、systemctl enable --now gracemap-crawlers.timer。
 - 仅定时任务通过 SupplementaryGroups=adm 读取 Nginx 访问日志。每小时第 07 和 37 分钟重算北京时间近七日主域名汇总；不导出 IP 和路径。官方地址段每日刷新，连续不可用超过七日则不再核验。后台的 AI 推荐落地次数来自已有访问统计库，不按爬虫请求计算。
 - 更新 production.conf 和 server.cjs 后重新发布目录，确认 /llms.txt 可读、匿名请求 /api/admin/analytics/crawlers 返回 401。运行 python scripts/test-crawlers.py 检查分组、去重、时间范围和 IP 脱敏。
+
+## 原创专题与大陆访问报告
+
+- 部署前备份数据库、页面及 Nginx 配置，再按顺序应用 0190、0191 迁移。上线 server.cjs、backup-archive.py、crawlers.py、同版前端资源及模板，配置 production.conf 并检查 nginx -t。运行 gracemap-publish.service，在三种语言下核对 /topics、/reports/mainland-access 及 sitemap.xml。
+- 复用已通过对照校验的每日探测，按电信、联通、移动保存 HTTP 状态（0 为网络失败）与毫秒数；更换入口后清除原网址历史。每小时发布时清理超过 30 天的样本，自动汇总到静态页面。后台 ZIP 备份包含历史，旧备份没有历史时从空记录重新积累。
+- 直连标签描述网络能否连通；报告的成功率要求三网同轮均为 2xx。速度列表另要求最近有效轮次不超过 48 小时、三网计时完整且目录标为可直连。每类最多列 5 个，按近 7 天三网平均耗时的中位数排序，不改分类展示顺序。
