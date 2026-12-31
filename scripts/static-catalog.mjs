@@ -53,14 +53,12 @@ async function readCatalog(name) {
 export async function buildTranslationsSql() {
   const [sites, data] = await Promise.all([readCatalog("sites"), readCatalog("site-translations")]);
   const slugs = new Set(sites.map(({ slug }) => slug));
-  const links = (text) => [...text.matchAll(/\[[^\]\r\n]+\]\((https?:\/\/[^\s)]+)\)/g)].map((match) => match[1]).sort();
+  const validateLinks = text => [...text.matchAll(/\[[^\]\r\n]+\]\(([^\s)]+)\)/g)].map(match => match[1])
+    .filter(url => !/^\/(?!\/)[\w./-]+$/.test(url)).forEach(publicUrl);
   for (const site of sites) {
-    if (site.published && !Object.hasOwn(data, site.slug)) throw new Error(`Missing translations for ${site.slug}`);
-    for (const [locale, translation] of Object.entries(data[site.slug] ?? {})) {
-      if (JSON.stringify(links(translation.description)) !== JSON.stringify(links(site.description))) {
-        throw new Error(`Description links differ for ${site.slug}: ${locale}`);
-      }
-    }
+    if (site.published && !Object.hasOwn(data, site.slug)) throw new Error("Missing translations for " + site.slug);
+    // Localized descriptions can refer to different official editions and apps.
+    for (const copy of [site, ...Object.values(data[site.slug] ?? {})]) validateLinks(copy.description);
   }
   for (const slug of Object.keys(data)) if (!slugs.has(slug)) throw new Error(`Unknown translated resource ${slug}`);
   return translationsSql(translationRows(data));

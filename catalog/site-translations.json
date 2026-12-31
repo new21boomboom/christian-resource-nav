@@ -3514,5 +3514,797 @@
       "shortDescription": "Read the King James Version with inline cross-references and a Chinese navigation menu.",
       "description": "Choose a book in the Chinese drop-down menu, then select a chapter number. Open the buttons marked 串珠 to explore related verses. The English entry opens the KJV text; the menus and book names remain in Chinese."
     }
+  },
+  "biblepics": {
+    "en": {
+      "name": "BiblePics",
+      "shortDescription": "Read the Bible with AI illustrations and explore biblical figures, places and family trees.",
+      "description": "Browse illustrated chapters, trace family relationships and explore biblical locations. BiblePics also offers reading plans, quizzes and simulated conversations with biblical figures. The AI images and dialogue are creative interpretations, not historical reconstructions or quotations from Scripture."
+    },
+    "zh-Hant": {
+      "name": "BiblePics 聖經圖畫",
+      "shortDescription": "配合 AI 插畫閱讀聖經，探索聖經人物、地點和家譜。",
+      "description": "BiblePics 將經文與 AI 生成的插畫放在一起，方便按卷章閱讀，也可透過人物家譜和地點資料了解故事背景。網站另有讀經計畫、聖經測驗和 AI 模擬人物對話。插畫和對話屬於創意演繹，並非歷史還原或經文原話，請對照聖經原文閱讀。"
+    }
+  },
+  "ministry-of-heaven": {
+    "en": {
+      "name": "Ministry of Heaven",
+      "shortDescription": "Free Bible teaching, sermons, videos and articles organized by topic.",
+      "description": "Ministry of Heaven offers topical collections of sermons, video playlists and articles covering the gospel, basic Christian doctrine and discipleship. Many videos are hosted on YouTube."
+    },
+    "zh-Hant": {
+      "name": "Ministry of Heaven",
+      "shortDescription": "免費英文聖經教學網站，按主題整理講道、教學影片和文章。",
+      "description": "Ministry of Heaven 提供英文聖經教學資源，按主題整理講道影片、播放清單和文章，涵蓋福音、基督教基礎教義和門徒訓練。許多影片透過 YouTube 播放。"
+    }
+  },
+  "bible-chat": {
+    "en": {
+      "name": "Bible Chat",
+      "shortDescription": "AI Bible Q&A, audio Scripture and daily devotionals.",
+      "description": "Ask a question about a passage, then read the verses cited in the AI response in context. You can also listen to the Bible or follow a daily plan with Scripture, reflection and prayer. Some features require a paid subscription."
+    },
+    "zh-Hant": {
+      "name": "Bible Chat 聖經問答",
+      "shortDescription": "AI 聖經問答、聽經和每日靈修。",
+      "description": "讀經時遇到不明白的經節，可以輸入問題，查看 AI 回答中引用的經文，再翻回聖經核對上下文。也可以收聽有聲聖經，或跟著每日計畫讀經、默想和禱告。部分功能需要付費訂閱。App 在中國大陸無法直連。"
+    }
+  },
+  "chinese-bible-online": {
+    "en": {
+      "name": "Chinese Bible Online",
+      "shortDescription": "Read the Chinese Union Version alongside the NIV or KJV, one verse at a time.",
+      "description": "The link opens John 1 with the KJV below each Chinese verse. Select NIV to switch translations, or use 简 and 繁 to change between simplified and traditional Chinese. The menus are in Chinese. You can also [download PDF editions](https://www.chinesebibleonline.com/resource) for offline reading."
+    },
+    "zh-Hant": {
+      "name": "中文聖經在線",
+      "shortDescription": "閱讀簡繁體和合本，搜尋經文，逐節對照英文 NIV 或 KJV。",
+      "description": "只記得經文裡的幾個字？在首頁搜尋框輸入關鍵字，就能查找出處。選好書卷和章節後，點「NIV」或「KJV」，每節中文下方就會顯示英文。想離線閱讀，可以到[資源下載](https://www.chinesebibleonline.com/resource)儲存簡體或繁體的舊約、新約 PDF。"
+    }
+  },
+  "wordproject": {
+    "en": {
+      "name": "Wordproject Audio Bible",
+      "shortDescription": "Read along with Bible recordings in Mandarin, English and other languages.",
+      "description": "Choose a book and chapter, then press play above the text to hear it read aloud. For listening practice, open the [Mandarin audio Bible](https://www.wordproject.org/bibles/audio/04_chinese/index.htm). You can also compare Chinese characters with pinyin and English in the parallel Bible."
+    },
+    "zh-Hant": {
+      "name": "Wordproject 多語言有聲聖經",
+      "shortDescription": "邊讀和合本邊聽普通話朗讀，也可以對照拼音、英文和其他語言。",
+      "description": "開啟「聖經」，選好書卷和章節，點經文上方的播放鍵，就能跟著普通話朗讀一起讀。只想聽經，可以直接開啟[中文有聲聖經](https://www.wordproject.org/bibles/audio/04_chinese/index.htm)。網站還提供拼音版和多語言對照，方便練習中文發音。Android 使用者也可查看[官網離線聽經應用程式下載頁](https://www.wordproject.org/bibles/app/wpplus.htm)。"
+    }
+  },
+  "recovery-version": {
+    "en": {
+      "name": "Holy Bible Recovery Version",
+      "shortDescription": "Read the Recovery Version online and compare its wording with other Bible translations.",
+      "description": "Select [Read Online](https://text.recoveryversion.bible/) for the English Bible text without notes. The study edition includes outlines, footnotes and cross-references. Witness Lee wrote the New Testament notes, and the Old Testament notes draw primarily on his Life-study of the Bible. The app store links below are for the Chinese edition from Taiwan Gospel Book Room."
+    },
+    "zh-Hant": {
+      "name": "聖經恢復本",
+      "shortDescription": "線上閱讀和檢索恢復本經文，支援簡繁切換，適合與和合本、新譯本對照研讀。",
+      "description": "臺灣福音書房提供的《聖經恢復本》網頁版可按書卷、章節或關鍵字查找經文。研讀時，可以把同一段經文與和合本、新譯本對照，留意不同譯本的用詞。恢復本的綱目、註解和串珠是輔助研讀的資料，並非經文本身。新約註解由李常受撰寫，舊約註解主要依據他的《生命讀經》編寫。詳見[編譯說明](https://recoveryversion.com.tw/about)及[中文版電子聖經下載頁](https://bible.twgbr.org/)。"
+    }
+  },
+  "jidu123": {
+    "en": {
+      "name": "Jidu123 Christian Directory",
+      "shortDescription": "Browse Christian websites by topic, read site profiles and save favorite links in your browser. The interface is in Chinese.",
+      "description": "Jidu123 is a free Chinese-language directory affiliated with Lingdong Web Directory. It groups links to Bible resources, news, media, churches, seminaries and counseling services. Turn on 百科模式 to read a site profile before visiting, or select 我要收藏 to save up to 20 links in your current browser. There is also a [Christian music section](https://www.jidu123.cn/music/). The sites represent different faith traditions, so check their statements of faith and sources when choosing materials."
+    },
+    "zh-Hant": {
+      "name": "基督教導航",
+      "shortDescription": "按主題尋找基督教網站，可查看網站介紹，把常用網址收藏在瀏覽器裡。",
+      "description": "基督教導航是靈動網址導航旗下的公益網址目錄，按資訊、聖經資料、影音、教會、神學院和培訓輔導等主題整理網站。想先了解一個網站，可以開啟「百科模式」再點選站名。選擇「我要收藏」，可在目前的瀏覽器儲存最多 20 個常用網址。另有[基督教音樂專區](https://www.jidu123.cn/music/)。目錄中的網站來自不同信仰背景，選用資料時請留意各站的信仰聲明和內容來源。"
+    }
+  },
+  "chinese-standard-bible": {
+    "en": {
+      "name": "Chinese Standard Bible",
+      "shortDescription": "Read or listen to the Chinese Standard Bible in simplified or traditional Chinese.",
+      "description": "Choose 开始阅读 on the Chinese homepage, then select a book and chapter. Use the version menu to compare passages or adjust the playback speed when listening."
+    },
+    "zh-Hant": {
+      "name": "聖經中文標準譯本",
+      "shortDescription": "線上閱讀中文標準譯本，支援簡繁切換、經文對照和聽讀。",
+      "description": "從首頁的「開始閱讀」進入，選擇書卷和章節。想比較同一節經文的不同譯法，可以在版本選單中選擇對照閱讀。聽讀時可按需要調整播放速度。"
+    }
+  },
+  "hkacm": {
+    "en": {
+      "name": "ACM Hong Kong",
+      "shortDescription": "Find worship songs, choir training and music licensing information from ACM Hong Kong.",
+      "description": "Browse the [song catalog](https://www.hkacm.org/music/) in Chinese to plan a worship service or small group meeting. ACM also offers children’s choirs and youth music programs. Check its licensing guidelines before printing a songbook or recording a performance."
+    },
+    "zh-Hant": {
+      "name": "香港基督徒音樂事工協會 ACM",
+      "shortDescription": "查找 ACM 敬拜詩歌，了解詩班培訓和詩歌使用授權。",
+      "description": "為崇拜或小組聚會選歌時，可以從[詩歌搜尋](https://www.hkacm.org/music/)開始。協會也有兒童詩班、少年樂隊及青年敬拜隊。若要製作歌本、錄製影音或在聚會中使用詩歌，請先查看官網的版權申請須知。"
+    }
+  },
+  "the-navigators": {
+    "en": {
+      "name": "The Navigators",
+      "shortDescription": "Practical guides for one-to-one discipleship, Bible study, Scripture memory and prayer.",
+      "description": "The Navigators helps Christians learn to follow Jesus alongside others. Start with the [Bible study resources](https://www.navigators.org/topic/bible-study/?post_type=resource) for a group or a one-to-one meeting. [Taiwan Navigators](https://www.navigators.org.tw/) offers articles and publications in Chinese."
+    },
+    "zh-Hant": {
+      "name": "基督教導航會",
+      "shortDescription": "提供門徒訓練、小組查經、背經和禱告材料。",
+      "description": "導航會鼓勵信徒在日常生活中一起讀經、禱告，陪伴彼此成長。中文入口為台灣導航會，可在[資源中心](https://www.navigators.org.tw/article/all/1)閱讀文章和刊物。帶領英語小組的同工也可使用[英文查經資料](https://www.navigators.org/topic/bible-study/?post_type=resource)。"
+    }
+  },
+  "gnci": {
+    "en": {
+      "name": "GoodNews Communication International",
+      "shortDescription": "Explore Chinese-language testimonies, devotional videos and Christian programs from Hong Kong.",
+      "description": "This Hong Kong ministry shares the gospel through stories, video and theater. Read [personal testimonies](https://www.gnci.org.hk/testimony) about coming to faith in Jesus or explore the [devotional series](https://www.gnci.org.hk/waterdrop). The site is in Chinese."
+    },
+    "zh-Hant": {
+      "name": "真証傳播",
+      "shortDescription": "閱讀香港信徒的生命見證，收看信仰節目和多媒體靈修短片。",
+      "description": "真証傳播以文字、影音和舞台劇分享福音。[見證專欄](https://www.gnci.org.hk/testimony)記錄不同背景的人如何認識耶穌，以及信仰如何影響他們的生活。想找每日靈修材料，可以看看[靈之水滴](https://www.gnci.org.hk/waterdrop)。"
+    }
+  },
+  "christian-weekly": {
+    "en": {
+      "name": "Christian Weekly",
+      "shortDescription": "Read Hong Kong church news and search past issues of this Chinese-language weekly.",
+      "description": "Published by the Hong Kong Chinese Christian Churches Union, Christian Weekly pairs local church reporting with columns by pastors, seminary teachers and church members. Browse the archive by issue or search for articles by topic."
+    },
+    "zh-Hant": {
+      "name": "基督教週報",
+      "shortDescription": "香港華人基督教聯會出版的週報，可檢索歷期報道及信仰專欄。",
+      "description": "《基督教週報》報道香港教會和機構的近況，也刊登牧者、神學院教師及信徒撰寫的文章。查找過去的報道時，可從「各期網頁連結」按期瀏覽，或使用「文章搜尋」查找相關主題。"
+    }
+  },
+  "christian-tribune": {
+    "en": {
+      "name": "Christian Tribune",
+      "shortDescription": "News, interviews and personal stories from churches in Taiwan and Chinese communities worldwide.",
+      "description": "Based in Taiwan, Christian Tribune covers local churches, overseas Chinese congregations and international Christian news. Its Chinese-language interviews explore how faith shapes family life, work and missions. Some content requires a subscription."
+    },
+    "zh-Hant": {
+      "name": "基督教論壇報",
+      "shortDescription": "關注台灣及海外華人教會，閱讀人物專訪、新聞專題和信仰見證。",
+      "description": "《基督教論壇報》由台灣基督教論壇基金會營運。讀者可以按台灣教會、華人教會和普世教會瀏覽新聞，也可以從「人物見證」讀到信徒在家庭、職場和宣教中的經歷。部分內容需訂閱。"
+    }
+  },
+  "w247": {
+    "en": {
+      "name": "W247 · Chinese Worship Songs",
+      "shortDescription": "Find Chinese worship songs by theme or occasion, with lyrics, scores, backing tracks and slides.",
+      "description": "Browse the [song catalog](https://w247.net/catalog/) or choose a theme such as Communion, baptism or weddings. The Chinese site also features Cantonese and Taiwanese Hokkien songs and stories behind the music. Follow the site’s attribution instructions for noncommercial use."
+    },
+    "zh-Hant": {
+      "name": "小羊詩歌靈修網",
+      "shortDescription": "按經文、節期和聚會主題選歌，免費下載歌詞、歌譜、伴奏和投影片。",
+      "description": "小羊詩歌由林婉容創辦。準備聖餐、洗禮或婚禮時，可以按主題找歌，也可從[詩歌總目](https://w247.net/catalog/)查找曲目。網站另有粵語、閩南語詩歌和創作故事。非商業使用時，請按官網說明註明作者和出處。"
+    }
+  },
+  "xiaocao-music": {
+    "en": {
+      "name": "Grass Music Ministry",
+      "shortDescription": "Explore Xiaocao’s original Chinese Christian songs, videos and personal testimony.",
+      "description": "Xiaocao began writing Christian songs in 2004 after years of laboratory work. Read her story on the English homepage or browse the [album list](https://www.xiaocaoshige.org/en/audios.html) for titles such as Hold My Hand and You Are God. The songs are primarily in Chinese."
+    },
+    "zh-Hant": {
+      "name": "小草詩歌",
+      "shortDescription": "按專輯查找小草的原創福音詩歌、影片和創作見證。",
+      "description": "小草從 2004 年開始寫歌，在官網分享了從實驗室工作到創作福音詩歌的經歷。開啟[歌曲下載](https://www.xiaocaoshige.org/audios.html)，可按專輯瀏覽《牽我的手》《禱告》《超越苦難》等作品。"
+    }
+  },
+  "melody-of-my-heart": {
+    "en": {
+      "name": "Melody of My Heart Ministry",
+      "shortDescription": "Browse Chinese worship albums and find the ministry’s song permission form.",
+      "description": "Founded in California in 1997, Melody of My Heart publishes original Chinese worship music, including albums about Israel and Jerusalem. Browse the album covers on the Chinese homepage or visit the [permissions page](https://www.momh.org/copyright) for the ministry’s application form."
+    },
+    "zh-Hant": {
+      "name": "我心旋律",
+      "shortDescription": "瀏覽《天父》《回家》《邁向錫安》等原創敬拜專輯，查詢詩歌使用授權。",
+      "description": "我心旋律是 1997 年成立於美國加州的音樂事工。首頁按專輯展示詩歌，既有《大海中的道路》等早期作品，也有以以色列和耶路撒冷為主題的創作。教會或機構計畫使用詩歌時，可在[版權宣告](https://www.momh.org/copyright)下載申請表。"
+    }
+  },
+  "fhl-hymns": {
+    "en": {
+      "name": "FHL Taiwanese Hymns",
+      "shortDescription": "Find Taiwanese Hokkien hymn slides and MP3 accompaniments by hymn number.",
+      "description": "FHL provides worship materials in Taiwanese Hokkien, including responsive readings and creeds. Use the hymn number to find matching files in the [slide directory](https://ftp.fhl.net/FHL/audio/song_ppt/) and [accompaniment directory](https://ftp.fhl.net/FHL/audio/taigi_psalm/). The music is for noncommercial use."
+    },
+    "zh-Hant": {
+      "name": "信望愛詩歌音樂網",
+      "shortDescription": "按聖詩編號查找台語禮拜用的投影片和 MP3 伴奏。",
+      "description": "信望愛資訊中心提供的台語聖詩資料庫也收錄啟應文和信仰告白。已知詩歌編號時，可直接進入[投影片目錄](https://ftp.fhl.net/FHL/audio/song_ppt/)或[伴奏目錄](https://ftp.fhl.net/FHL/audio/taigi_psalm/)查找對應檔案。官網註明音樂資料可免費複製、贈送，不得商用。"
+    }
+  },
+  "send-international": {
+    "en": {
+      "name": "SEND International",
+      "shortDescription": "Explore cross-cultural missions, church planting and ways to pray or serve with SEND.",
+      "description": "SEND partners with churches to train disciples and plant churches among people with little access to the gospel. Explore service opportunities or read about [SEND’s approach](https://www.send.org/unitedstates/aboutus). The [Taiwan office](https://www.send.org/taiwan) offers information for Chinese speakers."
+    },
+    "zh-Hant": {
+      "name": "SEND 國際差傳協會",
+      "shortDescription": "了解跨文化宣教、門徒訓練和植堂，查找參與機會和代禱資料。",
+      "description": "SEND 國際差傳協會與各地教會合作，差派宣教士到較少有機會接觸福音的群體中，開展門徒訓練並建立教會。中文入口為台灣辦公室，可先閱讀[華人事工的異象與使命](https://www.send.org/send-taiwan--about)，或查看[宣教代禱](https://www.send.org/pray-taiwan)。"
+    }
+  },
+  "fieldpartner": {
+    "en": {
+      "name": "FieldPartner International",
+      "shortDescription": "Find cross-cultural missions training for preparation, life on the field and the transition home.",
+      "description": "FieldPartner’s [courses](https://fieldpartner.org/courses/) draw on missionaries’ experiences before departure, on the field and after returning home. Sending churches can also find training materials. The [Chinese site](https://fpinter.org/) includes country prayer guides."
+    },
+    "zh-Hant": {
+      "name": "禾場伙伴網路宣教學院",
+      "shortDescription": "從出發前的預備到返國適應，按宣教階段選課，查找代禱資料。",
+      "description": "禾場伙伴邀請有跨文化經驗的宣教士分享實際經歷。[中文課程](https://fpinter.org/courses/)按預備期、禾場期和返國期整理，也有給差會和教會的材料。小組安排宣教禱告會時，可以從[全球禱告地圖](https://fpinter.org/prayer-maps/)選一個國家，了解當地需要。"
+    }
+  },
+  "bible-study-downloads": {
+    "en": {
+      "name": "Bible Study Downloads",
+      "shortDescription": "Download free Bible study notes, PDFs and editable slides by book, topic or language.",
+      "description": "Browse courses from Genesis to Revelation and adapt slides for a class or study group. Most materials were written by Dr. Rick Griffith. The site notes that some translations used AI. See the [Chinese collection](https://biblestudydownloads.org/languages/chinese/) for translated teaching materials."
+    },
+    "zh-Hant": {
+      "name": "聖經研讀課件下載",
+      "shortDescription": "按聖經書卷和主題下載中文查經講義、PDF 和可編輯的 PowerPoint 課件。",
+      "description": "準備查經或主日學時，可以從中文頁面按書卷和主題找課件。《聖經的常見主題》按創世記到啟示錄的順序整理了五百多張投影片。大部分資料由 Rick Griffith 博士編寫。官網說明部分譯文使用了人工智慧，備課時請對照經文核實。"
+    }
+  },
+  "everystudent-taiwan": {
+    "en": {
+      "name": "EveryStudent Taiwan",
+      "shortDescription": "Chinese-language articles for students exploring faith, suffering, loneliness and relationships.",
+      "description": "The digital team at Taiwan Campus Crusade for Christ publishes articles in Traditional Chinese for university students. Explore questions about loneliness and family relationships or start with [Who is Jesus?](https://everystudent.com.tw/content/WhoIsHe/faith201/)."
+    },
+    "zh-Hant": {
+      "name": "EveryStudent 台灣大學生信仰問答",
+      "shortDescription": "從孤單、苦難和人際關係談起，回應大學生對上帝和耶穌的疑問。",
+      "description": "台灣學園傳道會數位策略團隊為大學生整理的信仰探索網站。可以從「生命話題」閱讀與父母相處、面對孤單等文章，也可以從[耶穌是誰？](https://everystudent.com.tw/content/WhoIsHe/faith201/)開始了解基督教信仰。"
+    }
+  },
+  "hrjh-music": {
+    "en": {
+      "name": "Lingting · Christian Audio",
+      "shortDescription": "Browse Chinese worship music, backing tracks, Bible stories, sermons and audiobooks.",
+      "description": "Explore [genres](https://m.hrjh.org/genres) for traditional hymns, contemporary worship and instrumental tracks. Families can browse [playlists](https://m.hrjh.org/playlists) for children’s Bible stories and sing-alongs. The [album library](https://m.hrjh.org/albums) also includes sermon series and book discussions. The site is in Chinese."
+    },
+    "zh-Hant": {
+      "name": "聆聽 · 靈聽",
+      "shortDescription": "按風格找讚美詩、伴奏和兒童詩歌，也可收聽講道、有聲書和聖經故事。",
+      "description": "想找傳統聖詩、現代敬拜或純音樂伴奏，可以從[音頻分類](https://m.hrjh.org/genres)開始。給孩子選節目時，可在[播放清單](https://m.hrjh.org/playlists)中找到《小羊聖經故事》和《開心唱首歌》。網站也按[專輯](https://m.hrjh.org/albums)整理了講道和讀書節目。"
+    }
+  },
+  "ifstm": {
+    "en": {
+      "name": "International Fellowship of Christian Short Term Missions",
+      "shortDescription": "Explore IFSTM’s short-term missions network, training programs and multilingual outreach materials.",
+      "description": "The English link opens IFSTM’s collection of talks and outreach videos in English or with English interpretation or subtitles. Visit the [main website in Chinese](https://ifstms.org/) for regional centers and training programs. Check the [copyright guidelines](https://eresource.ifstms.org/eng/) before sharing materials."
+    },
+    "zh-Hant": {
+      "name": "國際短宣使團",
+      "shortDescription": "查找各地短宣中心、宣教訓練課程和多語種福音材料。",
+      "description": "國際短宣使團（國宣）聯絡各地華人短宣中心，提供佈道和宣教訓練。想參加短宣，可從官網查看各地中心和課程。準備小組分享時，可到[電子資源中心](https://eresource.ifstms.org/)按主題、講員或語言查找文章、音頻和影片，使用前請留意版權指引。"
+    }
+  },
+  "cgn-chinese": {
+    "en": {
+      "name": "CGN Chinese",
+      "shortDescription": "Chinese-language Christian television, live and on demand.",
+      "description": "CGN Chinese streams Christian programs around the clock. Its on-demand library includes daily devotionals, Bible stories for children, worship services, theology lectures and family testimonies. The site offers Simplified and Traditional Chinese menus."
+    },
+    "zh-Hant": {
+      "name": "CGN 中文台",
+      "shortDescription": "觀看中文講道、靈修和兒童節目，支援直播與回看。",
+      "description": "CGN 中文台全天直播基督教節目，也提供隨選影片。每天讀經時，可以跟著《活潑的生命》靈修；陪孩子讀聖經時，可以一起看《聖經樂園》。隨選影片區還有崇拜實況、神學講座和家庭見證。"
+    }
+  },
+  "voice-of-salvation": {
+    "en": {
+      "name": "Voice of Salvation",
+      "shortDescription": "Christian radio, testimonies, audiobooks and audio dramas in Chinese.",
+      "description": "Founded in Taiwan in 1974, Voice of Salvation produces Christian radio programs for Chinese-speaking listeners. Browse the [Chinese program directory](https://www.vos.org.tw/index.aspx) for children’s stories, family discussions, devotional readings and audio dramas. The center also offers Bible correspondence courses.\n\n[App information in Chinese](https://www.vos.org.tw/News_detail.aspx?NewsID=N1oPzjetrhVYUP5zxI%2bHrw%3d%3d) · [Google Play](https://play.google.com/store/apps/details?id=tw.thinkyes.vos)"
+    },
+    "zh-Hant": {
+      "name": "救恩之聲廣播中心",
+      "shortDescription": "收聽華語福音廣播、生命見證、有聲書和廣播劇。",
+      "description": "救恩之聲廣播中心於 1974 年在台灣成立。節目按主題分類，家長可以在「兒童天地」找故事，也可以到「婚姻家庭」聽夫妻和親子話題。想系統學習聖經，可查看[聖經函授課程](https://www.vos.org.tw/profile3.aspx)。\n\n[官方 App 介紹](https://www.vos.org.tw/News_detail.aspx?NewsID=N1oPzjetrhVYUP5zxI%2bHrw%3d%3d) · [Google Play](https://play.google.com/store/apps/details?id=tw.thinkyes.vos)"
+    }
+  },
+  "mfci": {
+    "en": {
+      "name": "Minorities for Christ International",
+      "shortDescription": "Explore cross-cultural missions and find prayer resources for unreached people groups.",
+      "description": "Minorities for Christ International (MFCI) focuses on people groups with limited access to the gospel. Start with the [Prayer Map](https://mfci.cc/prayer-map/?lang=en) to select a group for a church prayer meeting. The site also explains the M2M missionary program and the organization’s statement of faith."
+    },
+    "zh-Hant": {
+      "name": "少數民族宣教中心",
+      "shortDescription": "了解跨文化宣教事工，按族群查找代禱資料。",
+      "description": "少數民族宣教中心（MFCI）關注較少有機會聽到福音的族群。準備宣教禱告會時，可以從[未得之民代禱地圖](https://mfci.cc/prayer-map/)認識一個族群，再結合差會的代禱信和季刊，了解當地的需要。官網也介紹 M2M 宣教事工和差會的信仰宣言。"
+    }
+  },
+  "puritans-books": {
+    "en": {
+      "name": "Puritans Books",
+      "shortDescription": "Read Chinese translations of Puritan writings alongside English originals, or listen to audiobooks in Chinese.",
+      "description": "The [reviewed translations](https://puritansbooks.com/chinese-puritan) include Thomas Manton’s Assurance to All the Heirs of Promise, with a bilingual document and an English PDF. Browse the [catalog by author](https://puritansbooks.com/books) or listen to [Chinese audiobooks](https://puritansbooks.com/audiobooks).\n\nThe site has a Chinese interface. Some reference materials contain unreviewed machine translations. Check the English original before quoting."
+    },
+    "zh-Hant": {
+      "name": "清教徒書籍",
+      "shortDescription": "按作者查找清教徒著作，閱讀中英對照譯稿或收聽有聲書。",
+      "description": "初次閱讀，可以從[精校譯稿](https://puritansbooks.com/chinese-puritan)裡的托馬斯·曼頓《承受應許之人的確據》開始，對照中文譯文和英文原文。想找某位作者的其他作品，可查[書籍總目](https://puritansbooks.com/books)，也可以到[聽書](https://puritansbooks.com/audiobooks)按集收聽。\n\n部分參考資料是未經校對的機器譯文，引用前請核對英文原文。"
+    }
+  },
+  "fuller-theological-seminary": {
+    "en": {
+      "name": "Fuller Theological Seminary",
+      "shortDescription": "Explore Fuller’s degree programs and support for Chinese-speaking students.",
+      "description": "Compare programs in ministry, theology, mission, psychology, and marriage and family therapy in Fuller’s academic catalog. The [Chinese Studies Center](https://fuller.edu/chinese-studies-center/) offers academic advising, bilingual lectures and gatherings for Chinese-speaking students."
+    },
+    "zh-Hant": {
+      "name": "福樂神學院",
+      "shortDescription": "從中華研究中心了解華語學生支援、雙語講座和神學院學位課程。",
+      "description": "福樂神學院（又譯富勒神學院）的中華研究中心為華語學生提供學業諮詢，舉辦中文和中英雙語講座，也為線上學生安排交流活動。想比較道學碩士、宣教、心理學及婚姻家庭治療等方向，可查閱[英文學位與課程目錄](https://handbooks.fuller.edu/academic-catalog/schools-and-programs)。"
+    }
+  },
+  "yousheng-tongxing": {
+    "en": {
+      "name": "Friends’ Voice",
+      "shortDescription": "Christian audio in Chinese, including Bible teaching, family programs and hymns.",
+      "description": "Friends’ Voice is a Chinese-language Christian audio app from 好牧人事工. Browse Bible teaching, family programs, hymns, practical Christian living and training. The web app and its content are in Chinese.\n\n[Download and installation guide (Chinese)](https://minio.cmmio.uk/sha/ystx.html)"
+    },
+    "zh-Hant": {
+      "name": "友聲同行",
+      "shortDescription": "好牧人事工的華語音訊應用程式，可收聽聖經講解、家庭節目和詩歌。",
+      "description": "「友聲同行」是好牧人事工的華語音訊應用程式。想聽經文講解，可開啟「聖經講解」；和孩子一起聽，可從「少兒家庭」開始。另有詩歌、生活和培訓節目。\n\n[下載與安裝指南](https://minio.cmmio.uk/sha/ystx.html)"
+    }
+  },
+  "fuyin-shige": {
+    "en": {
+      "name": "Fuyin Shige",
+      "shortDescription": "Browse Chinese hymns and worship music by song, artist or playlist.",
+      "description": "Listen to traditional Chinese hymns and contemporary worship music in the browser. Search by song title or artist, or browse hymnals and videos. The mobile app also displays lyrics, numbered notation and staff notation.\n\n[Download the app (Chinese)](https://www.fytvapp.com/index.html#fuyin-sg)"
+    },
+    "zh-Hant": {
+      "name": "福音詩歌",
+      "shortDescription": "線上聆聽經典與現代讚美詩，按歌名、歌手或歌單搜尋。",
+      "description": "福音詩歌網頁版可以直接聽歌，也能瀏覽詩歌本和影片。想找一首熟悉的詩歌，可以搜尋歌名或歌手。準備小組敬拜時，可用手機應用程式查看歌詞、簡譜和五線譜。\n\n[福音詩歌應用程式下載](https://www.fytvapp.com/index.html#fuyin-sg)"
+    }
+  },
+  "fuyin-fm": {
+    "en": {
+      "name": "Fuyin FM",
+      "shortDescription": "Listen to Bible readings, Christian teaching and audiobooks in Chinese.",
+      "description": "Fuyin FM is a Chinese-language audio app for Android and iOS. Listen to Scripture readings or use the Explore tab to find a course or audiobook and choose an episode. The download page is in Chinese."
+    },
+    "zh-Hant": {
+      "name": "福音FM",
+      "shortDescription": "收聽中文聖經朗讀、信仰課程和有聲書。",
+      "description": "福音FM 是一款中文基督教音訊應用程式。想聽經文，可以從聖經朗讀開始。想跟著一個主題學習，可以在「探索」裡尋找課程或有聲書，開啟專輯後按集收聽。官網提供 Android 和 iOS 下載入口。"
+    }
+  },
+  "traveller-of-faith": {
+    "en": {
+      "name": "Traveller of Faith",
+      "shortDescription": "Chinese-language sermons, short reflections on faith and everyday life, and prayers.",
+      "description": "The Sarawak Chinese Annual Conference of the Methodist Church in Malaysia launched Traveller of Faith in 2022. Browse [Bible Walking Tour](https://we-tof.org/category/path-of-sound/bible-walking-tour/) for sermons, including a collection by John Sung. [School of Faith](https://we-tof.org/category/forest-of-word/school-of-faith/) explores everyday questions such as whether prayer can change an outcome. Both sections are in Chinese."
+    },
+    "zh-Hant": {
+      "name": "信心旅人",
+      "shortDescription": "收聽華語講道，閱讀信仰問答、生活札記和禱告文。",
+      "description": "信心旅人由馬來西亞基督教衛理公會砂拉越華人年議會資訊傳播部於 2022 年創辦。想聽講道，可以從[聖經徒步遊](https://we-tof.org/category/path-of-sound/bible-walking-tour/)裡的《空中講壇》和《宋尚節講道集》開始。[信仰小學堂](https://we-tof.org/category/forest-of-word/school-of-faith/)用短文回應生活中的疑問，例如「禱告，真的能改變結果嗎？」"
+    }
+  },
+  "david-yen-audio-bible": {
+    "en": {
+      "name": "David Yen Audio Bible",
+      "shortDescription": "Listen to David Yen’s Chinese audio reading of the Union Version Bible.",
+      "description": "David Yen recorded this Chinese audio Bible in commemoration of the Union Version’s centenary. The website links to books of the Old and New Testaments and related listening options, some hosted on YouTube or Google Drive. This listing points to the official playback and download guidance and does not host or redistribute the recordings."
+    },
+    "zh-Hant": {
+      "name": "閻大衛有聲聖經",
+      "shortDescription": "收聽閻大衛朗讀的中文和合本有聲聖經。",
+      "description": "閻大衛為紀念和合本聖經出版一百週年錄製了中文有聲聖經。官網提供新舊約分卷收聽及音訊相關入口，部分內容連結到 YouTube 或 Google Drive。這裡整理的是官方播放和下載指引，不託管或重新散布音訊。"
+    }
+  },
+  "step-bible": {
+    "en": {
+      "name": "STEP Bible",
+      "shortDescription": "Compare Bible translations with original-language words and grammar.",
+      "description": "STEP Bible brings Bible texts, original-language dictionaries and grammar tools into one study interface. Look up a Hebrew or Greek form, related passages and other translations while reading. An offline edition is also available. Check the site for the language and text options currently offered."
+    },
+    "zh-Hant": {
+      "name": "STEP 聖經原文研讀",
+      "shortDescription": "用中文經文對照原文字詞、語法和其他譯本。",
+      "description": "STEP Bible 把聖經文本、原文詞典和語法資料放在同一個研讀介面。讀到難懂的詞句時，可以查看希伯來文或希臘文詞形、相關經文及不同譯本。另有離線版本；具體語言內容以官網為準。"
+    }
+  },
+  "chinese-christian-training-resource-center": {
+    "en": {
+      "name": "Chinese Christian Training Resource Center",
+      "shortDescription": "Browse Chinese Bible-study recordings, course materials and theological books.",
+      "description": "The Chinese Christian Training Resource Center organizes Bible-study recordings, course materials and books in Chinese. Browse its [recording directory](https://www.cctrcus.org/sound/s-ma.html) by teacher or Bible book, or visit the [book downloads](https://www.cctrcus.org/nbook/book-nt.html) and newsletter archive. Materials are primarily in Chinese, and usage terms vary."
+    },
+    "zh-Hant": {
+      "name": "華人基督徒培訓供應中心（華訓）",
+      "shortDescription": "查找中文研經錄音、課程講義和神學書籍下載。",
+      "description": "華訓官網整理中文研經錄音、課程和書籍。可以從[研經錄音目錄](https://www.cctrcus.org/sound/s-ma.html)按講員及書卷查找，也可以瀏覽[書籍下載](https://www.cctrcus.org/nbook/book-nt.html)和《華訓通訊》文摘。資料多為中文，課程及出版物的使用條件以官網說明為準。"
+    }
+  },
+  "chinese-sunday-school-association": {
+    "en": {
+      "name": "Chinese Sunday School Association",
+      "shortDescription": "Chinese Sunday school materials and training for teachers and families.",
+      "description": "The Chinese Sunday School Association provides teaching materials for children and youth, teacher training, intergenerational faith resources and Bible-learning activities. Its Chinese website includes material descriptions, selected previews and training information. Some resources and courses require purchase or registration."
+    },
+    "zh-Hant": {
+      "name": "中國主日學協會",
+      "shortDescription": "查找兒童主日學教材、教師培訓和信仰教育資源。",
+      "description": "中國主日學協會提供兒童與青少年主日學教材、教師培訓、跨代信仰教育和聖經學習活動。官網可查看教材說明、部分試讀及培訓資訊。部分教材和課程需要購買或報名，具體費用以主辦方公布為準。"
+    }
+  },
+  "john-knox-institute": {
+    "en": {
+      "name": "John Knox Institute of Higher Education",
+      "shortDescription": "Free video and audio courses in biblical theology, systematic theology and Christian living.",
+      "description": "The John Knox Institute offers video and audio courses in biblical theology, systematic theology, biblical interpretation, catechisms and Christian living. Browse by course and lesson. Some courses include downloadable transcripts or study materials. These are free educational resources, not a formal degree program."
+    },
+    "zh-Hant": {
+      "name": "約翰·諾克斯高等教育學院",
+      "shortDescription": "免費學習中文聖經神學、系統神學和基督徒生活課程。",
+      "description": "約翰·諾克斯高等教育學院提供影片和音訊課程，主題包括聖經神學、系統神學、釋經學、信經要理及基督徒生活。可按課程查看講次，並在部分課程中下載講稿或學習資料。網站課程為免費教育資源，不等同於正式學位課程。"
+    }
+  },
+  "life-broadcast-network": {
+    "en": {
+      "name": "Life Broadcast Network",
+      "shortDescription": "Christian radio, devotionals and Bible programs in Mandarin, Cantonese and English.",
+      "description": "Life Broadcast Network offers programs in Mandarin, Cantonese and English, along with daily devotionals, audiobooks, sermons, Bible studies and program replays. Its website links to an official [Android installer](https://cgbcorgaudio.blob.core.windows.net/websiteimages/app/Life_BroadcastNetwork.apk) and the [App Store](https://apps.apple.com/hk/app/%E7%94%9F%E5%91%BD%E5%BB%A3%E6%92%AD%E7%B6%B2/id6764242074?l=zh-Hant-TW). Follow the broadcaster’s installation guidance for Android."
+    },
+    "zh-Hant": {
+      "name": "生命廣播網",
+      "shortDescription": "收聽華語、粵語和英語廣播，並查找靈修與查經節目。",
+      "description": "生命廣播網提供華語、粵語及英語節目。除了收聽廣播，也可以瀏覽每日靈修、有聲書、講道集、查經系列和節目重溫。官網提供 [Android 官方安裝檔](https://cgbcorgaudio.blob.core.windows.net/websiteimages/app/Life_BroadcastNetwork.apk)及 [App Store 下載](https://apps.apple.com/hk/app/%E7%94%9F%E5%91%BD%E5%BB%A3%E6%92%AD%E7%B6%B2/id6764242074?l=zh-Hant-TW)。Android 安裝請遵循官網說明。"
+    }
+  },
+  "you-deng": {
+    "en": {
+      "name": "You Deng (有盞燈)",
+      "shortDescription": "Chinese-language Christian writing, personal stories and magazine features.",
+      "description": "You Deng is a Chinese-language publication platform associated with Overseas Campus. It features articles, personal stories, themed series and content from the Overseas Campus magazine. The site is primarily in Chinese and is intended for readers exploring Christian faith and its connection with everyday life."
+    },
+    "zh-Hant": {
+      "name": "有盞燈",
+      "shortDescription": "閱讀面向華人讀者的信仰文章、見證和專題內容。",
+      "description": "「有盞燈」是海外校園的中文福音文字平台。這裡有信仰文章、個人見證、專題策劃及《海外校園》雜誌內容，適合想認識基督信仰或思考信仰與生活的讀者。網站內容以中文為主。"
+    }
+  },
+  "small-church-music": {
+    "en": {
+      "name": "Small Church Music",
+      "shortDescription": "Find hymn tunes, backing files and scores, including several Chinese hymnals.",
+      "description": "Small Church Music indexes backing files by hymn book, tune and style. Its Chinese section lists several Chinese hymnals. Selected songs include piano, organ or small-band backing, MIDI files and PDF scores. Downloads may require an account. Check the copyright and use terms for each item."
+    },
+    "zh-Hant": {
+      "name": "Small Church Music · 中文詩歌伴奏",
+      "shortDescription": "按中文詩歌集查找曲調、伴奏和可用樂譜。",
+      "description": "Small Church Music 的主介面為英文，但設有多套中文詩歌集目錄，可按詩歌編號和曲調查找伴奏。部分曲目提供鋼琴、管風琴或樂隊伴奏、MIDI 和 PDF 樂譜。下載可能需要註冊，使用時請遵守各曲目的版權和網站條款。"
+    }
+  },
+  "sagos-hong-kong": {
+    "en": {
+      "name": "Sound Applications Grounded on Scriptures (SAGOS)",
+      "shortDescription": "Chinese resources for biblical interpretation and preaching.",
+      "description": "The Hong Kong branch of Sound Applications Grounded on Scriptures offers Chinese-language resources on biblical interpretation and preaching, along with Bible topics, questions and answers, lectures and newsletters. The site is primarily in Chinese. Course schedules and access terms are set by the organization."
+    },
+    "zh-Hant": {
+      "name": "聖言資源中心",
+      "shortDescription": "查找中文釋經、講道訓練、問答和聖經專題。",
+      "description": "聖言資源中心香港分會提供中文釋經與講道訓練，也整理聖經專題、信仰問答、講座和通訊。讀者可從[香港分會首頁](https://www.sagos.org/hk/)進入可用的課程和文章欄目；具體課程安排及資料開放方式以官網公布為準。"
+    }
+  },
+  "translation-insights-perspectives": {
+    "en": {
+      "name": "Translation Insights & Perspectives (TIPs)",
+      "shortDescription": "Explore Bible translation choices across languages and cultures.",
+      "description": "Translation Insights & Perspectives (TIPs), from the United Bible Societies, organizes translation insights, back-translations and cultural notes by passage and topic. The English-language resource helps readers compare wording and understand the contexts behind translation choices."
+    },
+    "zh-Hant": {
+      "name": "TIPs · 聖經翻譯比較工具",
+      "shortDescription": "對照不同語言和文化中的聖經翻譯表達。",
+      "description": "Translation Insights & Perspectives（TIPs）由聯合聖經公會提供，按經文和主題整理不同語言的翻譯觀察、回譯及文化說明。介面主要為英文，適合比較譯法、理解文化背景的進階讀者。"
+    }
+  },
+  "bible-online-learner": {
+    "en": {
+      "name": "Bible Online Learner",
+      "shortDescription": "Read Hebrew and Greek Bible texts with grammatical annotation and exercises.",
+      "description": "Bible Online Learner provides word-by-word grammatical information for the Hebrew Bible and Greek New Testament, along with vocabulary and grammar exercises. Teachers can use existing exercises or create their own. The platform is free and best suited to learners with some prior exposure to the original languages."
+    },
+    "zh-Hant": {
+      "name": "聖經原文線上學習平台",
+      "shortDescription": "用帶語法標註的希伯來文和希臘文經文練習原文閱讀。",
+      "description": "Bible Online Learner 提供希伯來文聖經和希臘文新約的逐詞語法資料，也有詞彙與文法練習。教師可以使用現成練習或建立練習。平台免費使用，內容適合已有一定原文基礎的學習者。"
+    }
+  },
+  "charles-simeon-trust": {
+    "en": {
+      "name": "Charles Simeon Trust",
+      "shortDescription": "Training for careful biblical exposition and preaching.",
+      "description": "Charles Simeon Trust trains preachers to observe a passage, understand its structure and communicate its main point. The site offers workshops and online courses. Its Traditional Chinese First Principles course is marked free; registration and other course terms vary."
+    },
+    "zh-Hant": {
+      "name": "西緬信託 · 釋經講道訓練",
+      "shortDescription": "透過釋經和講道課程學習怎樣忠實傳講聖經。",
+      "description": "西緬信託訓練講員觀察經文、理解段落結構，並把經文重點講清楚。官網有工作坊和線上課程，繁體中文《首要原則》課程標示免費，註冊及其他課程條件以官網為準。"
+    }
+  },
+  "reformation-translation-fellowship": {
+    "en": {
+      "name": "Reformation Translation Fellowship",
+      "shortDescription": "Chinese translations and publications in Reformed theology.",
+      "description": "Reformation Translation Fellowship translates and publishes Reformed theological works for the church. Its Chinese books section includes biblical commentary, theology, church history and devotional titles. Some resources can be read online or downloaded. Copyright and use terms are set by each publisher."
+    },
+    "zh-Hant": {
+      "name": "改革宗翻譯社 RTF",
+      "shortDescription": "瀏覽改革宗翻譯社的中文神學書籍與文章。",
+      "description": "改革宗翻譯社（RTF）為教會翻譯和出版改革宗神學著作。中文書籍專區可查找聖經註釋、神學、教會歷史和靈修類書籍，部分資源可線上閱讀或下載。書籍版權及具體使用條件以出版方說明為準。"
+    }
+  },
+  "scripture-union-hong-kong": {
+    "en": {
+      "name": "Scripture Union of Hong Kong",
+      "shortDescription": "Bible-reading plans, training and family resources from Scripture Union Hong Kong.",
+      "description": "Scripture Union Hong Kong supports Bible reading among children, youth, adults and families. Its Chinese-language site lists reading programs, training, teaching materials and downloads. Check the organization’s notices for current events and any fees for lending or published materials."
+    },
+    "zh-Hant": {
+      "name": "香港讀經會",
+      "shortDescription": "查找香港讀經會的讀經計劃、課程和家庭資源。",
+      "description": "香港讀經會推動兒童、青少年、成人與家庭讀經，官網提供讀經運動、訓練課程、教材和常用下載。可查看年度讀經計劃、活動及不同年齡的讀經材料；個別教材租借或出版物可能收費。"
+    }
+  },
+  "andbible": {
+    "en": {
+      "name": "AndBible Bible Study",
+      "shortDescription": "An open-source Bible study app for offline reading and study notes.",
+      "description": "AndBible is a free, open-source Bible study app with offline reading, parallel views, bookmarks, notes, dictionaries and commentary modules. Choose Android, iOS, Windows or Linux from the official site. Bible texts and modules are selected separately, and availability of a particular translation depends on licensing and the module catalog."
+    },
+    "zh-Hant": {
+      "name": "AndBible · 開源聖經研讀軟體",
+      "shortDescription": "在手機和電腦上離線閱讀聖經，並使用筆記和研讀工具。",
+      "description": "AndBible 是免費的開源研經應用程式，支援離線閱讀、分割畫面對照、書籤、筆記及字典和註釋模組。可從官網選擇 Android、iOS、Windows 或 Linux 版本。不同譯本及模組需要按應用程式內目錄另行選擇，是否提供特定中文譯本以其授權和模組目錄為準。"
+    }
+  },
+  "bandu-bible": {
+    "en": {
+      "name": "Bandu Bible",
+      "shortDescription": "Chinese Bible reading, daily reflections and memory verses.",
+      "description": "Read the daily passage and reflection question or browse the Bible by book. The Chinese website includes a Scripture memory game and mobile download instructions."
+    },
+    "zh-Hant": {
+      "name": "伴讀聖經",
+      "shortDescription": "每日讀經、靈修默想和背經練習。",
+      "description": "在首頁讀當天的經文和默想問題，或進入「聖經」按書卷閱讀。想在手機上使用，可從官網「下載APP」查看下載指引。"
+    }
+  },
+  "baibaoshu": {
+    "en": {
+      "name": "Baibaoshu",
+      "shortDescription": "Chinese audio Bible, small-group studies and children’s activities.",
+      "description": "Explore Bible podcasts, a screen-reader-friendly listening mode and group activities. The [FAQ](https://baibaoshu.net/faq) says AI produces most initial drafts of the Bible commentary. Check interpretations against Scripture and trusted commentaries."
+    },
+    "zh-Hant": {
+      "name": "聖經·百寶書",
+      "shortDescription": "聽讀聖經，查找小組和兒童聚會材料。",
+      "description": "個人讀經可從陪讀播客或適合讀屏軟體的聽讀入口開始。帶領小組時，可按主題選擇討論材料和答題練習。據[常見問題](https://baibaoshu.net/faq)說明，「百寶解經」初稿主要由 AI 撰寫，建議對照經文和可靠註釋核查。"
+    }
+  },
+  "christian-renewal-ministries": {
+    "en": {
+      "name": "Christian Renewal Ministries",
+      "shortDescription": "Chinese Bible lectures, ministry training and Christian publications.",
+      "description": "Explore recorded talks, [training courses](https://crmnj.org/its/goal/) and the ministry’s monthly magazine. The bookstore sells print and digital titles. See the [bookstore app page](https://crmnj.org/crmnj-app/) for installation and reading instructions."
+    },
+    "zh-Hant": {
+      "name": "更新傳道會",
+      "shortDescription": "查找中文聖經講座、更新學院課程和《更新月刊》。",
+      "description": "想學習釋經講道，可從影音欄目和[更新學院](https://crmnj.org/its/goal/)開始。更新書房提供紙本書和電子書，部分出版物需購買。[更新書房 App](https://crmnj.org/crmnj-app/) 頁面提供安裝與使用說明。"
+    }
+  },
+  "hkbu-christianity-in-china": {
+    "en": {
+      "name": "HKBU Library · Archives on the History of Christianity in China",
+      "shortDescription": "Missionary letters, photographs, periodicals and Chinese church history collections.",
+      "description": "The library guide covers materials dating back to the nineteenth century. Follow links to digitized books, lantern slides, maps and [newspaper clippings from 1950 to 1976](https://digital.lib.hkbu.edu.hk/newsclipping/index.php). Not all holdings are online."
+    },
+    "zh-Hant": {
+      "name": "香港浸會大學圖書館 · 基督教在華發展史文獻",
+      "shortDescription": "查找中國基督教史料、傳教士書信、舊照片和剪報。",
+      "description": "這份英文館藏指南介紹十九世紀以來的教會與宣教史料。可從中查找早期書刊、幻燈片、地圖和[1950 至 1976 年的報刊剪輯](https://digital.lib.hkbu.edu.hk/newsclipping/index.php)。部分館藏尚未數碼化。"
+    }
+  },
+  "antioch-missions": {
+    "en": {
+      "name": "Antioch Missions",
+      "shortDescription": "Monthly prayer guides for China, short-term teams and practical support for churches.",
+      "description": "Founded in 1986, Antioch Missions serves churches and communities in China. Individuals and groups can use the monthly prayer guides to explore local needs. The Serve section introduces short-term teams, care for families in need and the distribution of Bibles and Sunday school materials."
+    },
+    "zh-Hant": {
+      "name": "安提阿事奉團",
+      "shortDescription": "閱讀每月中國代禱事項，了解短宣、關懷和聖經教材事工。",
+      "description": "安提阿事奉團於 1986 年成立，主要服事中國教會和信徒。個人或小組可從首頁閱讀每月代禱信，按主題了解教會和社區的需要。「服事」欄目介紹短期團隊、困難家庭關懷，以及為教會提供聖經和主日學教材的工作。"
+    }
+  },
+  "laizhuangbei": {
+    "en": {
+      "name": "Lai Zhuang Bei",
+      "shortDescription": "Chinese theology courses, Reformed books and audiobooks organized by topic.",
+      "description": "Browse courses on theology, the Old and New Testaments, ministry and church planting. The Reformed library groups books by subject, while the homepage offers daily readings. For more Chinese resources, [Lai Zhuang Bei Directory](https://nav.laizhuangbei.com/) lists Bible study tools and sites on church history, worship and homeschooling."
+    },
+    "zh-Hant": {
+      "name": "來裝備",
+      "shortDescription": "按主題查找中文神學課程、歸正信仰書籍和有聲書。",
+      "description": "來裝備把神學課程分為神學、舊約、新約、實踐和植堂五類。想讀一本書，可以從「歸正圖書館」按主題查找；想每天學一點，可以看看首頁的「每日學習」。另有[來裝備吧](https://nav.laizhuangbei.com/)，按用途整理了釋經工具、教會歷史、敬拜讚美和在家教育等網站。"
+    }
+  },
+  "psalms-of-praise": {
+    "en": {
+      "name": "Psalms of Praise",
+      "shortDescription": "Browse Chinese and English hymn charts, worship songs and Sunday school music.",
+      "description": "Look up a familiar hymn in the song index or browse the charts. The site has separate collections of [Chinese hymns](https://chinasundayschool.wpcomstaging.com/chinese-hymns/), [English hymns](https://chinasundayschool.wpcomstaging.com/english-hymns/) and [children’s songs](https://chinasundayschool.wpcomstaging.com/childrens-hymns/). You can also browse by theme when choosing songs for a small group or Sunday school."
+    },
+    "zh-Hant": {
+      "name": "中英文讚美詩排行榜",
+      "shortDescription": "按語言和主題找詩歌，瀏覽中英文讚美詩榜單和主日學兒歌。",
+      "description": "想找一首熟悉的詩歌，可以從歌曲目錄或排行榜查起。網站還分別整理了[中文讚美詩](https://chinasundayschool.wpcomstaging.com/chinese-hymns/)、[英文聖詩](https://chinasundayschool.wpcomstaging.com/english-hymns/)和[兒童詩歌](https://chinasundayschool.wpcomstaging.com/childrens-hymns/)。為小組或主日學選歌時，也可以按主題瀏覽。"
+    }
+  },
+  "life-church-missions": {
+    "en": {
+      "name": "The Life Church and Missions",
+      "shortDescription": "Browse English sermons by date, title and Scripture passage.",
+      "description": "Founded in Singapore in 2002, The Life Church and Missions is an independent church in the Reformed tradition. The link opens its English sermon archive. Select English at the top if the menus appear in Chinese. See [meetings and location](https://www.lifechurchmissions.com/MeetingsLocation.aspx) or read the [statement of faith](https://www.lifechurchmissions.com/StatementOfFaith.aspx)."
+    },
+    "zh-Hant": {
+      "name": "新加坡基督生命堂",
+      "shortDescription": "觀看主日崇拜直播，按聖經書卷查找講道，或收聽「每日以馬內利」。",
+      "description": "新加坡基督生命堂成立於 2002 年，是一間以改革宗神學為基礎的獨立教會。想系統讀經，可以從「舊約總覽」或「新約總覽」開始。網站也提供主日學、聖詩合唱和鋼琴伴奏。計劃到訪可查看[聚會時間與地點](https://www.lifechurchmissions.com/MeetingsLocation.aspx)，也可先閱讀教會的[信仰宣言](https://www.lifechurchmissions.com/StatementOfFaith.aspx)。"
+    }
+  },
+  "theology-of-work": {
+    "en": {
+      "name": "Theology of Work Project",
+      "shortDescription": "Bible commentary, devotionals and small group studies about work.",
+      "description": "Start with Genesis to explore why people work, or turn to Proverbs for guidance on honesty and everyday decisions. The commentary follows the books of the Bible, while the topic index lets you start with a question about your job."
+    },
+    "zh-Hant": {
+      "name": "工作神學",
+      "shortDescription": "按聖經書卷查找與工作、職業選擇和同事關係有關的經文註釋。",
+      "description": "工作只是為了謀生嗎？在「聖經註釋」裡，可以從創世記讀起，看看人為什麼要工作；也可以翻到箴言，讀一讀關於勤勞、誠實和待人處事的教導。網站另有職場靈修和禱告材料。"
+    }
+  },
+  "desiring-god": {
+    "en": {
+      "name": "Desiring God",
+      "shortDescription": "Daily readings by John Piper, sermons, books and answers to questions about faith.",
+      "description": "Read or listen to a short devotional in Solid Joys, or browse Ask Pastor John for answers to questions from listeners. A selection of articles and messages is available in [Simplified Chinese](https://www.desiringgod.org/languages/chinese-simplified.html)."
+    },
+    "zh-Hant": {
+      "name": "渴慕神",
+      "shortDescription": "閱讀約翰·派博的每日靈修《純全喜樂》，查找中文文章和信仰問答。",
+      "description": "中文入口按日期列出每天的經文和靈修短文。想找有關禱告、婚姻或門徒訓練的文章，可以翻閱[簡體中文資源](https://www.desiringgod.org/languages/chinese-simplified.html)。Solid Joys 應用程式提供英文閱讀和朗讀。"
+    }
+  },
+  "reasonable-faith": {
+    "en": {
+      "name": "Reasonable Faith",
+      "shortDescription": "William Lane Craig answers questions about God, suffering and the resurrection of Jesus.",
+      "description": "Search the Question of the Week archive for a specific objection, or follow a longer argument in the articles. Topics include the problem of evil, the origin of the universe and the historical case for the resurrection."
+    },
+    "zh-Hant": {
+      "name": "合理的信仰",
+      "shortDescription": "威廉·萊恩·克雷格的護教文章與問答，討論神的存在、苦難和耶穌復活。",
+      "description": "如果神是良善的，為什麼世上還有苦難？中文站把這個問題分成兩部分，分別討論邏輯和可能性。你也可以從「每週問答」讀起，看看克雷格怎樣回應讀者的具體疑問。"
+    }
+  },
+  "hymns-of-life": {
+    "en": {
+      "name": "Hymns of Life",
+      "shortDescription": "A Chinese hymn index with separate links for lyrics and music.",
+      "description": "Find a hymn by number or search the page for part of its Chinese title. The topic lists include bilingual headings to help you browse by theme."
+    },
+    "zh-Hant": {
+      "name": "生命詩歌",
+      "shortDescription": "按編號、歌名或主題查找中文詩歌，查看歌詞和音樂下載入口。",
+      "description": "知道詩歌編號，可以直接在下載總目錄裡查找。只記得歌名中的幾個字，可以用頁面搜尋；也可以按敬拜、禱告、事奉等主題選歌。"
+    }
+  },
+  "reformed-beginner": {
+    "en": {
+      "name": "Reformed Beginner",
+      "shortDescription": "Chinese introductions to Reformed theology, confessions and catechisms.",
+      "description": "Browse by author or topic to compare teachings on justification and sanctification, or look for articles on church history and family worship. The editors explain their theological position in their [statement of faith](https://www.reformedbeginner.net/statement-of-faith/)."
+    },
+    "zh-Hant": {
+      "name": "改革宗初學者",
+      "shortDescription": "從信經、要理問答和專題文章入門，了解改革宗信仰。",
+      "description": "想弄清稱義和成聖的區別，可以在「內容分類」中分別查找兩個主題。網站也收錄教會歷史、家庭敬拜和讀經方面的文章。閱讀前可先了解作者群的[信仰告白](https://www.reformedbeginner.net/statement-of-faith/)。"
+    }
+  },
+  "kosmos-china": {
+    "en": {
+      "name": "Kosmos: A Journal of History and Ideas",
+      "shortDescription": "A Chinese journal covering church history, Christian thought and modern China.",
+      "description": "Read individual essays, book reviews and roundtable discussions, or browse the PDF archive to download complete issues in Chinese."
+    },
+    "zh-Hant": {
+      "name": "《世代》歷史與思想雜誌",
+      "shortDescription": "閱讀教會歷史、基督教思想和中國近現代史專題，下載各期雜誌 PDF。",
+      "description": "想了解一段歷史，可以從相關的書評或新書圓桌討論讀起。網站也刊登教會史研究和人物文章。要讀完整一期，可在「PDF下載」中按期號查找。"
+    }
+  },
+  "overseas-campus": {
+    "en": {
+      "name": "Overseas Campus Ministries",
+      "shortDescription": "Chinese outreach and training materials for students and scholars.",
+      "description": "The resource center organizes gospel tracts by topics such as science, everyday life and personal testimony. It also lists books and training materials. For articles on church life and pastoral ministry, visit [Behold](https://behold.oc.org/)."
+    },
+    "zh-Hant": {
+      "name": "海外校園機構",
+      "shortDescription": "面向華人學生和學者的福音讀物、信仰見證與培訓材料。",
+      "description": "在「資源中心」可以按信仰、科學、生活和見證等主題找福音單張，也能查閱《海外校園》叢書和培訓材料。想讀有關教會生活和牧養的文章，可以繼續瀏覽[《舉目》](https://behold.oc.org/)。"
+    }
+  },
+  "china-evangelistic-mission": {
+    "en": {
+      "name": "China Evangelistic Mission",
+      "shortDescription": "Field reports, prayer updates and mission opportunities from the Hong Kong office.",
+      "description": "Founded in 1975 after an outreach trip to northern Thailand, this interdenominational Chinese mission publishes reports by region. Its Chinese website also lists short-term teams, internships for seminary students and resources for churches."
+    },
+    "zh-Hant": {
+      "name": "中華福音使命團",
+      "shortDescription": "了解中福團各地宣教工場，查找短宣、實習和差傳教育資源。",
+      "description": "中華福音使命團於 1975 年成立，源於在泰國北部的短期佈道。想了解宣教士在當地做什麼，可以按地區閱讀工場介紹和代禱消息。有意參與服侍，可查看短宣隊和神學生實習的安排。"
+    }
+  },
+  "mlj-trust": {
+    "en": {
+      "name": "MLJ Trust",
+      "shortDescription": "Search the original audio sermons of Martyn Lloyd-Jones by Scripture or topic.",
+      "description": "Choose a book of the Bible and a passage, then read the summary before listening to the full sermon. The MLJ Sermons app also lets you save recordings for offline listening."
+    },
+    "zh-Hant": {
+      "name": "鍾馬田講道資源庫",
+      "shortDescription": "按聖經書卷、經文或主題查找鍾馬田的英文講道錄音。",
+      "description": "MLJ Trust 整理了鍾馬田（Martyn Lloyd-Jones）的講道原聲。查考一段經文時，可以先找到對應的講章，閱讀摘要，再收聽完整錄音。也可以用 MLJ Sermons 應用程式下載後離線收聽。"
+    }
+  },
+  "best-commentaries": {
+    "en": {
+      "name": "Best Commentaries",
+      "shortDescription": "Compare Bible commentaries by book, series, author and review score.",
+      "description": "Choose a biblical book to compare commentaries, then check the reviews and reading lists from scholars and seminaries. This is a guide to choosing books, not a library of free full-text commentaries."
+    },
+    "zh-Hant": {
+      "name": "Best Commentaries 聖經註釋書評",
+      "shortDescription": "按聖經書卷比較註釋書的評分、書評和推薦書單。",
+      "description": "準備查考一卷書，卻不知道該選哪本註釋？先選舊約或新約，再點進書卷，比較不同作者和系列的評價。網站提供中文介面，書目和評論以英文為主，不提供整套註釋書的免費全文。"
+    }
+  },
+  "cef-taiwan": {
+    "en": {
+      "name": "Child Evangelism Fellowship of Taiwan",
+      "shortDescription": "Teacher training, children’s Bible clubs and seasonal outreach events in Taiwan.",
+      "description": "Founded in 1957, CEF Taiwan helps churches teach the Bible to children. Explore [children’s ministries](https://ceftw.org.tw/en/ministries/) or visit [teacher training](https://ceftw.org.tw/en/training/) to learn about Teaching Children Effectively. Local course announcements and registration details are mostly in Traditional Chinese."
+    },
+    "zh-Hant": {
+      "name": "台灣萬國兒童佈道團",
+      "shortDescription": "查找兒童主日學師資課程、兒童營會和節期教學材料。",
+      "description": "台灣萬國兒童佈道團成立於 1957 年。準備帶領兒童聚會，可以從[兒童事工](https://ceftw.org.tw/ministries/)了解兒童營會和節期活動。第一次教主日學，可到[師資培訓](https://ceftw.org.tw/training/)了解「有效教學法」課程，並在「最新消息」查看各地開課和報名時間。"
+    }
   }
 }
