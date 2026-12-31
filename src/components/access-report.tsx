@@ -55,5 +55,12 @@ export function AccessReport({ data }: { data: Report }) {
         </tr>)}</tbody>
       </table></div> : <p>{t("暂无符合条件的样本。","暫無符合條件的樣本。","No qualifying samples yet.")}</p>}
     </section>)}
+    <h2>{t("数据怎么来的？","資料怎麼來的？","How we measure")}</h2>
+    <p>{t("恩典导航通过中国大陆节点，通常每天请求一次所收录中文页的官网入口，要求返回前 2 KB。对照异常或节点不匹配的轮次不计入。30 天成功率要求同轮三网均返回 2xx。网站直连标签只判断网络能否连通，因此可能与这里的成功率不同。",
+      "恩典導航透過中國大陸節點，通常每天請求一次所收錄中文頁的官網入口，要求回傳前 2 KB。對照異常或節點不符的輪次不計入。30 天成功率要求同輪三網均回傳 2xx。網站直連標籤只判斷網路能否連通，因此可能與這裡的成功率不同。",
+      "GraceMap normally checks each entry listed on the Chinese site once a day from mainland China, requesting the first 2 KB. Invalid controls and mismatched probes are excluded. A 30-day pass requires 2xx on all three networks. Directory labels measure reachability, not this stricter test.")}</p>
+    <p>{t("以上时间均为北京时间。数据每小时汇总。HTTP 耗时不等于整页加载时间，2xx 也不能保证页面内容、音视频或 App 可用。",
+      "以上時間均為北京時間。資料每小時彙整。HTTP 耗時不等於整頁載入時間，2xx 也不能保證頁面內容、影音或 App 可用。",
+      "Updated hourly. All times are UTC+8. HTTP timings do not measure full page loads. A 2xx response does not guarantee usable content, streaming or app access.")}</p>
   </section>;
 }
