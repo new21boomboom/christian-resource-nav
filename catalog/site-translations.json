@@ -4318,5 +4318,17 @@
       "shortDescription": "聽主日講道，讀信仰見證，跟著「早安神學」學習禱告和教會生活。",
       "description": "「直到地極」由來自不同教會的基督徒共同維護。想按主題聽道，可以從[主日信息](https://jianzhengjc.com/zhuri.html)裡找《箴言》系列，聽聽聖經怎樣談家庭關係。想了解基督徒如何面對生活中的難處，可以讀[信仰見證](https://jianzhengjc.com/jianzheng1.html)。網站也收錄靈修文章和信仰問答。"
     }
+  },
+  "houston-chinese-church": {
+    "en": {
+      "name": "Houston Chinese Church",
+      "shortDescription": "Explore English sermon series and browse Mandarin and Cantonese messages by book of the Bible.",
+      "description": "Houston Chinese Church in Houston, Texas, offers sermons in three languages. Browse [English sermon series](https://en.hcchome.org/sermon-series) on Mark, the Psalms and the life of Joseph. The [Mandarin](https://ch.hcchome.org/mandarin/sermon/allsermons) and [Cantonese](https://ch.hcchome.org/cantonese/sermon/allsermons) archives let you filter by book of the Bible, topic or speaker."
+    },
+    "zh-Hant": {
+      "name": "曉士頓中國教會",
+      "shortDescription": "按聖經書卷、專題或講員查找華語和粵語主日講道。",
+      "description": "曉士頓中國教會位於美國德克薩斯州休士頓。讀經時想聽一段經文的講解，可以打開[華語講道庫](https://ch.hcchome.org/mandarin/sermon/allsermons)或[粵語講道庫](https://ch.hcchome.org/cantonese/sermon/allsermons)，在「聖經書卷」中選一卷書，再按題目找講道。收聽錄音或觀看影片無需註冊。"
+    }
   }
 }

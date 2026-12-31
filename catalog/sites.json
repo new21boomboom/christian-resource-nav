@@ -11578,5 +11578,43 @@
       "/site-images/jianzhengjc-1cd1f0ff4c4b.webp"
     ],
     "urlEn": null
+  },
+  {
+    "id": 367,
+    "slug": "houston-chinese-church",
+    "nameZh": "晓士顿中国教会",
+    "nameOriginal": "Houston Chinese Church",
+    "url": "https://ch.hcchome.org/",
+    "shortDescription": "按圣经书卷、专题或讲员查找华语和粤语主日讲道。",
+    "description": "晓士顿中国教会位于美国得克萨斯州休斯敦。读经时想听一段经文的讲解，可以打开[华语讲道库](https://ch.hcchome.org/mandarin/sermon/allsermons)或[粤语讲道库](https://ch.hcchome.org/cantonese/sermon/allsermons)，在「圣经书卷」中选一卷书，再按题目找讲道。收听录音或观看视频无需注册。",
+    "logoPath": "/site-logos/houston-chinese-church-5351455a0c3d.webp",
+    "imagePath": "/site-images/houston-chinese-church-4d4fbf465225.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [
+      2
+    ],
+    "tagIds": [
+      1,
+      3,
+      5,
+      8,
+      12,
+      16,
+      20
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 97,
+    "createdAt": "2026-12-31 13:12:53",
+    "updatedAt": "2026-12-31 13:12:53",
+    "imagePathsEn": [
+      "/site-images/houston-chinese-church-en-49bfd7175813.webp"
+    ],
+    "urlEn": "https://en.hcchome.org/"
   }
 ]
