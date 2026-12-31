@@ -10938,6 +10938,41 @@
     "urlEn": null
   },
   {
+    "id": 347,
+    "slug": "hong-kong-bible-conference",
+    "nameZh": "港九培灵研经会",
+    "nameOriginal": "Hong Kong Bible Conference",
+    "url": "https://www.hkbibleconference.org/",
+    "shortDescription": "按年份查找研经会、讲道会和奋兴会讲章，跟着「每月研习」读经。",
+    "description": "港九培灵研经会是香港每年举办的跨宗派华人基督教聚会。想重温某位讲员的信息，可以在[历届聚会](https://www.hkbibleconference.org/content/past-conferences)按年份查找。例如，[第97届](https://www.hkbibleconference.org/sermon/view?serial_no=97)收录了曾金发牧师讲解登山宝训的系列信息。个人读经或小组讨论也可以用「每月研习」，当月影片只开放到月底。",
+    "logoPath": "/site-logos/hong-kong-bible-conference-e8edfc0c0433.webp",
+    "imagePath": "/site-images/hong-kong-bible-conference-8307969fd549.webp",
+    "categoryId": 2,
+    "extraCategoryIds": [
+      6
+    ],
+    "tagIds": [
+      1,
+      7,
+      12,
+      17
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 60,
+    "createdAt": "2026-12-30 04:01:16",
+    "updatedAt": "2026-12-31 13:56:50",
+    "imagePathsEn": [
+      "/site-images/hong-kong-bible-conference-en-81db48311756.webp"
+    ],
+    "urlEn": null
+  },
+  {
     "id": 348,
     "slug": "baibaoshu",
     "nameZh": "圣经·百宝书",

@@ -4330,5 +4330,17 @@
       "shortDescription": "按聖經書卷、專題或講員查找華語和粵語主日講道。",
       "description": "曉士頓中國教會位於美國德克薩斯州休士頓。讀經時想聽一段經文的講解，可以打開[華語講道庫](https://ch.hcchome.org/mandarin/sermon/allsermons)或[粵語講道庫](https://ch.hcchome.org/cantonese/sermon/allsermons)，在「聖經書卷」中選一卷書，再按題目找講道。收聽錄音或觀看影片無需註冊。"
     }
+  },
+  "hong-kong-bible-conference": {
+    "en": {
+      "name": "Hong Kong Bible Conference",
+      "shortDescription": "Browse past Bible expositions, sermons and revival meetings by year.",
+      "description": "The Hong Kong Bible Conference is an annual interdenominational gathering for Chinese-speaking Christians. Select ENG for English navigation, then open [Past Conferences](https://www.hkbibleconference.org/content/past-conferences) to find speakers and Bible passages by year. The talks are primarily in Chinese. Monthly Study videos are available until the end of each month."
+    },
+    "zh-Hant": {
+      "name": "港九培靈研經會",
+      "shortDescription": "按年份查找研經會、講道會和奮興會講章，跟著「每月研習」讀經。",
+      "description": "港九培靈研經會是香港每年舉辦的跨宗派華人基督教聚會。想重溫某位講員的信息，可以在[歷屆聚會](https://www.hkbibleconference.org/content/past-conferences)按年份查找。例如，[第97屆](https://www.hkbibleconference.org/sermon/view?serial_no=97)收錄了曾金發牧師講解登山寶訓的系列信息。個人讀經或小組討論也可以用「每月研習」，當月影片只開放到月底。"
+    }
   }
 }
