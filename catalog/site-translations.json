@@ -4306,5 +4306,17 @@
       "shortDescription": "查找兒童主日學師資課程、兒童營會和節期教學材料。",
       "description": "台灣萬國兒童佈道團成立於 1957 年。準備帶領兒童聚會，可以從[兒童事工](https://ceftw.org.tw/ministries/)了解兒童營會和節期活動。第一次教主日學，可到[師資培訓](https://ceftw.org.tw/training/)了解「有效教學法」課程，並在「最新消息」查看各地開課和報名時間。"
     }
+  },
+  "jianzhengjc": {
+    "en": {
+      "name": "To the Ends of the Earth (直到地极)",
+      "shortDescription": "Chinese sermons, personal testimonies, daily readings and short lessons on prayer and church life.",
+      "description": "Christians from several churches curate this Chinese-language site. Browse [Sunday sermons](https://jianzhengjc.com/zhuri.html) for a series on family relationships in Proverbs, or read [personal testimonies](https://jianzhengjc.com/jianzheng1.html) about facing hardship as a Christian. The site also offers devotional readings and answers to questions about faith."
+    },
+    "zh-Hant": {
+      "name": "直到地極",
+      "shortDescription": "聽主日講道，讀信仰見證，跟著「早安神學」學習禱告和教會生活。",
+      "description": "「直到地極」由來自不同教會的基督徒共同維護。想按主題聽道，可以從[主日信息](https://jianzhengjc.com/zhuri.html)裡找《箴言》系列，聽聽聖經怎樣談家庭關係。想了解基督徒如何面對生活中的難處，可以讀[信仰見證](https://jianzhengjc.com/jianzheng1.html)。網站也收錄靈修文章和信仰問答。"
+    }
   }
 }

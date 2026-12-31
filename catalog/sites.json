@@ -11547,5 +11547,36 @@
       "/site-images/cef-taiwan-en-6fa3cebab223.webp"
     ],
     "urlEn": "https://ceftw.org.tw/en/"
+  },
+  {
+    "id": 366,
+    "slug": "jianzhengjc",
+    "nameZh": "直到地极",
+    "nameOriginal": null,
+    "url": "https://jianzhengjc.com/",
+    "shortDescription": "听主日讲道，读信仰见证，跟着「早安神学」学习祷告和教会生活。",
+    "description": "「直到地极」由来自不同教会的基督徒共同维护。想按主题听道，可以从[主日信息](https://jianzhengjc.com/zhuri.html)里找《箴言》系列，听听圣经怎样谈家庭关系。想了解基督徒如何面对生活中的难处，可以读[信仰见证](https://jianzhengjc.com/jianzheng1.html)。网站也收录灵修文章和信仰问答。",
+    "logoPath": "/site-logos/jianzhengjc-8b5ad6083a45.webp",
+    "imagePath": "/site-images/jianzhengjc-1cd1f0ff4c4b.webp",
+    "categoryId": 6,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      12
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 56,
+    "createdAt": "2026-12-31 07:34:27",
+    "updatedAt": "2026-12-31 07:34:27",
+    "imagePathsEn": [
+      "/site-images/jianzhengjc-1cd1f0ff4c4b.webp"
+    ],
+    "urlEn": null
   }
 ]
