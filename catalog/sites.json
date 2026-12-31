@@ -11651,5 +11651,181 @@
       "/site-images/houston-chinese-church-en-49bfd7175813.webp"
     ],
     "urlEn": "https://en.hcchome.org/"
+  },
+  {
+    "id": 368,
+    "slug": "faith-network",
+    "nameZh": "Faith.network 查经",
+    "nameOriginal": "Faith.network",
+    "url": "https://faith.network/zh/",
+    "shortDescription": "选一节经文，按阅读时间和程度查看经文背景、解释与应用。",
+    "description": "先选书卷、章和节，再设定 2 至 8 分钟的阅读时间和研读程度。也可以从「今日提问」开始，或跟随读经计划。网站在[我们如何服事](https://faith.network/zh/guanyu/)中说明，查经初稿由 AI 辅助撰写，阅读时请对照圣经上下文。",
+    "logoPath": "/site-logos/faith-network-0d60db17e853.webp",
+    "imagePath": "/site-images/faith-network-7c7ab976ed29.webp",
+    "categoryId": 1,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      5,
+      9,
+      12,
+      13,
+      20
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 51,
+    "createdAt": "2026-12-31 15:10:23",
+    "updatedAt": "2026-12-31 15:10:23",
+    "imagePathsEn": [
+      "/site-images/faith-network-en-32322b9f7d4b.webp"
+    ],
+    "urlEn": "https://faith.network/"
+  },
+  {
+    "id": 369,
+    "slug": "cmda-asia",
+    "nameZh": "基督教音乐发展联盟",
+    "nameOriginal": "Christian Music Development Alliance",
+    "url": "https://cmda.asia/",
+    "shortDescription": "查找粤语敬拜乐谱、伴奏和歌词视频，了解教会聚会用歌授权。",
+    "description": "香港基督教音乐发展联盟（CMDA）汇集本地音乐团队的作品。预备敬拜时，可在[乐谱](https://cmda.asia/scores)里按歌名查找主旋律谱、鼓谱等。部分资源需购买。教会如需投影歌词、演唱或播放歌曲，请先核对[年度聚会版权](https://cmda.asia/copyrights)涵盖的曲目和使用范围。",
+    "logoPath": "/site-logos/cmda-asia-42a619b27a90.webp",
+    "imagePath": "/site-images/cmda-asia-33862396e521.webp",
+    "categoryId": 7,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      7,
+      12,
+      17,
+      21
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 29,
+    "createdAt": "2026-12-31 15:10:23",
+    "updatedAt": "2026-12-31 15:10:23",
+    "imagePathsEn": [
+      "/site-images/cmda-asia-33862396e521.webp"
+    ],
+    "urlEn": null
+  },
+  {
+    "id": 370,
+    "slug": "4c-ministries",
+    "nameZh": "基督教创作传播中心",
+    "nameOriginal": "Christian Creative Communication Center",
+    "url": "https://4c-ministries.org/",
+    "shortDescription": "了解四海读经会的课程和各地班级，阅读创传中心季刊。",
+    "description": "基督教创作传播中心（4C）通过读经课程、音乐和出版事工传扬福音。想和小组一起研读圣经，可从[四海读经会](https://4c-ministries.org/4cbrc)了解上课方式和各地班级。历期[季刊](https://4c-ministries.org/newsletter)可在线阅读，原创诗歌可到[四海颂扬](https://4cpraise.org/)收听。",
+    "logoPath": "/site-logos/4c-ministries-af9bae58ca59.webp",
+    "imagePath": "/site-images/4c-ministries-68a008f40f9a.webp",
+    "categoryId": 3,
+    "extraCategoryIds": [
+      2
+    ],
+    "tagIds": [
+      1,
+      3,
+      12,
+      17
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 98,
+    "createdAt": "2026-12-31 15:10:23",
+    "updatedAt": "2026-12-31 15:10:23",
+    "imagePathsEn": [
+      "/site-images/4c-ministries-en-9bf796288388.webp"
+    ],
+    "urlEn": "https://4c-ministries.org/en"
+  },
+  {
+    "id": 371,
+    "slug": "k-love",
+    "nameZh": "K-LOVE 基督教音乐电台",
+    "nameOriginal": "K-LOVE",
+    "url": "https://www.klove.com/",
+    "shortDescription": "收听英语基督教音乐，查找歌手和歌曲，阅读每日经文。",
+    "description": "K-LOVE 是美国的基督教音乐电台。想听英语诗歌，可以收听电台直播，或按歌手查找歌曲。部分网络打开官网时可能只显示应用下载提示，可用下方的 iOS 或 Android 入口安装官方应用。",
+    "logoPath": "/site-logos/k-love-3d80ee8aef5f.webp",
+    "imagePath": "/site-images/k-love-1fe789b88af7.webp",
+    "categoryId": 6,
+    "extraCategoryIds": [
+      7,
+      5
+    ],
+    "tagIds": [
+      3,
+      8,
+      12,
+      14,
+      17
+    ],
+    "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.emf.klove",
+    "appStoreUrl": "https://apps.apple.com/us/app/k-love/id589478573",
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 57,
+    "createdAt": "2026-12-31 15:10:23",
+    "updatedAt": "2026-12-31 15:10:23",
+    "imagePathsEn": [
+      "/site-images/k-love-1fe789b88af7.webp"
+    ],
+    "urlEn": "https://www.klove.com/"
+  },
+  {
+    "id": 372,
+    "slug": "4c-praise",
+    "nameZh": "四海颂扬",
+    "nameOriginal": "4C Praise",
+    "url": "https://4cpraise.org/",
+    "shortDescription": "按专辑收听原创诗歌、粤语敬拜和经文默想音乐。",
+    "description": "四海颂扬是[基督教创作传播中心](https://4c-ministries.org/praise)的音乐事工。可从《常颂主恩》听粤语诗歌，或在「全部诗歌」里找歌。官网注明音乐创作使用 AI 辅助；分享本站中文歌曲须限于非商业用途，并注明作者和出处。",
+    "logoPath": "/site-logos/4c-praise-2043c77816d0.webp",
+    "imagePath": "/site-images/4c-praise-5f3ac0d27edc.webp",
+    "categoryId": 7,
+    "extraCategoryIds": [],
+    "tagIds": [
+      1,
+      3,
+      12,
+      17,
+      20
+    ],
+    "googlePlayUrl": null,
+    "appStoreUrl": null,
+    "mainlandAccessStatus": "UNTESTED",
+    "mainlandAccessNote": "",
+    "mainlandAccessCheckedAt": null,
+    "featured": false,
+    "published": true,
+    "position": 30,
+    "createdAt": "2026-12-31 15:10:23",
+    "updatedAt": "2026-12-31 15:10:23",
+    "imagePathsEn": [
+      "/site-images/4c-praise-5f3ac0d27edc.webp"
+    ],
+    "urlEn": null
   }
 ]

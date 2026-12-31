@@ -4342,5 +4342,65 @@
       "shortDescription": "按年份查找研經會、講道會和奮興會講章，跟著「每月研習」讀經。",
       "description": "港九培靈研經會是香港每年舉辦的跨宗派華人基督教聚會。想重溫某位講員的信息，可以在[歷屆聚會](https://www.hkbibleconference.org/content/past-conferences)按年份查找。例如，[第97屆](https://www.hkbibleconference.org/sermon/view?serial_no=97)收錄了曾金發牧師講解登山寶訓的系列信息。個人讀經或小組討論也可以用「每月研習」，當月影片只開放到月底。"
     }
+  },
+  "faith-network": {
+    "en": {
+      "name": "Faith.network",
+      "shortDescription": "Study a Bible verse at your own pace, from a two-minute introduction to a deeper reading.",
+      "description": "Choose a verse, a reading time of two to eight minutes and a study level. Each study covers context, interpretation and application. Faith.network uses AI to draft its studies. Read the surrounding passage alongside the notes."
+    },
+    "zh-Hant": {
+      "name": "Faith.network 查經",
+      "shortDescription": "選一節經文，按閱讀時間和程度查看經文背景、解釋與應用。",
+      "description": "先選書卷、章和節，再設定 2 至 8 分鐘的閱讀時間和研讀程度。也可以從「今日提問」開始，或跟隨讀經計劃。網站在[我們如何服事](https://faith.network/zh/guanyu/)中說明，查經初稿由 AI 輔助撰寫，閱讀時請對照聖經上下文。"
+    }
+  },
+  "cmda-asia": {
+    "en": {
+      "name": "Christian Music Development Alliance",
+      "shortDescription": "Cantonese worship music, sheet music and licensing information for churches.",
+      "description": "Hong Kong’s CMDA brings together local Christian musicians. Search the [scores](https://cmda.asia/scores) for lead sheets and instrument parts. Some resources require payment. Check the [annual license](https://cmda.asia/copyrights) for participating groups, songs and permitted uses. The site is in Traditional Chinese."
+    },
+    "zh-Hant": {
+      "name": "基督教音樂發展聯盟",
+      "shortDescription": "查找粵語敬拜樂譜、伴奏和歌詞影片，了解教會聚會用歌授權。",
+      "description": "香港基督教音樂發展聯盟（CMDA）匯集本地音樂團隊的作品。預備敬拜時，可在[樂譜](https://cmda.asia/scores)裡按歌名查找主旋律譜、鼓譜等。部分資源需購買。教會如需投影歌詞、獻唱或播放歌曲，請先核對[年度聚會版權](https://cmda.asia/copyrights)涵蓋的曲目和使用範圍。"
+    }
+  },
+  "4c-ministries": {
+    "en": {
+      "name": "Christian Creative Communication Center",
+      "shortDescription": "Find 4C Bible reading classes, ministry newsletters and Chinese worship music.",
+      "description": "The Christian Creative Communication Center offers Bible study and music ministries. Visit the [4C Bible Reading Class](https://4c-ministries.org/en/4cbrc) to learn how groups study together, read the [newsletter](https://4c-ministries.org/en/newsletter) or listen to Chinese songs on [4C Praise](https://4cpraise.org/)."
+    },
+    "zh-Hant": {
+      "name": "基督教創作傳播中心",
+      "shortDescription": "了解四海讀經會的課程和各地班級，閱讀創傳中心季刊。",
+      "description": "基督教創作傳播中心（4C）透過讀經課程、音樂和出版事工傳揚福音。想和小組一起研讀聖經，可從[四海讀經會](https://4c-ministries.org/4cbrc)了解上課方式和各地班級。歷期[季刊](https://4c-ministries.org/newsletter)可線上閱讀，原創詩歌可到[四海頌揚](https://4cpraise.org/)收聽。"
+    }
+  },
+  "k-love": {
+    "en": {
+      "name": "K-LOVE",
+      "shortDescription": "Stream contemporary Christian radio, explore artists and read the verse of the day.",
+      "description": "Listen to K-LOVE live or look up songs by artist. The official iOS and Android apps also include artist biographies and a daily Bible verse. If the website only shows a download prompt, use the app links below."
+    },
+    "zh-Hant": {
+      "name": "K-LOVE 基督教音樂電台",
+      "shortDescription": "收聽英語基督教音樂，查找歌手和歌曲，閱讀每日經文。",
+      "description": "K-LOVE 是美國的基督教音樂電台。想聽英語詩歌，可以收聽電台直播，或按歌手查找歌曲。部分網路開啟官網時可能只顯示應用程式下載提示，可用下方的 iOS 或 Android 入口安裝官方應用程式。"
+    }
+  },
+  "4c-praise": {
+    "en": {
+      "name": "4C Praise",
+      "shortDescription": "Chinese worship albums, Cantonese songs and Scripture meditations.",
+      "description": "Browse albums from the [Christian Creative Communication Center](https://4c-ministries.org/en/praise), including Cantonese worship songs and the English album The Shepherd Leads Me. The site discloses AI-assisted music creation. Its sharing permission covers Chinese songs for noncommercial use with credit to the author and source."
+    },
+    "zh-Hant": {
+      "name": "四海頌揚",
+      "shortDescription": "按專輯收聽原創詩歌、粵語敬拜和經文默想音樂。",
+      "description": "四海頌揚是[基督教創作傳播中心](https://4c-ministries.org/praise)的音樂事工。可從《常頌主恩》聽粵語詩歌，或在「全部詩歌」裡找歌。官網註明音樂創作使用 AI 輔助；分享本站中文歌曲須限於非商業用途，並註明作者和出處。"
+    }
   }
 }
