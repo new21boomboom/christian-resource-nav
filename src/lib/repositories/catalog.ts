@@ -541,17 +541,21 @@ export async function getPublicSiteJson(slug: string, locale?: TranslatedLocale)
   const today = Math.floor((now + offset) / day);
   // Beijing calendar days. As in the probe, any HTTP response counts as reachable.
   const row = await one<{ item: string }>(sql(`SELECT json_set(${listedSiteJson(true, false, locale)},
-    '$.mainlandHistory', json_object('today', ?, 'days', json((
-      SELECT json_group_object(probe_day, CASE
-        WHEN telecom AND unicom AND mobile THEN 'ACCESSIBLE'
-        WHEN telecom OR unicom OR mobile THEN 'PARTIAL' ELSE 'INACCESSIBLE' END)
+    '$.mainlandHistory', json((
+      SELECT json_object('today', ?,
+        'days', json_group_object(probe_day, CASE
+          WHEN telecom AND unicom AND mobile THEN 'ACCESSIBLE'
+          WHEN telecom OR unicom OR mobile THEN 'PARTIAL' ELSE 'INACCESSIBLE' END),
+        'averageMs', json_group_object(probe_day, CAST(round(total_ms / 3.0) AS INTEGER))
+          FILTER (WHERE telecom AND unicom AND mobile AND total_ms IS NOT NULL))
       FROM (
         SELECT (checked_at + ${offset}) / ${day} AS probe_day, telecom, unicom, mobile,
+          telecom_ms + unicom_ms + mobile_ms AS total_ms,
           (max(checked_at) OVER () + ${offset}) / ${day} AS last_day,
           row_number() OVER (PARTITION BY (checked_at + ${offset}) / ${day} ORDER BY checked_at DESC) AS rank
         FROM mainland_history WHERE site_id = s.id AND checked_at BETWEEN ? AND ?
       ) WHERE rank = 1 AND probe_day > last_day - 30
-    )))) AS item
+    ))) AS item
     FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join}
     WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`,
     today, now - 30 * day, now, slug));

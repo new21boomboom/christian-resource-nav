@@ -41,7 +41,9 @@ function AccessHistory({ history }: { history: NonNullable<SiteDetail["mainlandH
     const day = lastDay - 29 + i;
     const date = new Date(day * 86400000).toISOString().slice(0, 10);
     const status = history.days[day] ?? "UNTESTED";
-    return { date, status, label: date + " · " + t(labels[status]) };
+    const ms = history.averageMs?.[day];
+    const timing = ms == null ? "" : ` · ${ms} ms`;
+    return { date, status, label: date + " · " + t(labels[status]) + timing };
   });
   return <section className="detail-side-card access-history" aria-labelledby="access-history-heading">
     <h2 className="detail-side-card-title" id="access-history-heading">

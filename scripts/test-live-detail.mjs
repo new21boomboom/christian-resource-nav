@@ -97,6 +97,12 @@ try {
       assert.ok(html.includes(`data-access="${status}" aria-hidden="true"></i>${label}</span>`));
     }
   }
+  db.prepare(`INSERT INTO mainland_history
+    SELECT id, ?, 200, 200, 200, 1171, 1309, 995 FROM sites WHERE slug=?`).run(Date.now() - 60_000, slug);
+  for (const [prefix, label] of [["", "可直连"], ["/zh-hant", "可直連"], ["/en", "Direct"]]) {
+    const html = await (await request(prefix + detail)).text();
+    assert.ok(html.includes(` · ${label} · 1158 ms"`));
+  }
   for (const change of ["published=0", "published=1, deleted_at=CURRENT_TIMESTAMP", "deleted_at=NULL, slug='new-slug'"]) {
     db.prepare("UPDATE sites SET " + change + " WHERE slug=?").run(slug);
     assert.equal((await request(detail)).status, 404);

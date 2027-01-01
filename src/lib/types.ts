@@ -128,7 +128,11 @@ export type SiteCardData = Partial<Pick<SiteSummary, "createdAt">> & Pick<SiteSu
 };
 
 export interface SiteDetail extends SiteSummary {
-  mainlandHistory?: { today: number; days: Record<number, "ACCESSIBLE" | "PARTIAL" | "INACCESSIBLE"> };
+  mainlandHistory?: {
+    today: number;
+    days: Record<number, "ACCESSIBLE" | "PARTIAL" | "INACCESSIBLE">;
+    averageMs?: Record<number, number>;
+  };
   description: string;
   imagePath: string | null;
   imagePaths: string[];
