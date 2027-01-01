@@ -109,6 +109,14 @@ try {
   }
   await btn("分类排序");
   await p.locator(".home-order").getByText("自动排序 · 47 个已发布网站").waitFor();
+  for (const width of [390, 1229]) {
+    await p.setViewportSize({ width, height: 900 });
+    for (const part of [".row-color", ".row-copy strong", ".category-order-open"]) {
+      const positions = await p.locator(".category-manager " + part).evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().left));
+      assert.equal(new Set(positions).size, 1, part + " not aligned at " + width);
+    }
+    await capture("category-align-" + width);
+  }
   await btn("首页的网站排序");
   await btn("下移 圣经资源 0");
   await btn("返回分类");
