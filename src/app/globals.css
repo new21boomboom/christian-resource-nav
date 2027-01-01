@@ -664,17 +664,24 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 /* Remove the decorative halo rings while retaining the glass surface and glow. */
 .header-category { outline: none; box-shadow: inset 0 2px 3px rgba(255,255,255,.96), inset 0 -6px 11px color-mix(in srgb, var(--category-color) 17%, transparent), 0 2px 5px color-mix(in srgb, var(--category-color) 17%, transparent), 0 7px 14px rgba(44,61,82,.09), 0 0 20px color-mix(in srgb, var(--category-color) 23%, transparent); }
 .header-category:hover { box-shadow: inset 0 2px 4px rgba(255,255,255,.98), inset 0 -7px 13px color-mix(in srgb, var(--category-color) 22%, transparent), 0 3px 7px color-mix(in srgb, var(--category-color) 20%, transparent), 0 9px 17px rgba(44,61,82,.1), 0 0 27px color-mix(in srgb, var(--category-color) 32%, transparent); }
+/* Match the seven positions in rainbowCategoryColors without muddying warm hues. */
+.header-category.active:nth-child(7n+1) { --selected-color: #c52e3e; }
+.header-category.active:nth-child(7n+2) { --selected-color: #ff8721; --selected-ink: #482000; }
+.header-category.active:nth-child(7n+3) { --selected-color: #ffda23; --selected-ink: #534000; }
+.header-category.active:nth-child(7n+4) { --selected-color: #117947; }
+.header-category.active:nth-child(7n+5) { --selected-color: #007782; }
+.header-category.active:nth-child(7n+6) { --selected-color: #2958c8; }
+.header-category.active:nth-child(7n) { --selected-color: #813bb0; }
 .header-category.active {
-  --selected-color: color-mix(in srgb, var(--category-color) 53%, #14223c);
   transform: translateY(-4px);
-  color: white;
+  color: var(--selected-ink, white);
   border-color: var(--selected-color);
   background: linear-gradient(160deg, var(--category-color), var(--selected-color) 62%);
   box-shadow: inset 0 2px 3px #ffffff80, inset 0 -4px 8px #13213b26, 0 5px 12px color-mix(in srgb, var(--selected-color) 35%, transparent);
 }
 .header-category.active::before { opacity: .35; }
-.header-category.active > span { background: white; color: var(--selected-color); transform: rotate(-4deg); }
-.header-category.active small { background: white; color: var(--selected-color); box-shadow: 0 1px 5px #14223c33; }
+.header-category.active > span { background: white; color: var(--selected-ink, var(--selected-color)); transform: rotate(-4deg); }
+.header-category.active small { background: white; color: var(--selected-ink, var(--selected-color)); box-shadow: 0 1px 5px #14223c33; }
 
 .public-footer > div:last-of-type { flex-wrap: wrap; }
 .suggest-card {
