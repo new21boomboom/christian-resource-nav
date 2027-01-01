@@ -58,6 +58,8 @@ try {
       for (let n = 2; n <= totalPages; n++) items.push(...(await listSiteCards({ ...options, page: n })).items);
       assert.equal(items.length, total);
       data.page.sites = items;
+      const home = catalogPages.find(p => p.locale === page.locale && !p.categoryId);
+      assert.ok(obj.html.includes(`href="${home.path}" class="header-category active"`));
       // Categories are rendered in HTML with a small inline filter script.
       assert.doesNotMatch(obj.html.replace('<script defer data-page="category" src="/analytics-v1.js"></script>', ""), /id="page-data"|<script[^>]+src=/);
     } else data.snapshot.results.sites = items;

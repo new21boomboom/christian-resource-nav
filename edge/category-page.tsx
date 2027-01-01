@@ -33,7 +33,7 @@ export function CategoryPage({ tagGroups, category, categories, sites, settings,
   return <div className="public-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={category.id}
       onSearchSubmit={(value) => navigate(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
-      categoryHref={(id) => categoryPagePath(id, locale)} />
+      categoryHref={(id) => id === category.id ? localePath("/", locale) : categoryPagePath(id, locale)} />
     <main className="catalog-shell category-page">
       <div className="desktop-filters">
         <div className="filter-panel-inner">
