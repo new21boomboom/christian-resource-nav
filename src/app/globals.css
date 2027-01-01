@@ -1,13 +1,12 @@
 @import "tailwindcss";
 
-/* Resource Han Rounded CN v0.990 subset. See /brand/gracemap-rounded-OFL.txt. */
+/* Noto Sans SC 2.04: only the Simplified and Traditional brand text. */
 @font-face {
-  font-family: "GraceMap Rounded";
-  src: url("/brand/gracemap-rounded-bold.woff2") format("woff2");
-  font-weight: 700;
+  font-family: "GraceMap Noto SC";
+  src: url("/brand/gracemap-noto-sc-v1.woff2") format("woff2");
+  font-weight: 400 600;
   font-style: normal;
   font-display: swap;
-  unicode-range: U+5178, U+5BFC, U+5C0E, U+6069, U+822A;
 }
 
 
@@ -66,7 +65,8 @@ img { display: block; max-width: 100%; }
 .brand-icon img { width: 100%; height: 100%; object-fit: contain; }
 .brand-copy { margin: 0; font: inherit; display: grid; line-height: 1.15; }
 .brand-copy strong { font-size: 17px; letter-spacing: 0.02em; }
-.brand-name-rounded { font-family: "GraceMap Rounded", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; }
+.brand-copy-noto { font-family: "GraceMap Noto SC", "Noto Sans SC", var(--pingfang, "PingFang SC"), "Microsoft YaHei UI", system-ui, sans-serif; }
+.brand-copy-noto strong { font-weight: 600; }
 :is(.public-header, .about-page > header) .brand-copy strong { font-size: 1.25rem; letter-spacing: 0.08em; }
 .brand-copy small { margin-top: 6px; color: #92a0b2; font-size: 10.5px; letter-spacing: 0.18em; line-height: 1.2; white-space: nowrap; text-transform: uppercase; }
 
