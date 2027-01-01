@@ -681,8 +681,8 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 }
 .header-category.active::before { opacity: .35; }
 .header-category.active strong { text-shadow: 0 1px 2px var(--selected-ink, transparent); }
-.header-category.active > span { background: white; color: var(--selected-ink, var(--selected-color)); transform: rotate(-4deg); }
-.header-category.active small { background: white; color: var(--selected-ink, var(--selected-color)); box-shadow: 0 1px 5px #14223c33; }
+.header-category.active > span { background: white; color: var(--selected-color); transform: rotate(-4deg); }
+.header-category.active small { background: white; color: var(--selected-color); box-shadow: 0 1px 5px #14223c33; }
 
 .public-footer > div:last-of-type { flex-wrap: wrap; }
 .suggest-card {
