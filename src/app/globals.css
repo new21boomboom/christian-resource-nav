@@ -244,7 +244,7 @@ body:has(.filter-drawer[open]) { overflow: hidden; }
 .detail-category svg { color: var(--selected-color); }
 .detail-heading h1, .guide h1 { font-size: 34px; font-weight: 400; }
 .detail-heading h1 { margin: 9px 0 1px; line-height: 1.2; }.detail-heading h2 { margin: 0; color: #9aa6b4; font-size: 14px; font-weight: 500; }.detail-heading p { margin: 13px 0 0; color: #637286; }
-.visit-button { min-height: 48px; padding: 0 18px; border-radius: 15px; background: var(--selected-color); color: #100d19; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; box-shadow: 0 10px 22px color-mix(in srgb, var(--selected-color) 25%, transparent); }
+.visit-button { min-height: 48px; padding: 0 18px; border-radius: 15px; background: var(--selected-color); color: white; text-shadow: 0 1px 2px var(--selected-ink, transparent); display: inline-flex; align-items: center; gap: 8px; font-weight: 700; box-shadow: 0 10px 22px color-mix(in srgb, var(--selected-color) 25%, transparent); }
 .detail-grid { max-width: 1180px; margin: 22px auto 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 22px; }
 .detail-content, .detail-side-card { border: 1px solid var(--line); border-radius: 28px; background: white; box-shadow: var(--soft-shadow); }
 .detail-content { padding: 34px; }.detail-content section + section { margin-top: 34px; }.detail-content h2 { margin: 4px 0 13px; font-size: 21px; }.detail-content section > p { color: #5f6f83; white-space: pre-wrap; line-height: 1.85; }
