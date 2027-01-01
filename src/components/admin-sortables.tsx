@@ -55,14 +55,23 @@ export function SortableAdminList<T extends { id: number; name: string }>({
   items,
   render,
   onChange,
+  editablePositions = false,
 }: {
   items: T[];
   render: (item: T) => React.ReactNode;
   onChange: (items: T[]) => Promise<void>;
+  editablePositions?: boolean;
 }) {
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const { saving, save } = useOrderSaving();
   const dndId = useId();
+  const jumpRow = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (saving || !jumpRow.current) return;
+    jumpRow.current.scrollIntoView({ block: "nearest" });
+    jumpRow.current = null;
+  }, [saving, items]);
 
   function move(from: number, to: number) {
     if (from < 0 || to < 0 || from === to) return;
@@ -81,6 +90,28 @@ export function SortableAdminList<T extends { id: number; name: string }>({
         <div className="sortable-admin-list" aria-busy={saving}>
           {items.map((item, index) => (
             <SortableAdminRow key={item.id} id={item.id} saving={saving}>
+              {editablePositions && <input key={index} className="order-position" inputMode="numeric" enterKeyHint="done"
+                aria-label={`${item.name}的序号`} title={`输入序号 1–${items.length}，回车保存`}
+                defaultValue={index + 1} disabled={saving} onFocus={e => e.currentTarget.select()}
+                onChange={({ currentTarget: input }) => {
+                  const n = Number(input.value);
+                  input.setCustomValidity(/^\d+$/.test(input.value) && n >= 1 && n <= items.length ? "" : `请输入 1 到 ${items.length} 之间的整数`);
+                }}
+                onKeyDown={e => {
+                  if (e.nativeEvent.isComposing) return;
+                  if (e.key === "Escape") e.currentTarget.value = String(index + 1);
+                  else if (e.key !== "Enter" || !e.currentTarget.reportValidity()) return;
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }}
+                onBlur={({ currentTarget: input, relatedTarget }) => {
+                  const to = input.validity.valid ? Number(input.value) - 1 : index;
+                  input.value = String(index + 1);
+                  input.setCustomValidity("");
+                  if (to === index || saving) return;
+                  if (!relatedTarget) jumpRow.current = input.closest(".sortable-admin-row");
+                  move(index, to);
+                }} />}
               {render(item)}
               <OrderButtons name={item.name} index={index} count={items.length} saving={saving} onMove={(to) => move(index, to)} />
             </SortableAdminRow>

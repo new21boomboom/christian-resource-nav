@@ -42,6 +42,7 @@ try {
   });
   p.on("dialog", (d) => d.accept());
   let homeOrder = null;
+  let rejectMove = false;
   let connection = { id: 1, slug: "example-0", name: "连接测试", url: "https://example.org",
     status: "ACCESSIBLE", manual: false, autoStatus: "ACCESSIBLE", autoHealthStatus: "UP", averageMs: 200, httpError: 403,
     probeSummary: "电信 Guilin HTTP 403 · 100 ms · 联通 Nanning HTTP 200 · 200 ms · 移动 Beijing HTTP 200 · 300 ms · 本站自动探测（Cloudflare）HTTP 200" };
@@ -60,6 +61,7 @@ try {
     else if (path.endsWith("/dashboard"))
       data = { home: { manual: homeOrder !== null, total: sites.length }, categories, sites, tagGroups: [], settings: { siteName: "恩典导航" } };
     else if (path === "/api/admin/categories/home") {
+      if (method === "PATCH" && rejectMove) return route.fulfill({ status: 409, json: { ok: false, error: { message: "保存失败" } } });
       if (method === "PATCH") homeOrder = req.postDataJSON().siteIds;
       data = { manual: homeOrder !== null, siteIds: homeOrder ?? sites.map(site => site.id), timings: {} };
     }
@@ -114,12 +116,46 @@ try {
   assert.equal(categoryOrder, null);
   await p.locator(".home-order").getByText(/手动排序/).waitFor();
   await btn("首页的网站排序");
+  const position = n => p.getByLabel(`圣经资源 ${n}的序号`, { exact: true });
+  const ordered = p.locator(".category-sites .sortable-admin-row");
+  const oldHome = [...homeOrder];
+  for (const value of ["", "0", "48", "1.5", "1e1"]) {
+    await position(0).fill(value);
+    await position(0).blur();
+    assert.equal(await position(0).inputValue(), "2");
+  }
+  await position(0).fill("30");
+  await position(0).press("Escape");
+  assert.equal(await position(0).inputValue(), "2");
+  assert.deepEqual(homeOrder, oldHome);
+  rejectMove = true;
+  await position(0).fill("47");
+  await position(0).press("Enter");
+  await p.getByText("保存失败", { exact: true }).waitFor();
+  assert.equal(await position(0).inputValue(), "2");
+  assert.deepEqual(homeOrder, oldHome);
+  rejectMove = false;
+  await position(0).fill("47");
+  await position(0).press("Enter");
+  await ordered.last().getByText("圣经资源 0", { exact: true }).waitFor();
+  await p.waitForFunction(() => {
+    const row = document.querySelector(".category-sites .sortable-admin-row:last-child")?.getBoundingClientRect();
+    return row && row.top >= 0 && row.bottom <= innerHeight + 1;
+  });
+  assert.deepEqual(homeOrder, [2, ...oldHome.slice(2), 1]);
+  assert.equal(await position(0).inputValue(), "47");
+  assert.equal(await position(2).inputValue(), "2");
+  await position(0).fill("1");
+  await position(0).blur();
+  await ordered.first().getByText("圣经资源 0", { exact: true }).waitFor();
+  assert.deepEqual(homeOrder, sites.map(s => s.id));
+  assert.equal(categoryOrder, null);
+  await capture("order-desktop");
   await btn("恢复自动排序");
   await p.getByText(/自动排序 · 当前/).waitFor();
   assert.equal(homeOrder, null);
   await btn("返回分类");
   await btn("APP与软件的网站排序");
-  const ordered = p.locator(".category-sites .sortable-admin-row");
   await ordered.first().waitFor();
   assert.equal(await ordered.count(), 23);
   await ordered.first().locator(".mainland-latency").filter({ hasText: "200 ms" }).waitFor();
@@ -134,6 +170,12 @@ try {
   await ordered.first().getByText("圣经资源 1").waitFor();
   assert.deepEqual(categoryOrder.slice(0, 3), [2, 6, 4]);
   await p.setViewportSize({ width: 390, height: 844 });
+  await position(5).fill("1");
+  await position(5).press("Enter");
+  await ordered.first().getByText("圣经资源 5", { exact: true }).waitFor();
+  assert.deepEqual(categoryOrder.slice(0, 3), [6, 2, 4]);
+  assert.equal(homeOrder, null);
+  await capture("order-mobile");
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 390));
   await btn("恢复自动排序");
   await p.getByText(/自动排序 · 当前/).waitFor();

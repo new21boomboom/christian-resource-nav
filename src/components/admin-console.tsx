@@ -225,7 +225,8 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
         <div>
           <h2>{category.name} · {order.siteIds.length} 个网站</h2>
           <p role="status">{pending ? "正在保存…" : order.manual ? "手动排序 · 已保存，新网站排在末尾。" : "自动排序 · 当前按简体中文顺序预览。"}
-            拖动或点击上下箭头即保存，{category.id === "home" ? "三种语言的首页共用手动顺序，不影响各分类。" : "三种语言共用此分类的手动顺序，不影响首页和其他分类。"}</p>
+            {category.id === "home" ? "三种语言的首页共用手动顺序，不影响各分类。" : "三种语言共用此分类的手动顺序，不影响首页和其他分类。"}</p>
+          <p>修改序号后按回车或点别处即可移位并保存，按 Esc 取消。也可拖动或点击上下箭头。</p>
           <p>大陆访问耗时为电信、联通、移动的 HTTP 请求平均值，三网数据不全时显示「—」。</p>
         </div>
         <div className="row-actions">
@@ -237,7 +238,7 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
       </div>
       {items.length !== order.siteIds.length ? <p role="alert">网站列表已变化，请刷新页面。</p>
         : !items.length ? <p>此分类暂无网站。</p>
-        : <SortableAdminList items={items} onChange={next => showOrder(category, next.map(item => item.id))}
+        : <SortableAdminList editablePositions items={items} onChange={next => showOrder(category, next.map(item => item.id))}
             render={site => <>
               <ResourceLogo className="category-order-logo" name={site.name} path={site.logoPath} />
               <div className="row-copy"><strong>{site.name}</strong>
