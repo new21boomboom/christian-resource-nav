@@ -17,8 +17,8 @@ export function BrandMark({ name = defaultSiteName, compact = false, heading = f
       <span className={compact ? "brand-icon compact" : "brand-icon"} aria-hidden="true">
         <Image src="/brand/gracemap-folded-map.svg" alt={display} width={48} height={48} priority unoptimized />
       </span>
-      <Copy className={name === defaultSiteName && locale !== "en" ? "brand-copy brand-copy-noto" : "brand-copy"}>
-        <strong>{display}</strong>
+      <Copy className="brand-copy">
+        <strong className={name === defaultSiteName && locale !== "en" ? "brand-name-rounded" : undefined}>{display}</strong>
         {!compact && <small>{t("基督教资源导航")}</small>}
       </Copy>
     </Link>
