@@ -88,7 +88,7 @@ export const guides = [
       "jingdu-bible": ["对照译本，再用原文词典查一个反复出现的词。","對照譯本，再用原文詞典查一個反覆出現的詞。","Compare versions, then look up a repeated word in the original-language dictionary."],
       "life-builds": ["先读上下文，再沿串珠找相关段落，最后看注解。","先讀上下文，再沿串珠找相關段落，最後看註解。","Read the context, follow related passages, then consult notes."],
       "zhunei-biblepro": ["手机上查词典和注释，备课时也有 Windows 和 Mac 版本可用。","手機上查詞典和註釋，備課時也有 Windows 和 Mac 版本可用。","Consult dictionaries and notes on your phone, or use the Windows and Mac editions at your desk."],
-      "h-land-app": ["聚会时记听道笔记，平时把读经心得和祷告事项记在同一个应用里。","聚會時記聽道筆記，平時把讀經心得和禱告事項記在同一個應用程式裡。","Keep sermon notes, Bible reflections and prayer requests in one app."],
+      "h-land": ["聚会时记听道笔记，平时把读经心得和祷告事项记在同一个应用里。","聚會時記聽道筆記，平時把讀經心得和禱告事項記在同一個應用程式裡。","Keep sermon notes, Bible reflections and prayer requests in one app."],
       "bible-app-for-kids": ["看完互动故事，请孩子复述，再一起读对应经文。","看完互動故事，請孩子複述，再一起讀對應經文。","Ask children to retell an interactive story before reading the passage together."]
     }
   },

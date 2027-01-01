@@ -2415,21 +2415,25 @@
     "nameZh": "H.Land",
     "nameOriginal": null,
     "url": "https://h-land.live/",
-    "shortDescription": "华语基督徒社区，提供电子圣经、祷告、灵修与听道笔记，以及论坛交流。",
-    "description": "H.Land 是华语基督徒的线上社区。可从电子圣经入口读经，也可以使用祷告、灵修和听道笔记功能。站内设有文章日志、在线交流和佳美论坛。",
+    "shortDescription": "华语基督徒社区，可在网页或 App 上读经、记听道笔记、分享灵修心得。",
+    "description": "H.Land 是华语基督徒的线上社区。你可以阅读电子圣经，记录祷告和听道笔记，也可以在佳美论坛参与讨论、分享灵修心得。彩虹事工推出的 H.Land App 支持 iPhone 和 Android 手机。",
     "logoPath": "/site-logos/h-land-9179a50742e2.webp",
     "imagePath": "/api/uploads/h-land-preview-83bc478b96bb.webp",
     "categoryId": 6,
     "extraCategoryIds": [
-      1
+      1,
+      5
     ],
     "tagIds": [
       1,
       12,
-      13
+      13,
+      14,
+      16,
+      20
     ],
-    "googlePlayUrl": null,
-    "appStoreUrl": null,
+    "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.hland",
+    "appStoreUrl": "https://apps.apple.com/hk/app/h-land/id1607309110",
     "mainlandAccessStatus": "ACCESSIBLE",
     "mainlandAccessNote": "",
     "mainlandAccessCheckedAt": "2026-12-06T08:01:18.455Z",
@@ -2437,7 +2441,11 @@
     "published": true,
     "position": 10,
     "createdAt": "2026-12-03 12:38:15",
-    "updatedAt": "2026-12-06 08:01:18"
+    "updatedAt": "2026-12-06 08:01:18",
+    "imagePaths": [
+      "/api/uploads/h-land-preview-83bc478b96bb.webp",
+      "/site-images/h-land-app.webp"
+    ]
   },
   {
     "id": 80,
@@ -4028,35 +4036,6 @@
     "position": 13,
     "createdAt": "2026-12-06 07:31:57",
     "updatedAt": "2026-12-06 07:34:50"
-  },
-  {
-    "id": 132,
-    "slug": "h-land-app",
-    "nameZh": "H.Land App",
-    "nameOriginal": null,
-    "url": "https://h-land.live/blog/11641",
-    "shortDescription": "H.Land 社区的手机应用，提供圣经阅读、祷告、灵修、听道笔记和论坛交流。",
-    "description": "H.Land App 由彩虹事工（Rainbow Message International Ministry）发布，方便在手机上阅读圣经、记录祷告和听道笔记、浏览文章及参与佳美论坛交流。可使用下方的商店入口下载，也可到[H.Land 网页版](https://h-land.live/)浏览社区。",
-    "logoPath": "/site-logos/h-land-app-6f9af82cd644.webp",
-    "imagePath": "/site-images/h-land-app.webp",
-    "categoryId": 5,
-    "extraCategoryIds": [],
-    "tagIds": [
-      1,
-      14,
-      16,
-      20
-    ],
-    "googlePlayUrl": "https://play.google.com/store/apps/details?id=com.hland",
-    "appStoreUrl": "https://apps.apple.com/hk/app/h-land/id1607309110",
-    "mainlandAccessStatus": "ACCESSIBLE",
-    "mainlandAccessNote": "",
-    "mainlandAccessCheckedAt": "2026-12-06T08:01:18.455Z",
-    "featured": false,
-    "published": true,
-    "position": 8,
-    "createdAt": "2026-12-06 07:48:43",
-    "updatedAt": "2026-12-06 08:01:18"
   },
   {
     "id": 133,
