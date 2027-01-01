@@ -58,7 +58,7 @@ export function CategoryPage({ tagGroups, category, categories, sites, settings,
         </div>
       </div>
       <div className="category-heading">
-        <h1><CategoryIcon name={category.icon} size={25} />{categoryPageTitle(category.id, locale) ?? t(category.name)}</h1>
+        <h1 data-category-id={category.id}><CategoryIcon name={category.icon} size={25} />{categoryPageTitle(category.id, locale) ?? t(category.name)}</h1>
         <div className="category-tools list-actions">
           <span role="status" data-singular={t("个结果（单数）")} data-plural={t("个结果")}><strong>{sites.length}</strong> {t("个结果")}</span>
           <select aria-label={t("排序方式")} data-orders={categoryOrders(sites)}>

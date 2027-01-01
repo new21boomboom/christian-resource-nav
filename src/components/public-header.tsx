@@ -10,8 +10,6 @@ import { CategoryIcon } from "@/components/category-icon";
 import { setupCategoryStrip } from "@/lib/category-strip";
 import type { Category } from "@/lib/types";
 
-const rainbowCategoryColors = ["#ef6472", "#f39a45", "#dfb936", "#50b97b", "#45a7d5", "#6575d8", "#a263c7"] as const;
-
 export function PublicHeader({
   name,
   home = false,
@@ -71,12 +69,12 @@ export function PublicHeader({
       </div>
       <nav className="header-categories" aria-label={t("资源分类")}>
         <div className="header-category-scroll" ref={categoryStrip}>
-          {categories.map((category, index) => {
+          {categories.map((category) => {
             const selected = selectedCategory === category.id;
             const href = categoryHref?.(category.id);
             const appearance = {
               className: selected ? "header-category active" : "header-category",
-              style: { "--category-color": rainbowCategoryColors[index % rainbowCategoryColors.length] } as React.CSSProperties,
+              "data-category-id": category.id,
             };
             const content = <>
               <span><CategoryIcon name={category.icon} size={17} /></span>

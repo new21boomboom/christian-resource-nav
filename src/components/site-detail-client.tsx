@@ -107,8 +107,6 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
   const site = updatedSite ?? initialSite;
   const { slug } = initialSite;
   const name = resourceName(site);
-  const primaryCategoryHref = categoryHref?.(site.category.id);
-  const categoryLabel = <><CategoryIcon name={site.category.icon} size={17} />{t(site.category.name)}</>;
   const original = secondaryName(site);
 
   useLayoutEffect(markCatalogDetail, [slug]);
@@ -138,7 +136,9 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
   // The iPraise website automatically opens the App Store on Apple mobile devices.
   const websiteOpensInNewTab = site.slug !== "zanmei-ipraise";
   const categoryFrom = Number(new URL(returnTo, "http://local.invalid").searchParams.get("category"));
-  const selectedCategory = site.categories.some(({ id }) => id === categoryFrom) ? categoryFrom : site.category.id;
+  const selectedCategory = site.categories.find(({ id }) => id === categoryFrom) ?? site.category;
+  const selectedHref = categoryHref?.(selectedCategory.id);
+  const categoryLabel = <><CategoryIcon name={selectedCategory.icon} size={17} />{t(selectedCategory.name)}</>;
 
   return (
     <div className="detail-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
@@ -147,17 +147,17 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
         initialSearchValue=""
         onSearchSubmit={(value) => router.push(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
         categories={categories}
-        selectedCategory={selectedCategory}
+        selectedCategory={selectedCategory.id}
         categoryHref={categoryHref}
         onCategory={(categoryId) => router.push(localePath(categoryId ? `/?category=${categoryId}` : "/", locale))}
       />
       <main>
         <DetailBackRow returnTo={returnTo} />
-        <section className="detail-hero" style={{ "--category-color": site.category.color } as React.CSSProperties}>
+        <section className="detail-hero" data-category-id={selectedCategory.id}>
           <ResourceLogo className="detail-logo" name={name} path={site.logoPath} eager />
           <div className="detail-heading">
-            {primaryCategoryHref
-              ? <Link className="detail-category" href={primaryCategoryHref}>{categoryLabel}</Link>
+            {selectedHref
+              ? <Link className="detail-category" href={selectedHref}>{categoryLabel}</Link>
               : <span className="detail-category">{categoryLabel}</span>}
             <h1>{name}</h1>
             {original && <h2>{original}</h2>}
@@ -209,9 +209,8 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
               <div className="detail-tags">
                 {site.categories.map((category) => {
                   const href = categoryHref?.(category.id);
-                  const style = { borderColor: category.color, color: category.color };
-                  return href ? <Link key={category.id} href={href} style={style}>{t(category.name)}</Link>
-                    : <span key={category.id} style={style}>{t(category.name)}</span>;
+                  return href ? <Link key={category.id} href={href} data-category-id={category.id}>{t(category.name)}</Link>
+                    : <span key={category.id} data-category-id={category.id}>{t(category.name)}</span>;
                 })}
                 {site.tags.map((tag) => <span key={tag.id}>{t(tag.name)}</span>)}
               </div>
