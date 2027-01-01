@@ -1,6 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync, readdirSync } from "node:fs";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { catalogReturn, localePath, switchLanguageHref } from "@/lib/i18n/locales";
 import { publicText } from "@/lib/i18n/messages";
 import { getPublicSiteJson, listSiteCards } from "@/lib/repositories/catalog";
@@ -73,4 +73,30 @@ it("renders deterministic status timestamps before hydration", () => {
   const date = "2026-12-04T16:44:00Z";
   expect(formatStatusTime(date, false, "Asia/Shanghai", "zh-Hant")).toBe("2026/12/05 00:44");
   expect(formatStatusTime(date, true, "Asia/Shanghai", "en")).toBe("12/05, 00:44");
+});
+
+it("shows only the last valid mainland probe per Beijing day for the last 30 days", async () => {
+  const midnight = Date.parse("2027-01-01T00:00:00+08:00");
+  const day = 86400000;
+  const today = Math.floor((midnight + 8 * 3600000) / day);
+  const clock = vi.spyOn(Date, "now").mockReturnValue(midnight + 1000);
+  const add = db.prepare("INSERT INTO mainland_history VALUES (1, ?, ?, ?, ?, NULL, NULL, NULL)");
+  try {
+    add.run(midnight - 29 * day - 1, 200, 200, 200);
+    add.run(midnight - 29 * day, 0, 0, 0);
+    add.run(midnight - 1, 200, 301, 403);
+    add.run(midnight, 0, 0, 0);
+    add.run(midnight + 1, 403, 0, 403);
+    add.run(midnight + 2000, 200, 200, 200);
+    for (const locale of [undefined, "en", "zh-Hant"] as const) {
+      expect(JSON.parse((await getPublicSiteJson("food", locale))!).mainlandHistory).toEqual({ today, days: {
+        [today - 29]: "INACCESSIBLE", [today - 1]: "ACCESSIBLE", [today]: "PARTIAL",
+      } });
+    }
+    expect(JSON.parse((await getPublicSiteJson("fallback"))!).mainlandHistory.days).toEqual({});
+    expect((await listSiteCards()).items[0]).not.toHaveProperty("mainlandHistory");
+  } finally {
+    clock.mockRestore();
+    db.exec("DELETE FROM mainland_history WHERE site_id = 1");
+  }
 });

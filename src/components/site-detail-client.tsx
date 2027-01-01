@@ -6,7 +6,7 @@ import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { catalogReturn, defaultLocale, localePath } from "@/lib/i18n/locales";
 import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
-import { ArrowLeft, ArrowUpRight, QrCode, ShieldCheck, Smartphone, Tags } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, QrCode, ShieldCheck, Smartphone, Tags } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CategoryIcon } from "@/components/category-icon";
@@ -30,6 +30,34 @@ const detailAccessLabels = {
   INACCESSIBLE: "不可直连",
   UNTESTED: "未测试",
 };
+
+function AccessHistory({ history }: { history: NonNullable<SiteDetail["mainlandHistory"]> }) {
+  const t = usePublicText();
+  const [selected, select] = useState<number>();
+  const labels = { ...detailAccessLabels, UNTESTED: "无记录" };
+  const days = Array.from({ length: 30 }, (_, i) => {
+    const day = history.today - 29 + i;
+    const date = new Date(day * 86400000).toISOString().slice(0, 10);
+    const status = history.days[day] ?? "UNTESTED";
+    return { date, status, label: date + " · " + t(labels[status]) };
+  });
+  return <section className="detail-side-card access-history" aria-labelledby="access-history-heading">
+    <h2 className="detail-side-card-title" id="access-history-heading">
+      <CalendarDays size={18} aria-hidden="true" />{t("大陆直连记录")}<small>{t("近 30 天")}</small>
+    </h2>
+    <div className="history-days" onMouseLeave={() => select(undefined)} onBlur={() => select(undefined)}>
+      {days.map(({ date, status, label }, i) => <button key={date} type="button" data-status={status}
+        aria-label={label} aria-pressed={selected === i} onFocus={() => select(i)}
+        onMouseEnter={() => select(i)} onClick={() => select(i)} />)}
+    </div>
+    <output>{selected === undefined
+      ? <>{days[0].date.slice(5)}<span>{t("今天")} · {days[29].date.slice(5)}</span></>
+      : days[selected].label}</output>
+    <div className="history-key">
+      {Object.entries(labels).map(([status, label]) => <span key={status} data-status={status}>{t(label)}</span>)}
+    </div>
+  </section>;
+}
 
 function DetailShareCard({ slug }: { slug: string }) {
   const locale = useLocale();
@@ -206,6 +234,7 @@ export function SiteDetailClient({ related, initialSite, categories, returnTo: f
                 </div>
               </dl>
             </section>
+            {site.mainlandHistory && <AccessHistory history={site.mainlandHistory} />}
           </aside>
         </div>
         {related && related.items.length > 0 && <Discover data={related} />}

@@ -536,9 +536,24 @@ async function loadSiteRelations(row: Row, publicOnly: boolean) {
 
 export async function getPublicSiteJson(slug: string, locale?: TranslatedLocale) {
   const join = translationJoin(locale);
-  const row = await one<{ item: string }>(sql(`SELECT ${listedSiteJson(true, false, locale)} AS item
+  const day = 86_400_000, offset = 8 * 3_600_000;
+  const now = Date.now();
+  const today = Math.floor((now + offset) / day);
+  // Beijing calendar days. As in the probe, any HTTP response counts as reachable.
+  const row = await one<{ item: string }>(sql(`SELECT json_set(${listedSiteJson(true, false, locale)},
+    '$.mainlandHistory', json_object('today', ?, 'days', json((
+      SELECT json_group_object(probe_day, CASE
+        WHEN telecom AND unicom AND mobile THEN 'ACCESSIBLE'
+        WHEN telecom OR unicom OR mobile THEN 'PARTIAL' ELSE 'INACCESSIBLE' END)
+      FROM (
+        SELECT (checked_at + ${offset}) / ${day} AS probe_day, telecom, unicom, mobile,
+          row_number() OVER (PARTITION BY (checked_at + ${offset}) / ${day} ORDER BY checked_at DESC) AS rank
+        FROM mainland_history WHERE site_id = s.id AND checked_at BETWEEN ? AND ?
+      ) WHERE rank = 1
+    )))) AS item
     FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join}
-    WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`, slug));
+    WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`,
+    today, (today - 29) * day - offset, now, slug));
   return row?.item;
 }
 

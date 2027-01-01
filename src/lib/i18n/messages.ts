@@ -56,6 +56,8 @@ const copy = {
   "本页二维码": ["本頁 QR Code", "Page QR code"], "扫码分享本页": ["掃碼分享本頁", "Scan to share this page"],
   "网站二维码": ["網站 QR Code", "Website QR code"], "扫码打开网站首页": ["掃碼開啟網站首頁", "Scan to open the homepage"],
   "扫码分享本站": ["掃碼分享本站", "Scan to share this site"],
+  "大陆直连记录": ["大陸直連紀錄", "Mainland access history"], "近 30 天": ["近 30 天", "30 days"],
+  "无记录": ["無紀錄", "No data"], "今天": ["今天", "Today"],
   "大陆可否直连": ["大陸可否直連", "Mainland China Access"], "可直连": ["可直連", "Direct"], "部分直连": ["部分直連", "Partial"], "不可直连": ["不可直連", "No Direct"],
   "待复测": ["待複測", "Retry pending"], "暂无法判断": ["暫無法判斷", "Inconclusive"],
   "可否直连": ["可否直連", "Mainland China Access"], "尚未探测": ["尚未探測", "Not Checked"], "在线": ["線上", "Online"], "不可用": ["無法連線", "Offline"], "探测时间": ["探測時間", "Checked at"], "管理员标记": ["管理員標記", "Set by admin"],
