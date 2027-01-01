@@ -34,9 +34,11 @@ const detailAccessLabels = {
 function AccessHistory({ history }: { history: NonNullable<SiteDetail["mainlandHistory"]> }) {
   const t = usePublicText();
   const [selected, select] = useState<number>();
+  const lastDay = Math.max(...Object.keys(history.days).map(Number));
+  if (!Number.isFinite(lastDay)) return null;
   const labels = { ...detailAccessLabels, UNTESTED: "无记录" };
   const days = Array.from({ length: 30 }, (_, i) => {
-    const day = history.today - 29 + i;
+    const day = lastDay - 29 + i;
     const date = new Date(day * 86400000).toISOString().slice(0, 10);
     const status = history.days[day] ?? "UNTESTED";
     return { date, status, label: date + " · " + t(labels[status]) };
@@ -51,7 +53,7 @@ function AccessHistory({ history }: { history: NonNullable<SiteDetail["mainlandH
         onMouseEnter={() => select(i)} onClick={() => select(i)} />)}
     </div>
     <output>{selected === undefined
-      ? <>{days[0].date.slice(5)}<span>{t("今天")} · {days[29].date.slice(5)}</span></>
+      ? <>{days[0].date.slice(5)}<span>{lastDay === history.today && t("今天") + " · "}{days[29].date.slice(5)}</span></>
       : days[selected].label}</output>
     <div className="history-key">
       {Object.entries(labels).map(([status, label]) => <span key={status} data-status={status}>{t(label)}</span>)}

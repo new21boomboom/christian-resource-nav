@@ -547,13 +547,14 @@ export async function getPublicSiteJson(slug: string, locale?: TranslatedLocale)
         WHEN telecom OR unicom OR mobile THEN 'PARTIAL' ELSE 'INACCESSIBLE' END)
       FROM (
         SELECT (checked_at + ${offset}) / ${day} AS probe_day, telecom, unicom, mobile,
+          (max(checked_at) OVER () + ${offset}) / ${day} AS last_day,
           row_number() OVER (PARTITION BY (checked_at + ${offset}) / ${day} ORDER BY checked_at DESC) AS rank
         FROM mainland_history WHERE site_id = s.id AND checked_at BETWEEN ? AND ?
-      ) WHERE rank = 1
+      ) WHERE rank = 1 AND probe_day > last_day - 30
     )))) AS item
     FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join}
     WHERE s.slug = ? AND s.published = 1 AND s.deleted_at IS NULL AND ${visibleMembership}`,
-    today, (today - 29) * day - offset, now, slug));
+    today, now - 30 * day, now, slug));
   return row?.item;
 }
 

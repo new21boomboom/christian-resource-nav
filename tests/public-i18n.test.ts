@@ -93,6 +93,10 @@ it("shows only the last valid mainland probe per Beijing day for the last 30 day
         [today - 29]: "INACCESSIBLE", [today - 1]: "ACCESSIBLE", [today]: "PARTIAL",
       } });
     }
+    db.exec("DELETE FROM mainland_history WHERE site_id = 1 AND checked_at >= " + midnight);
+    expect(JSON.parse((await getPublicSiteJson("food"))!).mainlandHistory).toEqual({ today, days: {
+      [today - 30]: "ACCESSIBLE", [today - 29]: "INACCESSIBLE", [today - 1]: "ACCESSIBLE",
+    } });
     expect(JSON.parse((await getPublicSiteJson("fallback"))!).mainlandHistory.days).toEqual({});
     expect((await listSiteCards()).items[0]).not.toHaveProperty("mainlandHistory");
   } finally {
