@@ -37,9 +37,10 @@ body {
   min-width: 320px;
   background: #f8fbff;
   color: var(--ink);
-  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, var(--pingfang, "PingFang SC"), "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
   line-height: 1.55;
 }
+body:lang(zh-Hant) { --pingfang: "PingFang TC"; }
 button, input, select, textarea { font: inherit; }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { color: inherit; }
