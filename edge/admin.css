@@ -241,6 +241,8 @@
 
 .category-manager .primary-button { white-space:nowrap; flex:none }
 .row-actions .category-order-open { background:#e3f2ee; color:#145b55; font-weight:600 }
+.category-manager .home-order { margin-bottom:8px; padding-left:12px; background:#f6fbfa }
+.home-order .row-color { background:#21877d }
 .category-sites .panel-heading { flex-wrap:wrap }
 .category-sites .panel-heading > div:first-child { flex:1 1 380px }
 .category-sites .row-actions button { min-height:40px; font-size:13px }
@@ -249,7 +251,7 @@
 .category-sites .sortable-admin-row { align-items:center; flex-wrap:nowrap }
 @media(max-width:700px) {
   .category-manager .panel-heading { flex-wrap:wrap }
-  .category-manager .sortable-admin-row {
+  .category-manager .sortable-admin-row:not(.home-order) {
     display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; align-items:center; gap:8px;
   }
   .category-manager .row-actions:not(.order-buttons) { grid-area:2/1/3/-1; margin-left:0; justify-content:flex-end }

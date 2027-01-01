@@ -4,7 +4,7 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
-  ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, LayoutDashboard,
+  ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, House, LayoutDashboard,
   LogOut, MessageSquare, Plus, Save, Settings, Tags, Upload, Wifi,
 } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
@@ -23,6 +23,7 @@ const SearchPanel = dynamic(() => import("../../edge/search-panel").then(module 
 const AnalyticsPanel = dynamic(() => import("../../edge/analytics-panel").then((module) => module.default));
 
 interface DashboardData {
+  home?: { manual: boolean; total: number };
   settings: SiteSettings;
   categories: Category[];
   tagGroups: TagGroup[];
@@ -187,10 +188,11 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
   setNotice: (value: string) => void;
 }) {
   type Order = { manual: boolean; siteIds: number[]; timings: Record<number, MainlandTiming> };
-  const [selected, setSelected] = useState<{ category: Category; order: Order }>();
+  type OrderTarget = { id: number | "home"; name: string };
+  const [selected, setSelected] = useState<{ category: OrderTarget; order: Order }>();
   const [pending, setPending] = useState(false);
 
-  async function showOrder(category: Category, siteIds?: number[] | null) {
+  async function showOrder(category: OrderTarget, siteIds?: number[] | null) {
     if (pending) return;
     setNotice("");
     setPending(true);
@@ -199,8 +201,10 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
         siteIds === undefined ? undefined : { siteIds });
       setSelected({ category, order });
       if (siteIds !== undefined) {
-        setDashboard(current => ({ ...current, categories: current.categories.map(item =>
-          item.id === category.id ? { ...item, manualSiteOrder: order.manual } : item) }));
+        setDashboard(current => category.id === "home"
+          ? { ...current, home: { manual: order.manual, total: order.siteIds.length } }
+          : { ...current, categories: current.categories.map(item =>
+          item.id === category.id ? { ...item, manualSiteOrder: order.manual } : item) });
       }
     } catch {
       // mutate displays errors; retain the last confirmed order.
@@ -221,7 +225,7 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
         <div>
           <h2>{category.name} · {order.siteIds.length} 个网站</h2>
           <p role="status">{pending ? "正在保存…" : order.manual ? "手动排序 · 已保存，新网站排在末尾。" : "自动排序 · 当前按简体中文顺序预览。"}
-            拖动或点击上下箭头即保存，三种语言共用此分类的手动顺序，不影响首页和其他分类。</p>
+            拖动或点击上下箭头即保存，{category.id === "home" ? "三种语言的首页共用手动顺序，不影响各分类。" : "三种语言共用此分类的手动顺序，不影响首页和其他分类。"}</p>
           <p>大陆访问耗时为电信、联通、移动的 HTTP 请求平均值，三网数据不全时显示「—」。</p>
         </div>
         <div className="row-actions">
@@ -237,7 +241,7 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
             render={site => <>
               <ResourceLogo className="category-order-logo" name={site.name} path={site.logoPath} />
               <div className="row-copy"><strong>{site.name}</strong>
-                <span>{!site.published && "未发布 · "}{site.category.id !== category.id && "附加分类 · "}{site.url}</span>
+                <span>{!site.published && "未发布 · "}{category.id !== "home" && site.category.id !== category.id && "附加分类 · "}{site.url}</span>
               </div>
               <MainlandLatency {...order.timings[site.id]} />
             </>} />}
@@ -262,8 +266,18 @@ function CategoryManager({ dashboard, setDashboard, mutate, setNotice }: {
   }
   return <section className="admin-panel category-manager">
     <div className="panel-heading">
-      <div><h2>分类顺序</h2><p>拖动调整分类顺序。点击「网站排序」调整分类内的网站。</p></div>
+      <div><h2>分类顺序</h2><p>拖动调整分类顺序。点击「网站排序」调整首页或分类内的网站。</p></div>
       <button className="primary-button" onClick={() => void add()}><Plus />新增分类</button>
+    </div>
+    <div className="sortable-admin-row home-order">
+      <span className="row-color"><House aria-hidden="true" /></span>
+      <div className="row-copy"><strong>首页</strong>
+        <span>{dashboard.home?.manual ? "手动排序" : "自动排序"} · {dashboard.home?.total ?? 0} 个已发布网站</span>
+      </div>
+      <div className="row-actions">
+        <button className="category-order-open" aria-label="首页的网站排序" disabled={pending}
+          onClick={() => void showOrder({ id: "home", name: "首页" })}>网站排序</button>
+      </div>
     </div>
     <SortableAdminList items={dashboard.categories} onChange={async (items) => {
       setNotice("");

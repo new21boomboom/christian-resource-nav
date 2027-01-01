@@ -20,13 +20,17 @@ export async function DELETE(request: Request, context: { params: Promise<{ id: 
   }, { mutate: true });
 }
 
+function orderId(id: string) {
+  return id === "home" ? id : Number(id);
+}
+
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
-  return adminRoute(request, async () => ok(await getCategorySiteOrder(Number((await context.params).id))));
+  return adminRoute(request, async () => ok(await getCategorySiteOrder(orderId((await context.params).id))));
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   return adminRoute(request, async () => {
-    const id = Number((await context.params).id);
+    const id = orderId((await context.params).id);
     const { siteIds } = categoryOrderSchema.parse(await parseJson(request));
     await setCategorySiteOrder(id, siteIds);
     return ok(await getCategorySiteOrder(id));

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { getDb } from "@/lib/db";
-import { createSite, getSiteTranslations, setCategorySiteOrder, reorderSites, updateSite } from "@/lib/repositories/admin";
+import { createSite, getDashboard, getSiteTranslations, setCategorySiteOrder, reorderSites, updateSite } from "@/lib/repositories/admin";
 import { exportData, importData } from "@/lib/backup";
 import { siteInputSchema } from "@/lib/validation";
 import { getCategorySiteOrder, getPublicSiteJson, getSiteBySlug, listAdminSites, listSiteCards, listSites } from "@/lib/repositories/catalog";
@@ -67,6 +67,40 @@ describe("分类资源编辑排序", () => {
       getDb().prepare("DELETE FROM site_translations WHERE slug IN (?, ?)").run(base.slug, renamed.slug);
       getDb().prepare("DELETE FROM sites WHERE id = ?").run(site.id);
     }
+  });
+
+  it("首页独立排序只含公开网站，三语分页、搜索、备份和恢复一致", async () => {
+    const ids = async (options = {}) => (await listSiteCards(options)).items.map(s => s.id);
+    const initial = await ids(), category = await ids({ categoryId: 2 }), names = await ids({ sort: "name" });
+    const manual = [6, 5, 2, 1, 3];
+    expect(await getCategorySiteOrder("home")).toMatchObject({ manual: false, siteIds: initial });
+    try {
+      const revision = () => getDb().prepare("SELECT revision FROM catalog_cache_revision WHERE id = 1").get()?.revision;
+      const before = revision();
+      await setCategorySiteOrder("home", manual);
+      expect(revision()).not.toBe(before);
+      expect((await getDashboard()).home).toEqual({ manual: true, total: 5 });
+      expect(await ids({ categoryId: 2 })).toEqual(category);
+      expect(await ids({ sort: "name" })).toEqual(names);
+      expect(await ids({ query: "secondary" })).toEqual([6, 1]);
+      for (const locale of [undefined, "en", "zh-Hant"]) {
+        expect(await ids({ locale })).toEqual(manual);
+        expect(await ids({ locale, page: 2, pageSize: 2 })).toEqual([2, 1]);
+      }
+      const backup = await exportData();
+      await setCategorySiteOrder("home", null);
+      await importData(backup);
+      expect(await getCategorySiteOrder("home")).toMatchObject({ manual: true, siteIds: manual });
+      for (const invalid of [[6, 5, 2, 1, 4], [6, 5, 2, 1, 1], [6]]) {
+        await expect(setCategorySiteOrder("home", invalid)).rejects.toMatchObject({ status: 409 });
+      }
+      getDb().exec("UPDATE sites SET published = 1 WHERE id = 4");
+      expect(await ids()).toEqual([...manual, 4]);
+    } finally {
+      getDb().exec("UPDATE sites SET published = 0 WHERE id = 4");
+      await setCategorySiteOrder("home", null);
+    }
+    expect(await ids()).toEqual(initial);
   });
 
   it("分类手动顺序覆盖自动分组，跨分类独立，恢复后仍按原规则排列", async () => {

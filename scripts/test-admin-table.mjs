@@ -41,6 +41,7 @@ try {
     console.log(e.message);
   });
   p.on("dialog", (d) => d.accept());
+  let homeOrder = null;
   let connection = { id: 1, slug: "example-0", name: "连接测试", url: "https://example.org",
     status: "ACCESSIBLE", manual: false, autoStatus: "ACCESSIBLE", autoHealthStatus: "UP", averageMs: 200, httpError: 403,
     probeSummary: "电信 Guilin HTTP 403 · 100 ms · 联通 Nanning HTTP 200 · 200 ms · 移动 Beijing HTTP 200 · 300 ms · 本站自动探测（Cloudflare）HTTP 200" };
@@ -57,7 +58,11 @@ try {
     if (path.startsWith("/api/admin/analytics")) return route.fulfill({ status: 503, json: { ok: false } });
     if (path.endsWith("/status")) data = { authenticated: true };
     else if (path.endsWith("/dashboard"))
-      data = { categories, sites, tagGroups: [], settings: { siteName: "恩典导航" } };
+      data = { home: { manual: homeOrder !== null, total: sites.length }, categories, sites, tagGroups: [], settings: { siteName: "恩典导航" } };
+    else if (path === "/api/admin/categories/home") {
+      if (method === "PATCH") homeOrder = req.postDataJSON().siteIds;
+      data = { manual: homeOrder !== null, siteIds: homeOrder ?? sites.map(site => site.id), timings: {} };
+    }
     else if (path === "/api/admin/categories/2") {
       if (method === "PATCH") categoryOrder = req.postDataJSON().siteIds;
       const ids = sites.filter(site => site.categories.some(c => c.id === 2)).map(site => site.id);
@@ -101,6 +106,18 @@ try {
     if (process.env.TABLE_PREVIEW) await p.screenshot({ path: "data/hk/" + name + ".png" });
   }
   await btn("分类排序");
+  await p.locator(".home-order").getByText("自动排序 · 47 个已发布网站").waitFor();
+  await btn("首页的网站排序");
+  await btn("下移 圣经资源 0");
+  await btn("返回分类");
+  assert.deepEqual(homeOrder.slice(0, 2), [2, 1]);
+  assert.equal(categoryOrder, null);
+  await p.locator(".home-order").getByText(/手动排序/).waitFor();
+  await btn("首页的网站排序");
+  await btn("恢复自动排序");
+  await p.getByText(/自动排序 · 当前/).waitFor();
+  assert.equal(homeOrder, null);
+  await btn("返回分类");
   await btn("APP与软件的网站排序");
   const ordered = p.locator(".category-sites .sortable-admin-row");
   await ordered.first().waitFor();

@@ -43,6 +43,7 @@ try {
     mainland_access_status='UNTESTED', mainland_access_manual=0, mainland_probe_checked_at=health_checked_at,
     mainland_probe_summary=CASE WHEN id%2=0 THEN '本站自动探测未连通' ELSE '对照探针异常，待复测' END
     WHERE id%5 IN (1,2)`);
+  db.exec("UPDATE site_settings SET home_site_order = (SELECT json_group_array(id) FROM (SELECT id FROM sites ORDER BY id DESC))");
   assert.equal(new Set(catalogPages.map((p) => p.minute)).size, 24);
   for (const page of catalogPages) {
     const time = new Date(Date.now() + 3600000);
@@ -50,9 +51,12 @@ try {
     await publishCatalog({ scheduledTime: time.getTime() }, env);
     const obj = objects.get(page.key);
     const { initial: data } = JSON.parse(await readFile(".edge-static" + page.template, "utf8"));
-    const { items } = await listSiteCards({ categorySnapshot: Boolean(page.categoryId), categoryId: page.categoryId || undefined, sort: "curated",
-      locale: page.locale === "zh-Hans" ? undefined : page.locale, pageSize: page.categoryId ? 100 : 24 });
+    const options = { categorySnapshot: Boolean(page.categoryId), categoryId: page.categoryId || undefined, sort: "curated",
+      locale: page.locale === "zh-Hans" ? undefined : page.locale, pageSize: page.categoryId ? 100 : 24 };
+    const { items, totalPages, total } = await listSiteCards(options);
     if (page.categoryId) {
+      for (let n = 2; n <= totalPages; n++) items.push(...(await listSiteCards({ ...options, page: n })).items);
+      assert.equal(items.length, total);
       data.page.sites = items;
       // Categories are rendered in HTML with a small inline filter script.
       assert.doesNotMatch(obj.html.replace('<script defer data-page="category" src="/analytics-v1.js"></script>', ""), /id="page-data"|<script[^>]+src=/);

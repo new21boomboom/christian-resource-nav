@@ -2,7 +2,7 @@ import "server-only";
 
 import { ApiError } from "@/lib/api";
 import { all, batch, one, sql, type Statement } from "@/lib/data";
-import { getCategories, getSettings, getSiteById, getTagGroups, listAdminSites } from "@/lib/repositories/catalog";
+import { getCategories, getSettings, getSiteById, getTagGroups, listAdminSites, orderMembers } from "@/lib/repositories/catalog";
 import type { SiteCopy, SiteInput, SiteSettings, SiteTranslations } from "@/lib/types";
 import { legacyFromMainland } from "@/lib/site-status";
 import { slugify } from "@/lib/utils";
@@ -29,10 +29,12 @@ async function withUniqueSlug<T>(requested: string, exclude: number | null, writ
 }
 
 export async function getDashboard() {
-  const [settings, categories, tagGroups, sites] = await Promise.all([
+  const [settings, categories, tagGroups, sites, home] = await Promise.all([
     getSettings(), getCategories({ includeDisabled: true }), getTagGroups({ includeDisabled: true }), listAdminSites(),
+    one(sql(`SELECT home_site_order IS NOT NULL AS manual,
+      (SELECT count(*) ${orderMembers("home").sql}) AS total FROM site_settings WHERE id = 1`)),
   ]);
-  return { settings, categories, tagGroups, sites };
+  return { settings, categories, tagGroups, sites, home: { manual: Boolean(home?.manual), total: Number(home?.total) } };
 }
 
 export async function getSiteTranslations(id: number): Promise<SiteTranslations> {
@@ -268,18 +270,19 @@ export async function reorderRows(table: "categories" | "tag_groups" | "tags", i
     FROM json_each(?) ordered WHERE ${table}.id = ordered.value`, JSON.stringify(ids))]);
 }
 
-export async function setCategorySiteOrder(id: number, siteIds: number[] | null) {
+export async function setCategorySiteOrder(id: number | "home", siteIds: number[] | null) {
   const order = siteIds === null ? null : JSON.stringify(siteIds);
+  const from = orderMembers(id);
+  const target = id === "home" ? "site_settings SET home_site_order" : "categories SET site_order";
   // Validate the complete membership in the same write; never reassign a site's primary category.
   await requireChange(sql(`WITH members AS (
-      SELECT id FROM sites WHERE deleted_at IS NULL AND (category_id = ? OR id IN
-        (SELECT site_id FROM site_extra_categories WHERE category_id = ?))
+      SELECT s.id ${from.sql}
     ), requested AS (SELECT value FROM json_each(?))
-    UPDATE categories SET site_order = ?, updated_at = CURRENT_TIMESTAMP
+    UPDATE ${target} = ?, updated_at = CURRENT_TIMESTAMP
     WHERE id = ? AND (? IS NULL OR (
       (SELECT count(*) FROM members) = (SELECT count(*) FROM requested)
       AND NOT EXISTS (SELECT id FROM members EXCEPT SELECT value FROM requested)
-    ))`, id, id, order, order, id, order),
+    ))`, ...from.values, order, order, id === "home" ? 1 : id, order),
     409, "CATEGORY_MEMBERS_CHANGED", "分类中的网站已变化，请刷新后重新排序");
 }
 

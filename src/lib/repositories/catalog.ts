@@ -388,7 +388,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   }
 
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
-  const { sql: orderBy, values: orderParams } = siteOrder(options);
+  const { sql: orderBy, values: orderParams } = siteOrder(options, view === "cards" && publicOnly);
   const pageSize = clamp(options.pageSize ?? defaultPageSize, 1, maxPageSize);
   const page = Math.max(options.page ?? 1, 1);
   const from = `FROM sites s INNER JOIN categories c ON c.id = s.category_id ${join} ${whereSql}`;
@@ -409,7 +409,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   };
 }
 
-function siteOrder(options: SiteListOptions) {
+function siteOrder(options: SiteListOptions, homeCards: boolean) {
   const localized = Boolean(translationJoin(options.locale));
   const orderParams: number[] = [];
   let orderBy: string;
@@ -455,10 +455,11 @@ function siteOrder(options: SiteListOptions) {
         ), 4)
       END`;
       const categoryPriority = options.categoryId ? "(s.category_id <> ?), c.position, c.id" : "c.position";
-      // Only the selected category can override its default order. New members follow ranked ones.
-      const manual = options.categoryId ? `COALESCE((
-        SELECT j.key FROM json_each((SELECT site_order FROM categories WHERE id = ?)) j
-        WHERE j.value = s.id
+      // Unranked sites follow the saved list in their usual automatic order.
+      const source = options.categoryId ? "SELECT site_order FROM categories WHERE id = ?"
+        : homeCards ? "SELECT home_site_order FROM site_settings WHERE id = 1" : null;
+      const manual = source ? `COALESCE((
+        SELECT j.key FROM json_each((${source})) j WHERE j.value = s.id
       ), 2147483647), ` : "";
       if (options.categoryId) orderParams.push(options.categoryId, options.categoryId);
       // Keep PerfectCast at the end of its priority tier in Apps & Software.
@@ -484,14 +485,21 @@ function siteOrder(options: SiteListOptions) {
   return sql(orderBy, ...orderParams);
 }
 
-export async function getCategorySiteOrder(categoryId: number) {
-  const order = siteOrder({ categoryId });
+export function orderMembers(id: number | "home") {
+  const from = "FROM sites s JOIN categories c ON c.id = s.category_id WHERE s.deleted_at IS NULL";
+  return id === "home" ? sql(`${from} AND s.published = 1 AND ${visibleMembership}`)
+    : sql(`${from} AND (s.category_id = ? OR s.id IN
+        (SELECT site_id FROM site_extra_categories WHERE category_id = ?))`, id, id);
+}
+
+export async function getCategorySiteOrder(id: number | "home") {
+  const order = siteOrder(id === "home" ? {} : { categoryId: id }, id === "home");
+  const from = orderMembers(id);
   const [category, members] = await batch([
-    sql("SELECT site_order IS NOT NULL AS manual FROM categories WHERE id = ?", categoryId),
-    sql(`SELECT s.id, s.mainland_avg_ms, s.mainland_http_error FROM sites s JOIN categories c ON c.id = s.category_id
-      WHERE s.deleted_at IS NULL AND (s.category_id = ? OR s.id IN
-        (SELECT site_id FROM site_extra_categories WHERE category_id = ?))
-      ORDER BY ${order.sql}`, categoryId, categoryId, ...order.values),
+    id === "home" ? sql("SELECT home_site_order IS NOT NULL AS manual FROM site_settings WHERE id = 1")
+      : sql("SELECT site_order IS NOT NULL AS manual FROM categories WHERE id = ?", id),
+    sql(`SELECT s.id, s.mainland_avg_ms, s.mainland_http_error ${from.sql}
+      ORDER BY ${order.sql}`, ...from.values, ...order.values),
   ]);
   return {
     manual: Boolean(category.results[0]?.manual),
