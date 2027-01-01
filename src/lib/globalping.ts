@@ -68,7 +68,9 @@ async function start(target: URL, token: string | undefined, probes: Array<{ mag
       locations: probes,
       inProgressUpdates: false,
       measurementOptions: { protocol: target.protocol.replace(":", "").toUpperCase(), request: {
-        method: "GET", path: target.pathname, headers: { Range: "bytes=0-2047" }, ...(target.search ? { query: target.search.slice(1) } : {}),
+        method: "GET", path: target.pathname, ...(target.search ? { query: target.search.slice(1) } : {}),
+        // A partial gzip stream can fail decompression even after a valid HTTP 206.
+        headers: { Range: "bytes=0-2047", "Accept-Encoding": "identity" },
       } },
     }),
   });

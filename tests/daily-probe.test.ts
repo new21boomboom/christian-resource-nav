@@ -50,6 +50,7 @@ function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "cont
     }
     if (url === "https://api.globalping.io/v1/measurements") {
       const input = JSON.parse(String(init?.body));
+      expect(input.measurementOptions.request.headers).toMatchObject({ Range: "bytes=0-2047", "Accept-Encoding": "identity" });
       if (input.target === "example.com") expect(input).toMatchObject({ locations: [{ magic: "control-id-01", limit: 3 }], measurementOptions: { request: { path: "/page", query: "lang=zh" } } });
       else {
         expect(input.measurementOptions.request.path).toBe("/robots.txt");
@@ -82,6 +83,8 @@ describe("每日官网探测", () => {
     }));
     expect(classifyMainland(verified.nodes, [control[0], ...rows.slice(1)], 200).averageMs).toBeNull();
     expect(classifyMainland(verified.nodes, [chinaDown[0], ...rows.slice(1)], 200).averageMs).toBeNull();
+    const truncated = { ...rows[0], result: { ...rows[0].result, status: "failed", rawOutput: "unexpected end of file" } };
+    expect(classifyMainland(verified.nodes, [truncated, ...rows.slice(1)], 200).averageMs).toBeNull();
     const { db, d1 } = fixture();
     try {
       stubApi([rows[2], rows[0], rows[1]]);
