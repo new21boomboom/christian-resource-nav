@@ -7,13 +7,15 @@ import { publicHostname } from "./public-origin";
 import { legacyFromMainland } from "./site-status";
 import type { MainlandAccessStatus } from "./types";
 
-const endpoint = "https://api.globalping.io/v1/measurements";
+const endpoint = "https://api.globalping.io/v1";
 const locations = [
   { magic: "CN+AS4134+eyeball-network", limit: 1 },
   { magic: "CN+AS4837+eyeball-network", limit: 1 },
   { magic: "CN+AS9808+eyeball-network", limit: 1 },
 ];
-const networks = new Map([[4134, "电信"], [4837, "联通"], [9808, "移动"], [56041, "移动"]]);
+const networks = new Map([[4134, "电信"], [4837, "联通"], [17621, "联通"], [9929, "联通"],
+  [9808, "移动"], [56041, "移动"], [56040, "移动"], [56048, "移动"]]);
+const carriers = ["电信", "联通", "移动"];
 const measurementId = /^[A-Za-z0-9_-]{8,80}$/;
 
 interface ProbeRow {
@@ -59,8 +61,11 @@ async function json<T>(suffix: string, token?: string, init?: RequestInit): Prom
 
 const sameNodes = (id: string, limit = 3) => [{ magic: id, limit }];
 
-async function start(target: URL, token: string | undefined, probes: Array<{ magic?: string; country?: string; limit: number }>, signal?: AbortSignal) {
-  const { id, probesCount } = await json<{ id: string; probesCount: number }>("", token, {
+type Location = { magic?: string; country?: string; city?: string; asn?: number; tags?: string[]; limit: number };
+type PoolEntry = { location: ProbeRow["probe"]; tags: string[] };
+
+async function start(target: URL, token: string | undefined, probes: Location[], signal?: AbortSignal) {
+  const { id, probesCount } = await json<{ id: string; probesCount: number }>("/measurements", token, {
     method: "POST", signal,
     headers: { "Content-Type": "application/json", "User-Agent": "GraceMap connectivity" },
     body: JSON.stringify({
@@ -80,22 +85,49 @@ async function start(target: URL, token: string | undefined, probes: Array<{ mag
 
 export async function startMainlandControl(token?: string, round = Date.now()): Promise<MainlandControl> {
   const alternate = Math.floor(round / workerDispatchIntervalMs) % 2 === 0;
-  const probes = alternate ? [...locations.slice(0, 2), { magic: "CN+AS56041+eyeball-network", limit: 1 }] : locations;
-  const id = await start(new URL(`https://${publicHostname}/robots.txt`), token, probes);
-  const rows = await finished(id, token);
-  const nodes = verifiedControlNodes(rows);
-  if (!nodes) {
-    const outcomes = rows.map(({ probe, result }) => `${probe.asn} ${probe.city}: ${result.statusCode ?? result.status}`);
-    throw new GlobalpingError(`大陆对照未通过（${outcomes.join(", ")}）`);
+  let probes: Location[] = alternate ? [...locations.slice(0, 2), { magic: "CN+AS56041+eyeball-network", limit: 1 }] : locations;
+  const target = new URL(`https://${publicHostname}/robots.txt`);
+  const signal = AbortSignal.timeout(65_000);
+  const tried = new Set<string>();
+  let pool: PoolEntry[] | undefined;
+  let rows: ProbeRow[] = [];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const id = await start(target, token, probes, signal);
+    rows = await finished(id, token, signal);
+    const nodes = verifiedControlNodes(rows);
+    if (nodes) {
+      if (attempt > 1) console.log(JSON.stringify({ event: "mainland_control_recovered", round, attempt, nodes }));
+      return { id, nodes };
+    }
+    if (attempt === 3) break;
+
+    // A target reuses one measurement ID. Revalidate the whole trio, changing only failed slots.
+    pool ??= await json<PoolEntry[]>("/probes", token, { signal });
+    for (const { probe } of rows) tried.add(`${probe.asn}:${probe.city}`);
+    probes = [];
+    for (const carrier of carriers) {
+      const healthy = rows.find(row => row.probe.country === "CN" && networks.get(row.probe.asn) === carrier && controlHasHttpResponse(row));
+      let next = healthy?.probe;
+      if (!next) {
+        const candidates = pool.filter(({ location: p, tags }) => p?.country === "CN" && networks.get(p.asn) === carrier &&
+          typeof p.city === "string" && p.city && tags?.includes("eyeball-network") && !tried.has(`${p.asn}:${p.city}`));
+        if (candidates.length) next = candidates[Math.floor(Math.random() * candidates.length)].location;
+      }
+      if (!next) break;
+      tried.add(`${next.asn}:${next.city}`);
+      probes.push({ country: "CN", asn: next.asn, city: next.city, tags: ["eyeball-network"], limit: 1 });
+    }
+    if (probes.length !== locations.length) break;
   }
-  return { id, nodes };
+  const outcomes = rows.map(({ probe, result }) => `${probe.asn} ${probe.city}: ${result.statusCode ?? result.status}`);
+  throw new GlobalpingError(`大陆对照未通过（${outcomes.join(", ")}）`);
 }
 
 async function finished(id: string, token?: string, signal?: AbortSignal) {
   if (!measurementId.test(id)) throw new GlobalpingError("探测编号无效");
   for (const wait of [0, 2_000, 4_000, 8_000, 8_000]) {
     if (wait) await new Promise<void>((done) => setTimeout(done, wait));
-    const result = await json<{ status: string; results: ProbeRow[] }>(`/${id}`, token, { signal });
+    const result = await json<{ status: string; results: ProbeRow[] }>(`/measurements/${id}`, token, { signal });
     if (result.status === "finished") return result.results;
   }
   throw new GlobalpingError("等待探测结果超时");
@@ -146,21 +178,29 @@ export function classifyMainland(controlNodes: MainlandControl["nodes"], rows: P
     failed === locations.length ? "INACCESSIBLE" : "PARTIAL";
   const averageMs = durations.length === locations.length
     ? Math.round(durations.reduce((sum, ms) => sum + ms, 0) / locations.length) : null;
-  const carriers = ["电信", "联通", "移动"].map(name => sample.get(name)!);
-  return { status, summary, averageMs, httpError, carriers };
+  return { status, summary, averageMs, httpError, carriers: carriers.map(name => sample.get(name)!) };
 }
 
 type Attempt = ReturnType<typeof classifyMainland>;
 
-// Use the same eligibility rule when scheduling and claiming a queued job.
-// Bind the round once. Legacy failed controls have no failure counter yet.
-export const mainlandDue = `mainland_last_auto_round <= ? - CASE
-  WHEN mainland_access_manual = 0 AND mainland_access_status = 'UNTESTED' THEN
-    CASE WHEN mainland_probe_failures = 1 OR (mainland_probe_failures = 0 AND mainland_probe_summary = '对照探针异常，待复测') THEN ${15 * 60_000}
-         WHEN mainland_probe_failures = 2 THEN ${60 * 60_000}
-         WHEN mainland_probe_failures = 3 THEN ${6 * 60 * 60_000}
-         ELSE ${checkIntervalMs} END
-  ELSE ${checkIntervalMs} END`;
+// One valid sample per Beijing day, with at least 18 hours between valid samples.
+// Both dispatch and the atomic claim must check history, including after a lease reset.
+const hour = 3_600_000;
+export function mainlandWindow(round: number) {
+  const today = Math.floor((round + 8 * hour) / checkIntervalMs) * checkIntervalMs - 8 * hour;
+  return { today, args: [Math.min(today, round - 18 * hour + 1), round, today] };
+}
+
+export const mainlandDue = `NOT EXISTS (SELECT 1 FROM mainland_history
+    WHERE site_id = sites.id AND checked_at >= ?)
+  AND mainland_last_auto_round <= ? - CASE
+    WHEN mainland_last_auto_round < ? THEN ${30 * 60_000}
+    WHEN mainland_probe_failures >= 4 THEN ${checkIntervalMs}
+    WHEN mainland_probe_failures = 3 THEN ${6 * hour}
+    WHEN mainland_access_manual = 0 AND mainland_access_status = 'UNTESTED' THEN
+      CASE WHEN mainland_probe_failures = 2 THEN ${hour} ELSE ${15 * 60_000} END
+    WHEN mainland_probe_failures = 2 THEN ${2 * hour}
+    ELSE ${30 * 60_000} END`;
 
 async function publicTarget(value: string, blocked: string[]) {
   const { url, hostname } = parseProbeUrl(value);
@@ -212,11 +252,13 @@ export async function verifyOverseas(db: CatalogD1, value: string, blocked: stri
 export async function checkMainland(db: CatalogD1, siteId: number, round: number, control: MainlandControl, blocked: string[], token?: string) {
   // A failed shared control is not a site attempt. Ignore any such queued jobs.
   if (control.nodes?.length !== locations.length) return;
-  const [claim] = await db.batch([db.prepare(`UPDATE sites SET mainland_last_auto_round = ?
+  const { today, args } = mainlandWindow(round);
+  const [claim] = await db.batch([db.prepare(`UPDATE sites SET mainland_last_auto_round = ?,
+      mainland_probe_failures = CASE WHEN mainland_last_auto_round < ? THEN 0 ELSE mainland_probe_failures END
     WHERE id = ? AND deleted_at IS NULL AND ${autoScope} AND ${mainlandDue}
       AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL
       AND (SELECT mainland_retry_at FROM probe_dispatch_slot WHERE id = 1) <= ?
-    RETURNING url, health_auto_http_status`).bind(round, siteId, round, round - checkIntervalMs, Date.now())]);
+    RETURNING url, health_auto_http_status`).bind(round, today, siteId, ...args, round - checkIntervalMs, Date.now())]);
   const value = claim.results[0]?.url;
   const onlineHttpStatus = claim.results[0]?.health_auto_http_status;
   if (typeof value !== "string" || typeof onlineHttpStatus !== "number") return;

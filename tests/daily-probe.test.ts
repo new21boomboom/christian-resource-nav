@@ -4,7 +4,7 @@ import type { MessageBatch, ScheduledController } from "@cloudflare/workers-type
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkFromCloudflare } from "@/lib/cloudflare-probe";
 import type { CatalogD1, SqlValue } from "@/lib/data";
-import { verifyOverseas, classifyMainland, checkMainland, verifiedControlNodes } from "@/lib/globalping";
+import { verifyOverseas, classifyMainland, checkMainland, verifiedControlNodes, startMainlandControl } from "@/lib/globalping";
 import { checkIntervalMs, workerDispatchIntervalMs } from "@/lib/health-schedule";
 import { createWorker, type WorkerEnv } from "@/lib/worker-handler";
 
@@ -48,6 +48,7 @@ function stubApi(target: Parameters<typeof classifyMainland>[1], limited?: "cont
     if (url.startsWith("https://api.globalping.io/")) {
       expect(new Headers(init?.headers).get("Authorization")).toBe(token ? `Bearer ${token}` : null);
     }
+    if (url === "https://api.globalping.io/v1/probes") return Response.json([]);
     if (url === "https://api.globalping.io/v1/measurements") {
       const input = JSON.parse(String(init?.body));
       expect(input.measurementOptions.request.headers).toMatchObject({ Range: "bytes=0-2047", "Accept-Encoding": "identity" });
@@ -424,11 +425,14 @@ describe("每日官网探测", () => {
 
 it("旧对照异常优先补测，未知结果分档退避，成功后恢复每日一次", async () => {
   const { db, d1 } = fixture();
+  const now = Date.parse("2027-01-02T02:00:00Z");
+  vi.useFakeTimers();
   try {
     db.prepare(`UPDATE sites SET health_last_auto_round=?, health_auto_http_status=200, mainland_last_auto_round=?, mainland_probe_summary='对照探针异常，待复测'`).run(now, now - 900000);
     stubApi(control.slice(1));
     let round = now;
     for (const minutes of [15, 60, 360]) {
+      vi.setSystemTime(round);
       await checkMainland(d1, 1, round, verified, []);
       const next = round + minutes * 60000;
       await checkMainland(d1, 1, next - workerDispatchIntervalMs, verified, []);
@@ -436,14 +440,16 @@ it("旧对照异常优先补测，未知结果分档退避，成功后恢复每�
       round = next;
     }
     stubApi(control);
+    vi.setSystemTime(round);
     await checkMainland(d1, 1, round, verified, []);
     await checkMainland(d1, 1, round + 3600000, verified, []);
     expect(db.prepare('SELECT mainland_last_auto_round, mainland_probe_failures, mainland_access_status FROM sites').get()).toMatchObject({mainland_last_auto_round:round,mainland_probe_failures:0,mainland_access_status:'ACCESSIBLE'});
-  } finally { db.close(); }
+  } finally { vi.useRealTimers(); db.close(); }
 });
 
 it('每轮最多五个队列任务，未出结果的站点先补测', async () => {
   const { db, d1 } = fixture();
+  const now = Date.parse("2027-01-02T02:00:00Z");
   try {
     for (let id=2; id<=10; id++) db.prepare(`INSERT INTO sites (id,slug,name_zh,url,short_description,description,category_id) VALUES (?,?, 'Site', ?, 'Short', 'Long',1)`).run(id,`site-${id}`,`https://example.com/${id}`);
     db.prepare(`UPDATE sites SET health_last_auto_round=?,health_auto_http_status=200,mainland_access_status='ACCESSIBLE' WHERE id<=5`).run(now);
@@ -464,4 +470,110 @@ it('接受备用移动节点，拒绝同一运营商替代其他运营商', () =
   expect(classifyMainland(verifiedControlNodes(rows), rows, 200).status).toBe('ACCESSIBLE');
   expect(verifiedControlNodes([control[0], control[2], alternate])).toBeNull();
   expect(classifyMainland(verified.nodes, rows, 200).status).toBeNull();
+});
+
+it.each([true, false])("联通缺测后只换联通，两个备用不重复，第二备用可用：%s", async (recovered) => {
+  const [telecom, unicom, mobile] = control;
+  const pool = [17621, 9929].map(asn => ({ location: { ...unicom.probe, asn }, tags: ["eyeball-network"] }));
+  const selected: number[] = [];
+  let attempt = 0;
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.endsWith("/probes")) return Response.json([...pool,
+      { location: unicom.probe, tags: ["datacenter-network"] },
+      { location: { ...unicom.probe, country: "US" }, tags: ["eyeball-network"] }]);
+    if (init?.method === "POST") {
+      if (++attempt > 1) {
+        const { locations } = JSON.parse(String(init.body));
+        expect(locations[0]).toMatchObject(telecom.probe);
+        expect(locations[2]).toMatchObject(mobile.probe);
+        expect(locations[1]).toMatchObject({ country: "CN", tags: ["eyeball-network"], limit: 1 });
+        selected.push(locations[1].asn);
+      }
+      return Response.json({ id: "control-id-" + attempt, probesCount: attempt === 1 ? 2 : 3 });
+    }
+    const results = [telecom, mobile];
+    if (attempt > 1) results.push({ probe: { ...unicom.probe, asn: selected.at(-1)! },
+      result: attempt === 3 && recovered ? unicom.result : { ...unicom.result, status: "failed" } });
+    return Response.json({ status: "finished", results });
+  });
+  vi.stubGlobal("fetch", fetch);
+  if (recovered) {
+    const final = await startMainlandControl();
+    expect(final.id).toBe("control-id-3");
+    expect(final.nodes).toContain(`CN:${selected[1]}:Shanghai`);
+    expect(classifyMainland(final.nodes, control, 200).status).toBeNull();
+  } else await expect(startMainlandControl()).rejects.toThrow("大陆对照未通过");
+  expect(selected.sort()).toEqual([17621, 9929]);
+  expect(fetch).toHaveBeenCalledTimes(7);
+});
+
+it("北京时间同日不重复，跨午夜保留间隔，昨天的有效记录无需等满24小时", async () => {
+  const { db, d1 } = fixture();
+  const midnight = Date.parse("2027-01-02T00:00:00+08:00");
+  const hour = 3600000;
+  vi.useFakeTimers();
+  try {
+    stubApi(control);
+    const run = async (t: number) => {
+      vi.setSystemTime(t);
+      db.prepare("UPDATE sites SET health_auto_http_status=200,health_last_auto_round=?").run(t);
+      await checkMainland(d1, 1, t, verified, []);
+    };
+    await run(midnight - hour);
+    await run(midnight);
+    await run(midnight + 18 * hour);
+    db.exec("UPDATE sites SET mainland_last_auto_round=0");
+    await run(midnight + 23 * hour);
+    expect(db.prepare("SELECT checked_at FROM mainland_history ORDER BY checked_at").all())
+      .toEqual([{ checked_at: midnight - hour }, { checked_at: midnight + 18 * hour }]);
+  } finally { vi.useRealTimers(); db.close(); }
+});
+
+it("优先补昨天缺测的站点，今天已有记录的站点不派发", async () => {
+  const { db, d1 } = fixture();
+  const round = Date.parse("2027-01-02T10:00:00+08:00");
+  const hour = 3600000;
+  vi.useFakeTimers();
+  vi.setSystemTime(round);
+  try {
+    for (let id = 2; id <= 4; id++) db.prepare(`INSERT INTO sites
+      (id,slug,name_zh,url,short_description,description,category_id)
+      VALUES (?, ?, 'Site', ?, 'Short', 'Long', 1)`).run(id, `site-${id}`, `https://example.com/${id}`);
+    db.prepare("UPDATE sites SET health_last_auto_round=?,health_auto_http_status=200,mainland_access_status='ACCESSIBLE'").run(round);
+    const record = db.prepare("INSERT INTO mainland_history(site_id,checked_at,telecom,unicom,mobile) VALUES(?,?,200,200,200)");
+    record.run(1, round - 40 * hour);
+    record.run(2, round - 21 * hour);
+    record.run(3, round - 2 * hour);
+    db.prepare("UPDATE sites SET mainland_last_auto_round=?,mainland_probe_failures=1 WHERE id=4").run(round - hour);
+    stubApi(control);
+    const pending: number[] = [];
+    const env = { DB: d1, PROBES: { sendBatch: async (jobs: { body: { siteId: number } }[]) =>
+      pending.push(...jobs.map(job => job.body.siteId)) } } as unknown as WorkerEnv;
+    await createWorker(async () => new Response(null)).scheduled({ scheduledTime: round } as ScheduledController, env);
+    expect(pending).toEqual([1, 2, 4]);
+  } finally { vi.useRealTimers(); db.close(); }
+});
+
+it("已有结论的站点按30分、2小时、6小时复测，第四次失败等次日，人工结论不变", async () => {
+  const { db, d1 } = fixture();
+  const base = Date.parse("2027-01-02T01:00:00+08:00");
+  db.exec("UPDATE sites SET mainland_access_manual=1, mainland_access_status='PARTIAL'");
+  vi.useFakeTimers();
+  try {
+    stubApi(control.slice(1));
+    const run = async (minutes: number) => {
+      const t = base + minutes * 60000;
+      vi.setSystemTime(t);
+      db.prepare("UPDATE sites SET health_auto_http_status=200,health_last_auto_round=?").run(t);
+      await checkMainland(d1, 1, t, verified, []);
+      return db.prepare("SELECT mainland_probe_failures FROM sites").get()?.mainland_probe_failures;
+    };
+    for (const [minute, count] of [[0,1],[25,1],[30,2],[145,2],[150,3],[505,3],[510,4],[1000,4],[1380,1]]) {
+      expect(await run(minute)).toBe(count);
+    }
+    expect(db.prepare("SELECT * FROM mainland_history").all()).toEqual([]);
+    stubApi(control);
+    expect(await run(1410)).toBe(0);
+    expect(db.prepare("SELECT mainland_access_status FROM sites").get()?.mainland_access_status).toBe("PARTIAL");
+  } finally { vi.useRealTimers(); db.close(); }
 });

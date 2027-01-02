@@ -3,7 +3,7 @@ import ipaddr from "ipaddr.js";
 import { ApiError } from "./api-error";
 import { checkFromCloudflare } from "./cloudflare-probe";
 import type { CatalogD1 } from "./data";
-import { verifyOverseas, checkMainland, mainlandDue, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
+import { verifyOverseas, checkMainland, mainlandDue, mainlandWindow, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
 import { checkIntervalMs, onlineDueAt, workerDispatchIntervalMs } from "./health-schedule";
 import { publicHostname } from "./public-origin";
 import { autoScope } from "./probe-policy";
@@ -118,10 +118,15 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
       const cutoff = round - checkIntervalMs;
       const online = (await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope}
         AND ${onlineDueAt} <= ? ORDER BY ${onlineDueAt}, id DESC LIMIT 3`).bind(round).all<{ id: number }>()).results;
+      const { today, args } = mainlandWindow(round);
       const mainland = retryAt > Date.now() ? [] : (await env.DB.prepare(`SELECT id FROM sites WHERE deleted_at IS NULL AND ${autoScope}
         AND ${mainlandDue} AND health_last_auto_round > ? AND health_auto_http_status IS NOT NULL
-        ORDER BY (mainland_access_manual = 0 AND mainland_access_status = 'UNTESTED') DESC,
-          mainland_last_auto_round, id DESC LIMIT ?`).bind(round, cutoff, Math.min(4, 5 - online.length)).all<{ id: number }>()).results;
+        ORDER BY CASE
+          WHEN mainland_access_manual = 0 AND mainland_access_status = 'UNTESTED' AND mainland_probe_failures = 0 THEN 0
+          WHEN mainland_last_auto_round >= ? THEN 3
+          WHEN NOT EXISTS (SELECT 1 FROM mainland_history WHERE site_id = sites.id AND checked_at >= ?) THEN 1
+          ELSE 2 END, mainland_last_auto_round, id DESC LIMIT ?`)
+        .bind(...args, cutoff, today, today - checkIntervalMs, Math.min(4, 5 - online.length)).all<{ id: number }>()).results;
       if (online.length) await env.PROBES.sendBatch(online.map(({ id }) => ({ body: { siteId: id, round, kind: "online" } })));
       if (mainland.length) {
         try {
