@@ -2,6 +2,20 @@ import { listSiteCards } from "../src/lib/repositories/catalog";
 import { parseSiteListParams } from "../src/lib/site-list-params";
 import { ApiError, ok, readSmallJson } from "../src/lib/api";
 import { normalizeIp } from "./analytics.mjs";
+import { normalizeSearch } from "./search-model.mjs";
+
+// Only specific intents bypass inference. Broad topics remain fallback hints.
+const intents = [
+  [/^《?第3次牧养革命》?$/, ["电子书", "书籍", "出版社", "牧养", "教会建设", "pastoral"]],
+  [/婚姻.{0,4}(问题|問題|危机|危機|辅导)/, ["婚姻", "家庭", "辅导", "婚姻輔導", "marriage"]],
+  [/(学|入门|入門).{0,4}希伯[来來]|希伯[来來].{0,4}(学|入门|入門)/, ["希伯来", "希伯來", "圣经原文", "原文", "hebrew"]],
+  [/带领.{0,3}小组|小组.{0,3}(查经|材料)/, ["小组查经", "小組查經", "小组", "门徒训练", "small group"]],
+  [/(孩子|儿童).{0,6}(圣经|故事|主日学)/, ["儿童圣经", "儿童", "兒童", "主日学", "动画", "children"]],
+  [/属灵书|屬灵书|基督教书籍/, ["电子书", "书籍", "出版社", "books"]],
+  [/每天读.{0,4}圣经|每日.{0,3}(读经|灵修)/, ["读经计划", "每日", "灵修", "靈修", "devotional"]],
+  [/英文讲道/, ["英文讲道", "sermons", "preaching"]],
+  [/主日.{0,4}敬拜/, ["敬拜", "诗歌", "歌谱", "伴奏", "worship"]],
+];
 
 const topics = [
   [/書|书|讀物|读物|《.+》|books?|publishing/i, ["电子书", "電子書", "书籍", "書籍", "出版社", "books", "publisher"]],
@@ -52,15 +66,30 @@ export function relatedSearch(model, origin, list = listSiteCards) {
     rates.set(ip, limit);
     const filter = { ...options, page: 1, pageSize: 1 };
     if ((await list(filter)).total) return ok({ sites: [], available: false });
-    const terms = ai && model.ready() && ++limit.ai <= 3 ? await model.expand(query) : null;
+    const normalized = normalizeSearch(query);
+    const intent = intents.find(([pattern]) => pattern.test(normalized));
+    const expand = () => ai && model.ready()
+      ? model.expand(query, () => ++limit.ai <= 3) : null;
+    const early = intent ? null : expand();
     const sites = [];
-    // Re-read visible cards with all filters after inference; never serve cached website data.
+    // Load only current public, filtered cards, in parallel with a cold model request.
     for (let page = 1; ; page++) {
       const result = await list({ ...filter, query: undefined, page, pageSize: 100 });
       sites.push(...result.items);
       if (page >= result.totalPages || !result.items.length) break;
     }
+    const local = rank(sites, query, intent?.[1]);
+    if (intent && local.length) return ok({ sites: local, available: model.ready(), ai: false });
+    const inference = intent ? expand() : early;
+    let timer;
+    let terms;
+    try {
+      // If local matches exist, return them after 3s; late results still warm the cache.
+      terms = inference && local.length ? await Promise.race([
+        inference, new Promise(resolve => { timer = setTimeout(() => resolve(null), 3000); }),
+      ]) : await inference;
+    } finally { clearTimeout(timer); }
     const matched = terms?.length && rank(sites, query, terms, true).length > 0;
-    return ok({ sites: rank(sites, query, terms), available: model.ready(), ai: Boolean(matched) });
+    return ok({ sites: matched ? rank(sites, query, terms) : local, available: model.ready(), ai: Boolean(matched) });
   };
 }

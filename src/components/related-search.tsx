@@ -13,7 +13,7 @@ export default function RelatedSearch({ params, onOpen }: { params: string; onOp
 
   useEffect(() => {
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
+    async function suggest() {
       try {
         const response = await fetch("/api/v1/search-related", {
           method: "POST", signal: controller.signal, headers: { "Content-Type": "application/json" },
@@ -25,8 +25,9 @@ export default function RelatedSearch({ params, onOpen }: { params: string; onOp
       } catch {
         // Suggestions are optional; leave the regular empty state intact.
       }
-    }, 350);
-    return () => { clearTimeout(timer); controller.abort(); };
+    }
+    void suggest();
+    return () => controller.abort();
   }, [params]);
 
   if (!sites.length) return null;
