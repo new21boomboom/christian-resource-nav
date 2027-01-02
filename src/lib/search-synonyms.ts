@@ -21,6 +21,10 @@ const groups = [
   ["释经", "釋經", "解经", "解經"],
   ["辞典", "辭典", "词典", "詞典", "dictionary"],
   ["电子书", "電子書", "ebook", "e-book"],
+  ["电影", "電影", "movie", "movies", "film", "films"],
+  ["影视", "影視"],
+  ["纪录片", "紀錄片", "記錄片", "记录片", "documentary"],
+  ["动画", "動畫", "卡通", "animation"],
   ["视频", "視頻", "影片", "video"],
   ["杂志", "雜誌", "期刊", "magazine"],
   ["新闻", "新聞", "news"],
@@ -50,4 +54,28 @@ export function searchTerms(query: string) {
     else words.push(word);
   }
   return [...new Set(words)].map(word => [word, ...(aliases.get(word) ?? []).filter(w => w !== word)]);
+}
+
+// Broader matches belong in suggestions only, never in the exact result count.
+export const filmQuery = /电影|電影|影视|影視|[紀记記纪][錄录]片|\b(?:films?|movies?|documentar(?:y|ies))\b/i;
+export const filmHints = ["福音影视", "福音影視", "影视", "影視", "电影", "電影", "纪录片", "紀錄片", "film", "movie"];
+
+// Only extract resource types from longer phrases, not broad words like 福音 or 免费.
+const types = ["神学课程", "主日学", "讲道", "诗歌", "歌谱", "查经", "灵修", "祷告", "电台", "电子书",
+  "动画", "视频", "有声圣经", "圣经地图", "婚姻", "辅导", "輔導", "原文", "培训", "培訓"];
+const fragments = new RegExp(types.flatMap(type => aliases.get(type) ?? [type])
+  .sort((a, b) => b.length - a.length)
+  .map(word => /^[a-z]/.test(word) ? `\\b${word}\\b` : word).join("|"), "g");
+
+export function relatedTerms(phrases: string[]) {
+  if (phrases.some(p => filmQuery.test(p))) return filmHints;
+  const hints = new Set<string>();
+  for (const phrase of phrases) {
+    const value = phrase.toLowerCase();
+    const parts = aliases.has(value) ? [value] : value.match(fragments) ?? [];
+    for (const part of parts) {
+      for (const term of aliases.get(part) ?? [part]) hints.add(term);
+    }
+  }
+  return [...hints].slice(0, 32);
 }

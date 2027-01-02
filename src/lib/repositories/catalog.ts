@@ -237,6 +237,8 @@ export async function countPublicSites() {
 export interface SiteListOptions {
   locale?: TranslatedLocale;
   query?: string;
+  /** Internal ranking only; not accepted from request parameters. */
+  searchContext?: boolean;
   categoryId?: number;
   tagIds?: number[];
   categorySnapshot?: boolean;
@@ -268,7 +270,7 @@ function categoryJson(alias: "c" | "ec", cards: boolean) {
     'enabled', json(CASE WHEN ${alias}.enabled = 1 THEN 'true' ELSE 'false' END), 'position', ${alias}.position)`;
 }
 
-function listedSiteJson(publicOnly: boolean, cards = false, locale?: TranslatedLocale, categorySnapshot = false) {
+function listedSiteJson(publicOnly: boolean, cards = false, locale?: TranslatedLocale, categorySnapshot = false, searchContext = false) {
   const localized = Boolean(locale);
   const imagePaths = `CASE ${locale === "en" ? "WHEN json_array_length(s.image_paths_en) > 0 THEN s.image_paths_en" : ""}
     WHEN s.image_paths <> '[]' THEN s.image_paths
@@ -284,6 +286,7 @@ function listedSiteJson(publicOnly: boolean, cards = false, locale?: TranslatedL
   ))`;
   const tagFields = cards ? "'id', t.id, 'name', t.name" : `'id', t.id, 'groupId', t.group_id, 'name', t.name,
     'color', t.color, 'enabled', json(CASE WHEN t.enabled = 1 THEN 'true' ELSE 'false' END), 'position', t.position`;
+  const context = searchContext ? `, 'searchDetail', ${localized ? "COALESCE(l.description, s.description)" : "s.description"}` : "";
   const fullFields = cards ? (categorySnapshot ? ", 'createdAt', s.created_at" : "") : `,
     'url', ${locale === "en" ? "COALESCE(NULLIF(s.url_en, ''), s.url)" : "s.url"},
     'description', ${localized ? 'COALESCE(l.description, s.description)' : 's.description'},
@@ -303,13 +306,14 @@ function listedSiteJson(publicOnly: boolean, cards = false, locale?: TranslatedL
     'tags', json((SELECT json_group_array(json(item)) FROM (
       SELECT json_object(${tagFields}) AS item
       FROM site_tags st JOIN tags t ON t.id = st.tag_id JOIN tag_groups g ON g.id = t.group_id
-      WHERE st.site_id = s.id ORDER BY g.position, t.position, t.id ${cards && !categorySnapshot ? "LIMIT 4" : ""}
+      WHERE st.site_id = s.id ${searchContext ? "AND t.enabled = 1 AND g.enabled = 1" : ""}
+      ORDER BY g.position, t.position, t.id ${cards && !categorySnapshot && !searchContext ? "LIMIT 4" : ""}
     ))),
     'mainlandPending', ${pendingSql},
     'healthStatus', COALESCE(s.health_manual_status, s.health_status),
     'healthCheckedAt', NULLIF(COALESCE(s.health_manual_at, s.health_checked_at), ''),
     'healthLastSuccessAt', NULLIF(CASE WHEN s.health_manual_status = 'UP' THEN s.health_manual_at ELSE s.health_last_success_at END, ''), 'mainlandAccessStatus', s.mainland_access_status,
-    'featured', json(CASE WHEN s.featured = 1 THEN 'true' ELSE 'false' END)${fullFields}
+    'featured', json(CASE WHEN s.featured = 1 THEN 'true' ELSE 'false' END)${fullFields}${context}
   )`;
 }
 
@@ -408,7 +412,7 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   const [totalResult, siteResult] = await batch([
     sql(`SELECT COUNT(*) AS count ${from}`, ...params),
     sql(`SELECT json_group_array(json(item)) AS items FROM (
-      SELECT ${listedSiteJson(publicOnly, view === "cards", options.locale, options.categorySnapshot)} AS item ${from}
+      SELECT ${listedSiteJson(publicOnly, view === "cards", options.locale, options.categorySnapshot, options.searchContext)} AS item ${from}
       ORDER BY ${ranks.length ? ranks.join(" + ") + ", " : ""}${orderBy} LIMIT ? OFFSET ?
     )`, ...params, ...rankParams, ...orderParams, pageSize, (page - 1) * pageSize),
   ]);

@@ -130,3 +130,31 @@ it("prefers relevant Bible tools without inference or accidental bookstore sugge
   }
   expect(expand).not.toHaveBeenCalled();
 });
+it("finds film sites locally and recovers the original four failed model phrases without a second call", async () => {
+  const expand = vi.fn(async () => ["福音电影", "基督教电影", "信仰影片", "christian films"]);
+  const items = [
+    { nameZh: "讲道视频", shortDescription: "视频课程" },
+    { nameZh: "福音影视网", shortDescription: "影音平台", searchDetail: "介绍内容" },
+  ];
+  const list = vi.fn(async ({ query }) => ({ page: 1, pageSize: 100, total: query ? 0 : items.length, totalPages: 1, items: query ? [] : items as SiteCardData[] }));
+  const related = relatedSearch({ ready: () => true, expand }, origin, list);
+  for (const q of ["福音电影", "福音電影", "Christian films", "基督教纪录片"]) {
+    const { data } = await (await related(post({ params: "q=" + q, ai: true }))).json();
+    expect(data.sites).toEqual([{ nameZh: "福音影视网", shortDescription: "影音平台" }]);
+  }
+  expect(expand).not.toHaveBeenCalled();
+  const { data } = await (await related(post({ params: "q=想看信仰故事片", ai: true }))).json();
+  expect(data.ai).toBe(true);
+  expect(data.sites[0].nameZh).toBe("福音影视网");
+  expect(expand).toHaveBeenCalledTimes(1);
+});
+
+it("uses detail text and labels as weaker signals than titles and summaries", () => {
+  const cards = [
+    { shortDescription: "", searchDetail: "国语祷告" },
+    { shortDescription: "", categories: [{ name: "祷告" }] },
+    { shortDescription: "祷告" },
+    { shortDescription: "", nameZh: "祷告" },
+  ];
+  expect(rank(cards, "", ["祷告"], true)).toEqual([...cards].reverse());
+});

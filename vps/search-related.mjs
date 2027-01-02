@@ -1,3 +1,4 @@
+import { filmHints, filmQuery, relatedTerms } from "../src/lib/search-synonyms";
 import { listSiteCards } from "../src/lib/repositories/catalog";
 import { parseSiteListParams } from "../src/lib/site-list-params";
 import { ApiError, ok, readSmallJson } from "../src/lib/api";
@@ -35,7 +36,9 @@ export function rank(sites, query, expanded, modelOnly = false) {
   const ranked = sites.map(site => {
     const name = [site.nameZh, site.nameOriginal, site.displayName].filter(Boolean).join(" ").toLowerCase();
     const text = site.shortDescription.toLowerCase();
-    const score = terms.reduce((n, term, i) => n + (name.includes(term) ? 2 : text.includes(term) ? 1 : 0) * (1 + 4 / (i + 1)), 0);
+    const detail = (site.searchDetail ?? "").replace(/https?:\/\/[^\s)]+/g, "").toLowerCase();
+    const labels = [...(site.categories ?? []), ...(site.tags ?? [])].map(x => x.name.toLowerCase());
+    const score = terms.reduce((n, term, i) => n + (name.includes(term) ? 2 : text.includes(term) ? 1 : labels.includes(term) ? 0.6 : detail.includes(term) ? 0.35 : 0) * (1 + 4 / (i + 1)), 0);
     return { site, score };
   }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).map(x => x.site);
   // For pastoral topics include a book catalog alongside training and journal sites.
@@ -69,21 +72,27 @@ export function relatedSearch(model, origin, list = listSiteCards) {
     if ((await list(filter)).total) return ok({ sites: [], available: false });
     const normalized = normalizeSearch(query);
     const bible = bibleIntent(query);
-    const intent = bible ?? intents.find(([pattern]) => pattern.test(normalized))?.[1];
+    const film = !bible && filmQuery.test(normalized);
+    const intent = bible ?? (film ? filmHints : intents.find(([pattern]) => pattern.test(normalized))?.[1]);
     const expand = () => ai && model.ready()
       ? model.expand(query, () => ++limit.ai <= 3) : null;
     const early = intent ? null : expand();
     const sites = [];
     // Load only current public, filtered cards, in parallel with a cold model request.
     for (let page = 1; ; page++) {
-      const result = await list({ ...filter, query: undefined, page, pageSize: 100 });
+      const result = await list({ ...filter, query: undefined, searchContext: true, page, pageSize: 100 });
       sites.push(...result.items);
       if (page >= result.totalPages || !result.items.length) break;
     }
+    // Detailed text and extra tags are for scoring only, not the public response.
+    const respond = (matches, ai) => ok({
+      sites: matches.map(({ searchDetail, ...card }) => ({ ...card, tags: card.tags?.slice(0, 4) })),
+      available: model.ready(), ai,
+    });
     // Rank the requested use first. Never send 罗马书 to the generic 书 (books) rule.
-    let local = rank(sites, query, intent, Boolean(bible));
+    let local = rank(sites, query, intent, Boolean(bible || film));
     if (bible && !local.length) local = rank(sites, query, ["在线圣经", "查经", "圣经", "聖經", "bible"], true);
-    if (intent && local.length) return ok({ sites: local, available: model.ready(), ai: false });
+    if (intent && local.length) return respond(local, false);
     const inference = intent ? expand() : early;
     let timer;
     let terms;
@@ -93,7 +102,13 @@ export function relatedSearch(model, origin, list = listSiteCards) {
         inference, new Promise(resolve => { timer = setTimeout(() => resolve(null), 3000); }),
       ]) : await inference;
     } finally { clearTimeout(timer); }
-    const matched = terms?.length && rank(sites, query, terms, true).length > 0;
-    return ok({ sites: matched ? rank(sites, query, terms, Boolean(bible)) : local, available: model.ready(), ai: Boolean(matched) });
+    if (terms?.length) {
+      const direct = rank(sites, query, terms, true);
+      if (direct.length) return respond(direct, true);
+      const expanded = rank(sites, query, relatedTerms(terms), true);
+      if (expanded.length) return respond(expanded, true);
+    }
+    if (!local.length && !bible) local = rank(sites, query, relatedTerms([query]), true);
+    return respond(local, false);
   };
 }
