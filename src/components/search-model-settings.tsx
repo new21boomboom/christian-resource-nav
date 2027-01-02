@@ -43,7 +43,7 @@ export function SearchModelSettings() {
   }
   return <section className="admin-panel settings-panel" style={{marginTop: 20}}>
     <div className="panel-heading"><div><h2>AI 搜索推荐</h2>
-      <p>仅在没有匹配资源时提供。访客主动点击才调用模型，推荐范围限于已发布的网站。</p></div></div>
+      <p>启用后，仅在关键词搜索没有匹配资源时自动调用模型。只推荐已发布的网站。</p></div></div>
     {config && <form onSubmit={e => { e.preventDefault(); void run(e.currentTarget, "save"); }}>
       <div className="form-grid two">
         <label><span>服务名称</span><input name="name" defaultValue={config.name} maxLength={80} placeholder="自定义名称" /></label>

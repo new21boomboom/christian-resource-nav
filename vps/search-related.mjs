@@ -47,12 +47,12 @@ export function relatedSearch(model, origin, list = listSiteCards) {
     const now = Date.now();
     const bucket = rates.get(ip);
     const limit = bucket?.until > now ? bucket : { until: now + 60000, total: 0, ai: 0 };
-    if (++limit.total > 20 || (ai && ++limit.ai > 3)) throw new ApiError(429, "RATE_LIMIT", "请稍后再试");
+    if (++limit.total > 20) throw new ApiError(429, "RATE_LIMIT", "请稍后再试");
     if (rates.size >= 2048) rates.delete(rates.keys().next().value);
     rates.set(ip, limit);
     const filter = { ...options, page: 1, pageSize: 1 };
     if ((await list(filter)).total) return ok({ sites: [], available: false });
-    const terms = ai ? await model.expand(query) : null;
+    const terms = ai && model.ready() && ++limit.ai <= 3 ? await model.expand(query) : null;
     const sites = [];
     // Re-read visible cards with all filters after inference; never serve cached website data.
     for (let page = 1; ; page++) {

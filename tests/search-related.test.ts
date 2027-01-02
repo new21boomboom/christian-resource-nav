@@ -55,4 +55,9 @@ it("uses the model only on request for an empty search and keeps filters", async
   expect((await r.json()).data.sites).toHaveLength(1);
   expect(expand).toHaveBeenCalledWith("unknown");
   expect(list.mock.calls.at(-1)?.[0]).toMatchObject({ categoryId: 3, tagIds:[2], locale:"zh-Hant", publicOnly:true });
+  for (let i = 0; i < 3; i++) {
+    const result = await related(post({ params: "q=书籍", ai: true }));
+    expect((await result.json()).data.sites).toHaveLength(1);
+  }
+  expect(expand).toHaveBeenCalledTimes(3);
 });

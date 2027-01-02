@@ -299,8 +299,18 @@ try {
   await admin.locator('input[name="enabled"]').first().check();
   await button("保存 AI 设置").click();
   await admin.getByText("已保存，AI 搜索已启用。").waitFor({ timeout: 5000 });
+  const automatic = [];
+  await searchPage.route("**/api/v1/search-related", async route => {
+    const data = route.request().postDataJSON();
+    automatic.push(data.ai);
+    // Exercise the real local fallback without sending test traffic to a provider.
+    await route.continue({ postData: JSON.stringify({ ...data, ai: false }) });
+  });
   await searchPage.reload();
-  await searchPage.getByRole("button", {name: "用 AI 找相关网站"}).waitFor({ timeout: 8000 });
+  await searchPage.locator(".search-help .site-card").first().waitFor({ timeout: 8000 });
+  assert.equal(await searchPage.locator(".search-help button").count(), 0);
+  assert.deepEqual(automatic, [true]);
+  assert.doesNotMatch(await searchPage.locator(".search-help").innerText(), /可以试试这些网站|点击后仅将搜索词/);
   console.log("Search settings and related book cards OK");
   console.log("Analytics ingestion, privacy, exclusions, attribution, authorization, search and 390 px dashboard OK");
 } finally {

@@ -383,7 +383,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
                 <div className="card-grid">{sites.map((site, index) => <SiteCard site={site} eagerLogo={index < 4} onOpen={rememberList} key={site.id} />)}</div>
               ) : (
                 <><div className="empty-state"><strong>{t("没有找到匹配资源")}</strong><p>{t("试试减少筛选条件，或换一个关键词。")}</p><button type="button" onClick={() => window.history.replaceState(null, "", pathname)}>{t("清除筛选")}</button></div>
-                {searchParams.get("q")?.trim() && <Suspense fallback={null}>
+                {total === 0 && searchParams.get("q")?.trim() && <Suspense fallback={null}>
                   <RelatedSearch key={requestKey} params={requestKey} onOpen={rememberList} />
                 </Suspense>}</>
               )}
