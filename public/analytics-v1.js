@@ -22,6 +22,29 @@
   let search = "";
   let queue = [];
   let timer;
+  let engaged = false;
+  let shownAt = 0;
+  const logo = document.querySelector(".detail-logo img");
+  function confirm() {
+    if (engaged || !view) return;
+    engaged = true;
+    const pending = queue.find(row => row.id === view);
+    if (pending) pending.engaged = true;
+    else add("engage");
+  }
+  function interact(event) {
+    if (event.isTrusted && !engaged && visible()) {
+      recordView();
+      confirm();
+    }
+  }
+  // A passive reader can leave without clicking. Don't count time in background tabs.
+  function leave() {
+    if (shownAt && performance.now() - shownAt >= 10000 &&
+        (page.page !== "detail" || logo?.naturalWidth || document.querySelector(".detail-content img")?.naturalWidth)) confirm();
+    shownAt = 0;
+    flush();
+  }
   const add = (kind, fields = {}) => {
     const id = crypto.randomUUID();
     queue.push({ id, kind, view, ...fields });
@@ -33,6 +56,11 @@
     timer = undefined;
     if (!queue.length) return;
     const batch = queue.splice(0, 8);
+    for (const row of batch) {
+      if (row.kind === "view" && !row.engaged && logo?.complete && !logo.naturalWidth && document.readyState === "complete") {
+        row.missingLogo = true;
+      }
+    }
     const body = JSON.stringify(batch);
     try {
       if (!navigator.sendBeacon?.(endpoint, new Blob([body], { type: "application/json" }))) {
@@ -42,7 +70,10 @@
     if (queue.length) flush();
   }
   function recordView() {
-    if (view || !visible()) return;
+    if (!visible()) return;
+    if (!shownAt) shownAt = performance.now();
+    if (view) return;
+    engaged = false;
     let from = "";
     let host = "";
     try {
@@ -90,6 +121,9 @@
       flush();
     }
   };
+  for (const name of ["pointerdown", "touchstart", "wheel", "keydown", "click", "auxclick"]) {
+    document.addEventListener(name, interact, { capture: true, passive: true });
+  }
   document.addEventListener("click", followed, true);
   document.addEventListener("auxclick", followed, true);
   if (page.page === "home") {
@@ -98,9 +132,9 @@
   }
   document.addEventListener("visibilitychange", () => {
     if (visible()) { recordView(); recordSearch(); }
-    else flush();
+    else leave();
   });
-  window.addEventListener("pagehide", flush);
+  window.addEventListener("pagehide", leave);
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) { view = ""; search = ""; recordView(); }
   });

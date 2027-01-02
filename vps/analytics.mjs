@@ -96,6 +96,8 @@ export function openAnalytics(dir, live, options = {}) {
     "CREATE TABLE IF NOT EXISTS active (bucket INTEGER, visitor TEXT, PRIMARY KEY(bucket,visitor)) WITHOUT ROWID;" +
     "CREATE TABLE IF NOT EXISTS views (id TEXT PRIMARY KEY, at INTEGER, visitor TEXT, kind TEXT, source TEXT, resource INTEGER, prior TEXT, detail INTEGER DEFAULT 0, clicked INTEGER DEFAULT 0, stage INTEGER DEFAULT 0);" +
     "CREATE INDEX IF NOT EXISTS views_age ON views(at);" +
+    "CREATE TABLE IF NOT EXISTS waiting_views (id TEXT PRIMARY KEY, at INTEGER, visitor TEXT, resource INTEGER, grade TEXT, context TEXT);" +
+    "CREATE INDEX IF NOT EXISTS waiting_age ON waiting_views(at);" +
     "CREATE TABLE IF NOT EXISTS searches (id TEXT PRIMARY KEY, at INTEGER, view TEXT, visitor TEXT, result INTEGER DEFAULT 0);" +
     "CREATE INDEX IF NOT EXISTS searches_age ON searches(at);" +
     "CREATE TABLE IF NOT EXISTS pending_terms (day INTEGER, word TEXT, visitor TEXT, hour INTEGER, empty INTEGER, hits INTEGER DEFAULT 1, PRIMARY KEY(day,word,visitor,hour,empty)) WITHOUT ROWID;" +
@@ -106,6 +108,8 @@ export function openAnalytics(dir, live, options = {}) {
   const atStart = clock();
   prepare("INSERT OR IGNORE INTO meta VALUES('started',?)").run(atStart);
   const started = prepare("SELECT value FROM meta WHERE key='started'").get().value;
+  prepare("INSERT OR IGNORE INTO meta VALUES('qualityStarted',?)").run(atStart);
+  const qualityStarted = prepare("SELECT value FROM meta WHERE key='qualityStarted'").get().value;
   const metric = prepare("INSERT INTO metrics VALUES(?,?,?,?,?,?) ON CONFLICT DO UPDATE SET value=value+excluded.value");
   const event = prepare("INSERT OR IGNORE INTO events VALUES(?,?)");
   const unique = prepare("INSERT OR IGNORE INTO unique_counts VALUES(?,?,?,?,?,?)");
@@ -114,6 +118,11 @@ export function openAnalytics(dir, live, options = {}) {
   const exclude = prepare("INSERT INTO exclusions VALUES(?,?) ON CONFLICT(ip) DO UPDATE SET expires=excluded.expires");
   const viewById = prepare("SELECT * FROM views WHERE id=? AND visitor=? AND at>=?");
   const insertView = prepare("INSERT INTO views(id,at,visitor,kind,source,resource,prior) VALUES(?,?,?,?,?,?,?)");
+  const hold = prepare("INSERT INTO waiting_views VALUES(?,?,?,?,?,?)");
+  const release = prepare("DELETE FROM waiting_views WHERE id=? RETURNING grade,context");
+  const pattern = prepare("SELECT count(DISTINCT visitor) AS visitors, count(DISTINCT resource) AS sites FROM waiting_views WHERE at>=? AND visitor<>? AND resource<>?");
+  const seen = prepare("SELECT 1 FROM unique_counts WHERE unit='d' AND bucket=? AND scope=? AND label=? AND visitor=?");
+  const clearGrade = prepare("DELETE FROM unique_counts WHERE unit='d' AND bucket=? AND scope='quality' AND label=? AND visitor=?");
   const setDetail = prepare("UPDATE views SET detail=1 WHERE id=? AND detail=0");
   const setClicked = prepare("UPDATE views SET clicked=1 WHERE id=? AND clicked=0");
   const setStage = prepare("UPDATE views SET stage=1 WHERE id=? AND stage=0");
@@ -216,6 +225,53 @@ export function openAnalytics(dir, live, options = {}) {
   }
   const previousView = (id, visitor, at) => idPattern.test(id ?? "") ? viewById.get(id, visitor, at - journeyAge) : undefined;
 
+  // Only confirmed views feed the existing reports. Attribute late confirmation to the original view.
+  function countView({ at, visitor, kind, resource, source, prior }, now, { platform, lang, geo, origin }) {
+    const bucket = dayOf(at);
+    for (const grade of ["pending", "suspect"]) {
+      if (clearGrade.run(bucket, grade, visitor).changes) metric.run("d", bucket, "quality", grade, "uv", -1);
+    }
+    addActive.run(Math.floor(now / minute), visitor);
+    counts(at, "all", "", "pv");
+    uniqueVisitor(at, visitor, "all", "");
+    for (const [scope, label] of Object.entries({ ...platform, language: lang, page: kind })) {
+      counts(at, scope, label, "pv");
+    }
+    const country = geo[0] || "未知";
+    counts(at, "country", country, "pv");
+    uniqueVisitor(at, visitor, "country", country);
+    if (country === "CN") {
+      const province = geo[1] || "未知";
+      counts(at, "province", province, "pv");
+      uniqueVisitor(at, visitor, "province", province);
+    }
+    if (origin) {
+      const [group, host] = origin;
+      counts(at, "source", group === "其他网站" ? referralSource(host, at) : group, "entrance");
+      if (host) {
+        const d = dayOf(at);
+        const key = hasDomain.get(d, host) || domainCount.get(d).count < 256 ? host : "其他域名";
+        rememberDomain.run(d, key);
+        counts(at, "domain", key, "entrance");
+      }
+    }
+    if (kind === "home" || kind === "category") counts(at, "funnel", "", "list");
+    if (kind === "category") counts(at, "category", source, "pv");
+    if (resource) {
+      counts(at, "all", "", "detail");
+      counts(at, "resource", String(resource), "pv");
+      counts(at, "category", source, "detail");
+      const validList = previousView(prior, visitor, now);
+      if (validList && setDetail.run(validList.id).changes) counts(validList.at, "funnel", "", "detail");
+    }
+  }
+  function confirm(view, now) {
+    const held = release.get(view.id);
+    if (!held) return;
+    metric.run("d", dayOf(view.at), "quality", held.grade, "pv", -1);
+    countView(view, now, JSON.parse(held.context));
+  }
+
   function apply({ at, ip, agent, rows, geo = [] }) {
     const ipKey = digest("excluded-ip", ip);
     if (exclusion.get(ipKey, clock())) return;
@@ -223,38 +279,14 @@ export function openAnalytics(dir, live, options = {}) {
     const visitor = digest("visitor:" + dayOf(at), [ip, platform.browser, platform.os, platform.device].join("|"));
 
     for (const row of rows) {
-      if (!row || !idPattern.test(row.id ?? "") || !["view", "search", "out"].includes(row.kind)) continue;
+      if (!row || !idPattern.test(row.id ?? "") || !["view", "search", "out", "engage"].includes(row.kind)) continue;
       if (row.kind === "view") {
         const page = route(row.path);
         if (!page || page.kind !== row.page || !locales.has(row.lang) || page.lang !== row.lang) continue;
         const resource = page.slug ? getSite(page.slug, at) : null;
         if (page.kind === "detail" && !resource) continue;
         if (!event.run(row.id, at).changes) continue;
-        addActive.run(Math.floor(at / minute), visitor);
-        counts(at, "all", "", "pv");
-        uniqueVisitor(at, visitor, "all", "");
-        for (const [scope, label] of Object.entries({ ...platform, language: page.lang, page: page.kind })) {
-          counts(at, scope, label, "pv");
-        }
-        const country = geo[0] || "未知";
-        counts(at, "country", country, "pv");
-        uniqueVisitor(at, visitor, "country", country);
-        if (country === "CN") {
-          const province = geo[1] || "未知";
-          counts(at, "province", province, "pv");
-          uniqueVisitor(at, visitor, "province", province);
-        }
         const originPage = route(row.from);
-        if (!originPage) {
-          const [group, host] = classifySource(row.host);
-          counts(at, "source", group === "其他网站" ? referralSource(host, at) : group, "entrance");
-          if (host) {
-            const d = dayOf(at);
-            const key = hasDomain.get(d, host) || domainCount.get(d).count < 256 ? host : "其他域名";
-            rememberDomain.run(d, key);
-            counts(at, "domain", key, "entrance");
-          }
-        }
         const sourceList = resource ? previousView(row.prior, visitor, at) : null;
         const validList = sourceList && ["home", "category"].includes(sourceList.kind) ? sourceList : null;
         const searched = validList && idPattern.test(row.search ?? "") &&
@@ -264,20 +296,34 @@ export function openAnalytics(dir, live, options = {}) {
           ? (searched ? "search" : validList?.source || originPage?.category || (originPage?.kind === "home" ? "home" : "direct"))
           : page.kind);
         insertView.run(row.id, at, visitor, page.kind, source, resource?.id ?? null, validList?.id ?? null);
-        if (page.kind === "home" || page.kind === "category") counts(at, "funnel", "", "list");
-        if (page.kind === "category") counts(at, "category", source, "pv");
-        if (resource) {
-          rememberResource.run(resource.id, resource.name_zh);
-          counts(at, "all", "", "detail");
-          counts(at, "resource", String(resource.id), "pv");
-          counts(at, "category", source, "detail");
-          if (validList && setDetail.run(validList.id).changes) counts(validList.at, "funnel", "", "detail");
+        if (resource) rememberResource.run(resource.id, resource.name_zh);
+        const view = viewById.get(row.id, visitor, at);
+        const origin = originPage ? null : classifySource(row.host);
+        const context = { platform, lang: page.lang, geo, origin };
+        if (validList) confirm(validList, at);
+        if (row.engaged === true || validList || (originPage && row.from !== row.path)) {
+          countView(view, at, context);
+        } else {
+          // Require a recurring pattern across unrelated direct entries, never just one broken image.
+          const candidate = resource && !row.host && !row.from && row.missingLogo === true;
+          const recent = candidate && pattern.get(at - 2 * hour, visitor, resource.id);
+          const grade = recent && recent.visitors >= 2 && recent.sites >= 2 ? "suspect" : "pending";
+          hold.run(row.id, at, visitor, candidate ? resource.id : null, grade, JSON.stringify(context));
+          const d = dayOf(at);
+          metric.run("d", d, "quality", grade, "pv", 1);
+          if (!seen.get(d, "all", "", visitor) && !seen.get(d, "quality", "pending", visitor) &&
+              !seen.get(d, "quality", "suspect", visitor)) {
+            unique.run("d", d, "quality", grade, visitor, at + 2 * day);
+            metric.run("d", d, "quality", grade, "uv", 1);
+          }
         }
       } else {
         const view = previousView(row.view, visitor, at);
         if (!view) continue;
+        if (row.kind === "engage" && event.run(row.id, at).changes) confirm(view, at);
         if (row.kind === "search" && view.kind === "home" && typeof row.empty === "boolean") {
           if (!event.run(row.id, at).changes) continue;
+          confirm(view, at);
           recordSearch.run(row.id, at, view.id, visitor);
           addActive.run(Math.floor(at / minute), visitor);
           counts(at, "all", "", "search");
@@ -288,6 +334,7 @@ export function openAnalytics(dir, live, options = {}) {
         if (row.kind === "out" && view.kind === "detail" && linkKinds.has(row.link)) {
           if (!event.run(row.id, at).changes) continue;
           addActive.run(Math.floor(at / minute), visitor);
+          confirm(view, at);
           counts(at, "resource", String(view.resource), row.link);
           if (row.link !== "official") continue;
           counts(at, "all", "", "official");
@@ -311,6 +358,7 @@ export function openAnalytics(dir, live, options = {}) {
     prepare("DELETE FROM events WHERE at < ?").run(now - 7 * day);
     prepare("DELETE FROM unique_counts WHERE expires <= ?").run(now);
     prepare("DELETE FROM active WHERE bucket < ?").run(Math.floor((now - 20 * minute) / minute));
+    prepare("DELETE FROM waiting_views WHERE at < ?").run(now - 2 * hour);
     for (const table of ["views", "searches"]) prepare("DELETE FROM " + table + " WHERE at < ?").run(now - journeyAge);
     for (const table of ["pending_terms", "terms", "domains"]) prepare("DELETE FROM " + table + " WHERE day < ?").run(dayOf(now) - 1);
     prepare("DELETE FROM metrics WHERE unit='h' AND bucket < ?").run(hourOf(now - 90 * day));
@@ -344,7 +392,7 @@ export function openAnalytics(dir, live, options = {}) {
   timer?.unref();
 
   return {
-    db, started, clock, lastFlush: () => lastFlush, liveId, flush,
+    db, started, qualityStarted, clock, lastFlush: () => lastFlush, liveId, flush,
     close() { if (timer) clearInterval(timer); db.close(); },
     exclude(ip) {
       if (ip) exclude.run(digest("excluded-ip", ip), clock() + day);

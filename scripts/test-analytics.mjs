@@ -26,7 +26,7 @@ let server, front, browser, analytics;
 function testRequest(route, { ip = "192.0.2.13", headers = {}, ...init } = {}) {
   return fetch(backend + route, { ...init, headers: { "CF-Connecting-IP": ip, "User-Agent": agent, ...headers } });
 }
-const view = (pathname = "/", fields = {}) => ({ id: randomUUID(), kind: "view", page: "home", lang: "zh-Hans", path: pathname, ...fields });
+const view = (pathname = "/", fields = {}) => ({ id: randomUUID(), kind: "view", engaged: true, page: "home", lang: "zh-Hans", path: pathname, ...fields });
 const send = (rows, ip, options = {}) => testRequest("/api/analytics/collect", { ip, method: "POST", body: JSON.stringify(rows),
   headers: { Origin: base, "Content-Type": "application/json", "Sec-Fetch-Site": "same-origin", ...options } });
 
@@ -76,7 +76,7 @@ try {
   await send([view()], "192.0.2.20", { "User-Agent": "ExampleBot" });
   await send([view()], "192.0.2.20", { "Sec-GPC": "1" });
 
-  const category = view("/categories/bible-study", { page: "category", from: "", host: "www.google.com" });
+  const category = view("/categories/bible-study", { page: "category", engaged: false, from: "", host: "www.google.com" });
   const detail = view(path, { page: "detail", from: category.path, prior: category.id });
   const click = { id: randomUUID(), kind: "out", link: "official", view: detail.id };
   await send([category, detail, click, click, { ...click, id: randomUUID() }, { ...click, id: randomUUID(), link: "app-store" }], "192.0.2.20");
@@ -131,6 +131,35 @@ try {
   await sleep(1500);
   assert.equal((await read("?range=today", "192.0.2.13")).totals.pv, 7);
 
+  const quiet = ["youversion-bible", "bible-org", slug].map(name =>
+    view("/sites/" + name, { page: "detail", engaged: false, missingLogo: true }));
+  for (const [index, row] of quiet.entries()) await send([row], "192.0.2." + (40 + index));
+  const engage = { id: randomUUID(), kind: "engage", view: quiet[2].id };
+  await send([engage], "192.0.2.50"); // Not the viewer.
+  await sleep(1500);
+  const held = await read("?range=today");
+  assert.deepEqual(held.quality.pending, { uv: 2, pv: 2 });
+  assert.deepEqual(held.quality.suspect, { uv: 1, pv: 1 });
+  assert.equal(held.quality.raw.pv, 10);
+  assert.equal(held.totals.pv, 7);
+  assert.equal(held.pages.find(p => p.key === "detail").count, 2);
+  const lateClick = { ...click, id: randomUUID(), view: quiet[2].id };
+  await send([lateClick, lateClick, engage], "192.0.2.42");
+  await send([quiet[0], { ...engage, id: randomUUID(), view: quiet[0].id }], "192.0.2.40");
+  await sleep(1500);
+  const confirmed = await read("?range=today");
+  assert.deepEqual(confirmed.quality.suspect, { uv: 0, pv: 0 });
+  assert.deepEqual(confirmed.quality.pending, { uv: 1, pv: 1 });
+  assert.deepEqual(confirmed.quality.raw, held.quality.raw);
+  assert.equal(confirmed.totals.pv, 9);
+  assert.equal(confirmed.totals.uv, held.totals.uv + 2);
+  assert.equal(confirmed.totals.official, 3);
+  assert.equal(confirmed.totals.clickRate, 2 / 4);
+  assert.equal(confirmed.trend.reduce((n, p) => n + p.pv, 0), 9);
+  assert.equal(confirmed.device.reduce((n, p) => n + p.count, 0), 9);
+  assert.equal(confirmed.pages.find(p => p.key === "detail").count, 4);
+  assert.equal(noHistory.quality, null);
+
   // Browser uses the built HTML, real dashboard/API and assets, through a local stand-in for Nginx.
   const contentTypes = { js:"text/javascript", css:"text/css", html:"text/html; charset=utf-8", json:"application/json" };
   let visitor = "192.0.2.23";
@@ -166,6 +195,9 @@ try {
   await publicPage.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
   await publicPage.goto(base + "/zh-hant/categories/bible-study");
   await waitFor(() => beacons.length > 0);
+  assert(!beacons[0].engaged);
+  await publicPage.mouse.wheel(0, 150);
+  await waitFor(() => beacons.some(row => row.kind === "engage" && row.view === beacons[0].id));
   await publicPage.locator("form.header-search input").fill("search-term-that-does-not-exist");
   await publicPage.locator("form.header-search button").click();
   await waitFor(() => beacons.some(row => row.kind === "search"));
@@ -187,6 +219,9 @@ try {
   await admin.context().addCookies([{ name: cookie.split("=")[0], value: cookie.split("=")[1], url: base }]);
   await admin.goto(base + "/admin");
   await admin.getByRole("heading", { name: "访问趋势", exact: true }).waitFor();
+  await admin.getByRole("heading", { name: "访问质量" }).waitFor();
+  assert.deepEqual((await admin.locator(".analytics-grid h2").allTextContents()).slice(0, 4),
+    ["访问趋势", "设备及语言", "访问地区", "访问来源"]);
   const firstTab = admin.locator(".admin-sidebar nav").getByRole("button").first();
   assert.equal(await firstTab.getAttribute("aria-label"), "访问统计");
   assert.equal(await firstTab.getAttribute("aria-current"), "page");

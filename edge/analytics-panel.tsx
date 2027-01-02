@@ -9,6 +9,7 @@ type Totals = Record<Metric, number | null>;
 type Row = { key: string; label: string; count: number; uv: number | null; previous: number | null };
 type Point = { label: string; uv: number | null; pv: number | null; official: number | null; search: number | null };
 type Report = {
+  quality?: null | ({ started: number; mixed: boolean } & Record<"raw" | "counted" | "pending" | "suspect", { uv: number; pv: number }>);
   dates: [string, string]; started: number; updated: number | null; now: number; available: number; hourly: boolean;
   totals: Totals | null; previous: Totals | null; active: number; ipExcludedUntil: number | null; trend: Point[];
   heat: (number | null)[][]; searchDetailRate: number | null;
@@ -236,6 +237,8 @@ export default function AnalyticsPanel() {
   const categoryNames = [["category-1","圣经与查经","#c8605a"],["category-5","APP与软件","#bf752f"],["category-7","赞美诗歌","#a98422"],["category-2","在线学习","#4d8850"],["category-6","媒体与社区","#387aab"],["category-3","教会与机构","#5758a5"],["category-4","神学院校","#925bab"]];
   const map = segment === "languages" ? { "zh-Hans":"简体中文", "zh-Hant":"繁体中文", en:"英文" } : segment === "pages" ? pageLabels : {};
   const totalLandings = data?.sources.reduce((sum, row) => sum + row.count, 0) ?? 0;
+  const quality = data?.quality;
+  const filtered = quality && !quality.mixed;
   const rangeDays = data ? (Date.parse(data.dates[1]) - Date.parse(data.dates[0])) / 86400000 + 1 : 0;
   const activeLeft = data?.ipExcludedUntil ? Math.max(0, Math.ceil((data.ipExcludedUntil - data.now) / 60000)) : null;
   const customDays = (Date.parse(end) - Date.parse(start)) / 86400000;
@@ -260,25 +263,32 @@ export default function AnalyticsPanel() {
       {data.available < rangeDays && <p className="analytics-footnote">采集从 {time.format(data.started)} 开始，之前的日期没有数据。</p>}
       <div className="analytics-kpis">{metrics.map(([metric, title, description]) => {
         const value = metric === "active" ? data.active : data.totals?.[metric];
-        return <article key={metric} className="analytics-kpi"><div>{metric === "uv" && rangeDays > 1 ? "日均访客 UV" : title}</div>
-          <strong>{metric.endsWith("Rate") ? pct(value) : n(value)}</strong><p>{description}</p>
+        return <article key={metric} className="analytics-kpi"><div>{metric === "uv" ? (rangeDays > 1 ? "日均" : "") + (filtered ? "有效访客 UV" : "访客数 UV") : metric === "pv" && filtered ? "有效浏览量 PV" : title}</div>
+          <strong>{metric.endsWith("Rate") ? pct(value) : n(value)}</strong><p>{metric === "pv" && quality ? "不含待确认及疑似自动化浏览" : description}</p>
           <Delta value={change(value, data.previous?.[metric])} />
         </article>;
       })}</div>
+      {quality && <section className="analytics-panel analytics-quality">
+        <div className="analytics-panel-head"><h2>访问质量</h2><span>{rangeDays > 1 ? "访客按日累加 · 浏览量为合计" : "访客按日去重"}</span></div>
+        <dl>{([["raw", "原始访问"], ["counted", filtered ? "有效访问" : "计入统计"], ["pending", "待确认"], ["suspect", "疑似自动化"]] as const).map(([key, label]) =>
+          <div key={key}><dt>{label}</dt><dd><strong>{n(quality[key].uv)}</strong> 访客 · {n(quality[key].pv)} 浏览</dd></div>)}</dl>
+        <p className="analytics-footnote">点击、滑动、键盘操作、站内跳转或停留阅读可确认访问。未确认不等于机器人。
+          {quality.mixed && <> 自 {time.format(quality.started)} 起区分访问质量，此前数据按原口径计入。</>}</p>
+      </section>}
       <div className="analytics-grid">
         <Panel title="访问趋势"><Trend key={query} data={data} /></Panel>
-        <Panel title="访问来源"><Donut rows={data.sources} />
-          {data.domains.length > 0 && <div className="analytics-source-wrap"><table className="analytics-sources"><thead><tr><th>来源域名</th><th>落地访问</th><th>占比</th><th>较上期</th></tr></thead><tbody>
-            {data.domains.map(row => <tr key={row.key}><th scope="row">{row.label}</th><td>{n(row.count)}</td><td>{pct(row.count / totalLandings)}</td><td>{row.previous ? (row.count > row.previous ? "+" : "") + pct((row.count - row.previous) / row.previous) : "—"}</td></tr>)}
-          </tbody></table></div>}</Panel>
-        <Panel title="访问地区" controls={<select aria-label="地区维度" value={region} onChange={event => setRegion(event.target.value as typeof region)}><option value="countries">国家和地区</option><option value="provinces">中国大陆省份</option></select>}>
-          <Bars rows={data[region]} total={region === "countries" ? data.countriesTotal : data.provincesTotal} uv />
-          <p className="analytics-footnote">地区为 IP 估算。<a href="https://db-ip.com/" target="_blank" rel="noreferrer">IP Geolocation by DB-IP</a></p>
-        </Panel>
         <Panel title="设备及语言" controls={<select aria-label="访问端维度" value={segment} onChange={event => setSegment(event.target.value as typeof segment)}>
           <option value="device">设备</option><option value="browser">浏览器</option><option value="os">操作系统</option><option value="languages">语言</option><option value="pages">页面类型</option></select>}>
           <Donut rows={data[segment]} map={map} />
         </Panel>
+        <Panel title="访问地区" controls={<select aria-label="地区维度" value={region} onChange={event => setRegion(event.target.value as typeof region)}><option value="countries">国家和地区</option><option value="provinces">中国大陆省份</option></select>}>
+          <Bars rows={data[region]} total={region === "countries" ? data.countriesTotal : data.provincesTotal} uv />
+          <p className="analytics-footnote">地区为 IP 估算。<a href="https://db-ip.com/" target="_blank" rel="noreferrer">IP Geolocation by DB-IP</a></p>
+        </Panel>
+        <Panel title="访问来源"><Donut rows={data.sources} />
+          {data.domains.length > 0 && <div className="analytics-source-wrap"><table className="analytics-sources"><thead><tr><th>来源域名</th><th>落地访问</th><th>占比</th><th>较上期</th></tr></thead><tbody>
+            {data.domains.map(row => <tr key={row.key}><th scope="row">{row.label}</th><td>{n(row.count)}</td><td>{pct(row.count / totalLandings)}</td><td>{row.previous ? (row.count > row.previous ? "+" : "") + pct((row.count - row.previous) / row.previous) : "—"}</td></tr>)}
+          </tbody></table></div>}</Panel>
         <Panel title="访问时段" className="analytics-wide"><Heat key={query} hours={data.heat} /></Panel>
         {resourceProblem && <div className="admin-alert error" role="alert">{resourceProblem}</div>}
         {resourceData ? <ResourceTable data={resourceData} sort={sort} setSort={value => { setSort(value); setPage(1); }} setPage={setPage} /> :

@@ -122,8 +122,19 @@ export function analyticsReport(store, params, ip, resourceOnly = false) {
     })).filter(item => item.count > 0).sort((a, b) => b.count - a.count).slice(0, limit);
   }
   const all = core(current, available);
+  const { pending, suspect } = scoped(current, "quality");
+  const volume = item => ({ uv: item?.uv ?? 0, pv: item?.pv ?? 0 });
+  const counted = volume(current.all?.[""]);
+  const quality = end < dayOf(store.qualityStarted) ? null : {
+    started: store.qualityStarted, mixed: start * day - offset < store.qualityStarted && started < store.qualityStarted,
+    counted, pending: volume(pending), suspect: volume(suspect),
+    raw: {
+      uv: counted.uv + (pending?.uv ?? 0) + (suspect?.uv ?? 0),
+      pv: counted.pv + (pending?.pv ?? 0) + (suspect?.pv ?? 0),
+    },
+  };
   return {
-    dates, started, updated: store.lastFlush() || null, now, available, hourly, previousComparable: Boolean(previousCore),
+    dates, started, quality, updated: store.lastFlush() || null, now, available, hourly, previousComparable: Boolean(previousCore),
     ipExcludedUntil: store.exclusionUntil(ip),
     totals: available ? { ...all, active: active.get(lastMinute - 4, lastMinute).n } : null,
     previous: previousCore ? { ...core(previousCore, length), active: active.get(lastMinute - 9, lastMinute - 5).n } : null,

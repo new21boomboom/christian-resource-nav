@@ -48,6 +48,9 @@
 - 安装 Debian 的 `python3-maxminddb`，把 `analytics-geo.py`、`analytics-geo-update.sh` 和 `analytics-backup.sh` 放入 `/srv/gracemap`。创建 `gracemap:gracemap` 可写的 `/var/lib/gracemap/geoip`，安装并启用两个同名 systemd timer 与 service。首次启动 `gracemap` 统计前可手动运行 `analytics-geo.service` 安装 DB-IP City Lite。数据库更新失败时会继续用上次下载成功的文件。
 - `analytics.sqlite` 与业务数据库分开，启动后自行创建。每日摘要备份位于 `/var/backups/gracemap/analytics`，保留 7 天，仅含汇总、采集起点和资源名称。恢复摘要时停止 `gracemap-serve`，归档现有统计库及 WAL/SHM，把核对完整性的摘要文件安装为 `/var/lib/gracemap/analytics.sqlite`（属主 `gracemap`、权限 0600），再启动服务。用户访问摘要和管理员 IP 摘要会从空表重新积累。
 
+- 访问质量从统计库 `qualityStarted` 起区分，旧数据不回算。原始访问是通过管理员、隐私、已知爬虫等过滤的浏览，等于计入统计、待确认、疑似自动化三项之和。UV 每日去重，质量卡片跨日累加，顶部跨日取日均。待确认与疑似访问不进入趋势、来源、排行或点击率分母。
+- 用户操作、来自站内其他页面、有效搜索或外链点击可以确认浏览。无操作时，连续可见至少 10 秒后离开页面也可确认（详情页需已显示 Logo 或配图）。同一访客在同一自然日内可于 30 分钟内确认原浏览，回计原时间。无来源、无交互且页面加载完成后 Logo 加载失败的详情页，若最近 2 小时已有至少两名其他访客在至少两个其他资源上出现同样模式，才列为疑似自动化。该判断不用于封禁。
+
 ### 搜索引擎与 AI
 
 - 国内搜索按百度、360、搜狗网页/移动及神马的请求标识分组；搜狗的多词标识由 Nginx 转为单个日志字段。Bytespider 只计入其他爬虫。覆盖率仅统计国内搜索、国际搜索和 AI 搜索对站点地图中页面的 GET 200；不表示收录。新增标识不靠 IP 倒推历史。搜索来源与 AI 推荐均取自已有来源域名统计，和抓取次数分开。
