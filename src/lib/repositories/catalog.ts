@@ -1,4 +1,5 @@
 import "server-only";
+import { searchTerms } from "@/lib/search-synonyms";
 
 import type { TranslatedLocale } from "@/lib/i18n/locales";
 
@@ -338,18 +339,30 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
   } else if (!options.includeDeleted) {
     where.push("s.deleted_at IS NULL");
   }
+  const ranks: string[] = [];
+  const rankParams: string[] = [];
   if (options.query?.trim()) {
-    const terms = [...new Set(options.query.trim().split(/\s+/).filter(Boolean))].slice(0, 8);
-    const searchableFields = [
-      "s.name_zh", "COALESCE(s.name_original, '')", "s.short_description", "s.description", "s.url",
-      ...(localized ? ["l.display_name", "l.short_description", "l.description"] : []),
-    ];
-    // Every word must match somewhere in the resource text. This also lets
-    // searches such as "h land" match names written as "H.Land".
-    where.push(`(${terms.map(() => `(${searchableFields.map((field) => `${field} LIKE ?`).join(" OR ")})`).join(" AND ")})`);
-    for (const term of terms) {
-      const like = `%${term.slice(0, 80)}%`;
-      params.push(...searchableFields.map(() => like));
+    const names = `lower(concat_ws(char(10), s.name_zh, s.name_original${localized ? ", l.display_name" : ""}))`;
+    const details = `lower(concat_ws(char(10), s.short_description, s.description${localized ? ", l.short_description, l.description" : ""}))`;
+    const tags = `EXISTS (SELECT 1 FROM site_tags st JOIN tags t ON t.id = st.tag_id
+      JOIN tag_groups tg ON tg.id = t.group_id WHERE st.site_id = s.id
+      AND t.enabled = 1 AND tg.enabled = 1 AND lower(t.name) = term.value)`;
+    // Match 福音FM and 圣经App without treating CFM or Happy as resource types.
+    const hit = (field: string) => `(CASE WHEN term.value IN ('app','fm')
+      THEN (' ' || ${field} || ' ') GLOB ('*[^a-z]' || term.value || '[^a-z]*')
+      ELSE instr(${field}, term.value) END)`;
+    const nameHit = hit(names);
+    const otherHit = `(${hit(details)}
+      OR (term.key = 0 AND term.value NOT IN ('app','fm') AND instr(lower(s.url), term.value)) OR ${tags})`;
+    for (const variants of searchTerms(options.query)) {
+      const bound = JSON.stringify(variants);
+      where.push(`EXISTS (SELECT 1 FROM json_each(?) term WHERE ${nameHit} OR ${otherHit})`);
+      params.push(bound);
+      if (!options.sort || options.sort === "curated") {
+        ranks.push(`(SELECT MIN(CASE WHEN ${nameHit} THEN (term.key > 0)
+          WHEN ${otherHit} THEN 2 + (term.key > 0) END) FROM json_each(?) term)`);
+        rankParams.push(bound);
+      }
     }
   }
   if (options.categoryId) {
@@ -396,8 +409,8 @@ export async function listSitesJson(options: SiteListOptions = {}, view?: "cards
     sql(`SELECT COUNT(*) AS count ${from}`, ...params),
     sql(`SELECT json_group_array(json(item)) AS items FROM (
       SELECT ${listedSiteJson(publicOnly, view === "cards", options.locale, options.categorySnapshot)} AS item ${from}
-      ORDER BY ${orderBy} LIMIT ? OFFSET ?
-    )`, ...params, ...orderParams, pageSize, (page - 1) * pageSize),
+      ORDER BY ${ranks.length ? ranks.join(" + ") + ", " : ""}${orderBy} LIMIT ? OFFSET ?
+    )`, ...params, ...rankParams, ...orderParams, pageSize, (page - 1) * pageSize),
   ]);
   const total = Number(totalResult.results[0].count);
   return {

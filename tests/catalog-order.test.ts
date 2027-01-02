@@ -36,6 +36,35 @@ afterAll(() => {
 });
 
 describe("分类资源编辑排序", () => {
+  it("近义词双向匹配，按名称和原词优先分页，不影响原排序", async () => {
+    const db = getDb();
+    const ids = async (query: string, page = 1) =>
+      (await listSiteCards({ query, page, pageSize: 2 })).items.map(s => s.id);
+    const original = db.prepare("SELECT name_zh, short_description, description, id FROM sites WHERE id BETWEEN 1 AND 6").all();
+    try {
+      db.exec(`UPDATE sites SET name_zh = '儿童广播' WHERE id = 1;
+        UPDATE sites SET name_zh = '儿童电台' WHERE id = 2;
+        UPDATE sites SET short_description = '广播' WHERE id = 3;
+        UPDATE sites SET name_zh = '电台' WHERE id = 4;
+        UPDATE sites SET description = '电台' WHERE id = 5;
+        UPDATE sites SET name_zh = '少儿圣诗 (CFM)' WHERE id = 6;`);
+      expect(await ids("电台")).toEqual([2, 1]);
+      expect(await ids("电台", 2)).toEqual([5, 3]);
+      expect(await ids("广播")).toEqual([1, 2]);
+      expect((await listSites({ query: "電台", locale: "zh-Hant" })).total).toBe(4);
+      expect((await listSites({ query: "Radio", locale: "en" })).total).toBe(4);
+      expect(await ids("兒童 電臺")).toHaveLength(2);
+      expect((await listSites({ query: "FM" })).total).toBe(4);
+      expect(await ids("儿童诗歌")).toEqual([6]);
+      expect(await ids("儿童电台")).toEqual([2, 1]);
+      expect(await ids("教会史")).toEqual([]);
+      expect(await ids("%")).toEqual([]);
+    } finally {
+      const restore = db.prepare("UPDATE sites SET name_zh=?, short_description=?, description=? WHERE id=?");
+      for (const row of original) restore.run(row.name_zh, row.short_description, row.description, row.id);
+    }
+  });
+
   it("编辑独立译文，改名和旧版编辑请求保留其他语言，备份可恢复译文", async () => {
     const base = { slug: "copy-test", nameZh: "测试名称", shortDescription: "简介", description: "详情",
       categoryId: 1, tagIds: [], url: "https://example.org" };
