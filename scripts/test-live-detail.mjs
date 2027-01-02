@@ -17,7 +17,7 @@ const port = 31000 + Math.floor(Math.random() * 10000);
 const base = "http://127.0.0.1:" + port;
 const slug = "bible-society-in-taiwan";
 const detail = "/sites/" + slug;
-const request = (path, method = "GET") => fetch(base + path, { method, headers: { "CF-Connecting-IP": "127.0.0.1" } });
+const request = (path, method = "GET") => fetch(base + path, { method, headers: { "X-Real-IP": "127.0.0.1" } });
 let server, db;
 try {
   const source = await buildCatalogDatabase();

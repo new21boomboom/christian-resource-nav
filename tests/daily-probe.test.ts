@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import type { MessageBatch, ScheduledController } from "@cloudflare/workers-types";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkFromCloudflare } from "@/lib/cloudflare-probe";
+import { checkOnlineSite } from "@/lib/site-check";
 import type { CatalogD1, SqlValue } from "@/lib/data";
 import { verifyOverseas, classifyMainland, checkMainland, verifiedControlNodes, startMainlandControl } from "@/lib/globalping";
 import { checkIntervalMs, workerDispatchIntervalMs } from "@/lib/health-schedule";
@@ -132,15 +132,15 @@ describe("每日官网探测", () => {
       for (const minutes of [0, 15, 75]) {
         const round = now + minutes * 60000;
         vi.setSystemTime(round);
-        await checkFromCloudflare(d1, 1, [], round, probe, verify);
+        await checkOnlineSite(d1, 1, [], round, probe, verify);
         expect(verify).toHaveBeenCalledTimes(minutes === 75 ? 1 : 0);
       }
       expect(db.prepare("SELECT health_status,health_auto_http_status,health_consecutive_failures,mainland_last_auto_round FROM sites").get())
         .toMatchObject({ health_status: "UP", health_auto_http_status: 206, health_consecutive_failures: 0, mainland_last_auto_round: 0 });
       db.exec("UPDATE sites SET health_consecutive_failures=2,health_last_auto_round=0");
-      expect((await checkFromCloudflare(d1, 1, [], now, probe, async () => null))?.healthStatus).toBe("UP");
+      expect((await checkOnlineSite(d1, 1, [], now, probe, async () => null))?.healthStatus).toBe("UP");
       db.exec("UPDATE sites SET health_last_auto_round=0");
-      expect((await checkFromCloudflare(d1, 1, [], now, probe, async () => 0))?.healthStatus).toBe("DOWN");
+      expect((await checkOnlineSite(d1, 1, [], now, probe, async () => 0))?.healthStatus).toBe("DOWN");
     } finally { vi.useRealTimers(); db.close(); }
   });
 
@@ -157,7 +157,7 @@ describe("每日官网探测", () => {
         const round = now + day * checkIntervalMs;
         vi.setSystemTime(round);
         if (day === 1) verify.mockResolvedValueOnce(null);
-        await checkFromCloudflare(d1, 1, [], round, day === 3 ? online : offline, verify);
+        await checkOnlineSite(d1, 1, [], round, day === 3 ? online : offline, verify);
         expect(flag()).toBe(day < 3 ? 1 : 0);
       }
       expect(verify.mock.calls.map(call => call[1])).toEqual([false, true, true]);
@@ -261,9 +261,9 @@ describe("每日官网探测", () => {
       for (const [minutes, status] of [[0, "UNKNOWN"], [10, null], [15, "UNKNOWN"], [70, null], [75, "DOWN"], [90, null], [1515, "DOWN"]] as const) {
         const round = now + minutes * 60000;
         vi.setSystemTime(round);
-        const result = await checkFromCloudflare(d1, 1, [], round, probe);
+        const result = await checkOnlineSite(d1, 1, [], round, probe);
         expect(result?.healthStatus ?? null).toBe(status);
-        expect(await checkFromCloudflare(d1, 1, [], round, probe)).toBeNull();
+        expect(await checkOnlineSite(d1, 1, [], round, probe)).toBeNull();
       }
       expect(probe).toHaveBeenCalledTimes(4);
     } finally { vi.useRealTimers(); db.close(); }
@@ -340,7 +340,7 @@ describe("每日官网探测", () => {
     const { db, d1 } = fixture();
     try {
       const fetch = stubApi(chinaDown);
-      await checkFromCloudflare(d1, 1, []);
+      await checkOnlineSite(d1, 1, []);
       expect(db.prepare("SELECT health_status, health_auto_http_status FROM sites").get()).toMatchObject({ health_status: "UP", health_auto_http_status: null });
       const calls = fetch.mock.calls.length;
       await checkMainland(d1, 1, now, verified, []);

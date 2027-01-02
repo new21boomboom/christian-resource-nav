@@ -18,14 +18,17 @@ function withAbort<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
-async function resolveExternalUrl(value: string, signal: AbortSignal) {
-  const { url, hostname } = parseProbeUrl(value);
+export async function resolvePublicHost(hostname: string, signal: AbortSignal) {
   const family = isIP(hostname);
   const addresses = family ? [{ address: hostname, family }] : await withAbort(lookup(hostname, { all: true }), signal);
   if (!addresses.length) throw new ApiError(400, "DNS_FAILED", "域名没有可用的解析结果");
   for (const { address } of addresses) requirePublicAddress(address);
-  const target = addresses.find((entry) => entry.family === 4) ?? addresses[0];
-  return { url, target };
+  return addresses.find((entry) => entry.family === 4) ?? addresses[0];
+}
+
+async function resolveExternalUrl(value: string, signal: AbortSignal) {
+  const { url, hostname } = parseProbeUrl(value);
+  return { url, target: await resolvePublicHost(hostname, signal) };
 }
 
 export async function assertSafeExternalUrl(value: string) {

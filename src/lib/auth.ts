@@ -1,3 +1,4 @@
+import { usesRequestBindings } from "@/lib/runtime-mode";
 import "server-only";
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
@@ -18,7 +19,7 @@ interface SessionPayload {
 
 function getSecret() {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
-  if (process.env.AIFAMILY_RUNTIME === "workers") throw new Error("SESSION_SECRET is required");
+  if (usesRequestBindings()) throw new Error("SESSION_SECRET is required");
   const dataDir = process.env.DATA_DIR
     ? path.resolve(process.env.DATA_DIR)
     : path.join(process.cwd(), "data");
@@ -42,7 +43,7 @@ export function signCommentValue(purpose: string, value: string) {
 }
 
 export function hashAdminPassword(password: string) {
-  if (process.env.AIFAMILY_RUNTIME === "workers" && !process.env.ADMIN_PASSWORD_PEPPER) {
+  if (usesRequestBindings() && !process.env.ADMIN_PASSWORD_PEPPER) {
     throw new Error("ADMIN_PASSWORD_PEPPER is required");
   }
   return hashPassword(password, process.env.ADMIN_PASSWORD_PEPPER);
@@ -146,7 +147,7 @@ export async function setSessionCookie(token: string) {
   cookieStore.set(sessionCookieName, token, {
     httpOnly: true,
     sameSite: "strict",
-    secure: process.env.AIFAMILY_RUNTIME === "workers" || process.env.FORCE_SECURE_COOKIE === "1",
+    secure: usesRequestBindings() || process.env.FORCE_SECURE_COOKIE === "1",
     path: "/",
     maxAge: 60 * 60 * 12,
   });
@@ -157,7 +158,7 @@ export async function clearSessionCookie() {
   cookieStore.set(sessionCookieName, "", {
     httpOnly: true,
     sameSite: "strict",
-    secure: process.env.AIFAMILY_RUNTIME === "workers" || process.env.FORCE_SECURE_COOKIE === "1",
+    secure: usesRequestBindings() || process.env.FORCE_SECURE_COOKIE === "1",
     path: "/",
     maxAge: 0,
   });

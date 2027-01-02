@@ -20,7 +20,7 @@
 - 同步 data/hk/server.cjs 和 vps/production.conf（生效文件 /etc/nginx/sites-enabled/gracemap-main），nginx -t 后平滑重载。通过 systemctl start gracemap-publish.service 串行重建三语快照，不要同时从命令行运行 publish。核对三种编码解压结果、指纹资源 immutable、管理与 API 缓存头和定时器状态。若常驻 API 代码也有变化，另安排重启 gracemap-serve。
 ## 详情页与静态发布
 - VPS 的三语详情页按请求读取公开资源，与详情 API 复用同一查询。只缓存各语言 `_detail/fallback.html` 中的前端资源引用。更新详情前端时同步发布三份模板、对应的指纹资源和服务端程序，重启 `gracemap-serve` 以加载新引用。不要用本地资源快照覆盖线上目录。
-- 管理后台触发的 `publish-catalog` 只更新首页和分类页。每小时的 `publish` 还会更新关于本站、信仰声明和投稿。两者都不写资源详情页，不需要给常驻服务增加模板目录的写权限。
+- 管理后台触发的 `publish-catalog` 更新首页、分类页、专题和访问报告。每小时的 `publish` 还会更新关于本站、信仰声明和投稿。两者都不写资源详情页，不需要给常驻服务增加模板目录的写权限。
 - 在仓库根目录执行 `npm run vps:build` 后运行 `node scripts/test-live-detail.mjs`，使用临时 SQLite 数据库验证三语首屏、初始化数据、API、图片顺序和下架行为。
 
 ## 备份范围
@@ -64,3 +64,10 @@
 - 部署前备份数据库、页面及 Nginx 配置，再按顺序应用 0190、0191 迁移。上线 server.cjs、backup-archive.py、crawlers.py、同版前端资源及模板，配置 production.conf 并检查 nginx -t。运行 gracemap-publish.service，在三种语言下核对 /topics、/reports/mainland-access 及 sitemap.xml。
 - 复用已通过对照校验的每日探测，按电信、联通、移动保存 HTTP 状态（0 为网络失败）与毫秒数；更换入口后清除原网址历史。每小时发布时清理超过 30 天的样本，自动汇总到静态页面。后台 ZIP 备份包含历史，旧备份没有历史时从空记录重新积累。
 - 直连标签描述网络能否连通；报告的成功率要求三网同轮均为 2xx。速度列表另要求最近有效轮次不超过 48 小时、三网计时完整且目录标为可直连。每类最多列 5 个，按近 7 天三网平均耗时的中位数排序，不改分类展示顺序。
+
+### VPS 运行边界
+
+生产入口为 Node + SQLite，使用系统 DNS、本地上传目录和任务队列。Nginx 覆盖 X-Real-IP，
+仅向回环监听的服务转发。不要单独切换旧版代理或应用。旧的 Wrangler 配置仅供历史参考，
+不要执行 deploy、恢复 Workers 路由或队列。线上发布从 live.sqlite 读取，不用本地快照覆盖。
+发布进程通过独立 publish-lock.sqlite 串行，最多等待 120 秒；文件常驻不代表有锁，不要手动删除。

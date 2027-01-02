@@ -24,7 +24,7 @@ const secret = randomBytes(32).toString("base64url");
 let server, front, browser, analytics;
 
 function testRequest(route, { ip = "192.0.2.13", headers = {}, ...init } = {}) {
-  return fetch(backend + route, { ...init, headers: { "CF-Connecting-IP": ip, "User-Agent": agent, ...headers } });
+  return fetch(backend + route, { ...init, headers: { "X-Real-IP": ip, "User-Agent": agent, ...headers } });
 }
 const view = (pathname = "/", fields = {}) => ({ id: randomUUID(), kind: "view", engaged: true, page: "home", lang: "zh-Hans", path: pathname, ...fields });
 const send = (rows, ip, options = {}) => testRequest("/api/analytics/collect", { ip, method: "POST", body: JSON.stringify(rows),
@@ -178,7 +178,7 @@ try {
         req.on("data", chunk => chunks.push(chunk));
         req.on("end", () => beacons.push(...JSON.parse(Buffer.concat(chunks).toString())));
       }
-      const proxy = forward(backend + req.url, { method:req.method, headers:{ ...req.headers, "cf-connecting-ip":visitor } }, upstream => {
+      const proxy = forward(backend + req.url, { method:req.method, headers:{ ...req.headers, "x-real-ip":visitor } }, upstream => {
         res.writeHead(upstream.statusCode, upstream.headers);
         upstream.pipe(res);
       });

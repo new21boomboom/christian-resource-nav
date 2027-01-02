@@ -13,7 +13,7 @@ const env={...process.env,DATA_DIR:dir,PORT:"3097",PUBLIC_ORIGIN:"https://hk.gra
 const child=spawn(process.execPath,['server.cjs','serve'],{env,stdio:'inherit'});
 try{
  await sleep(800);
- const api=(path,method='GET',body,headers={})=>fetch('http://127.0.0.1:3097/api/'+path,{method,headers:{'CF-Connecting-IP':'192.0.2.8',Origin:env.PUBLIC_ORIGIN,'Content-Type':'application/json',...headers},body:body?JSON.stringify(body):undefined});
+ const api=(path,method='GET',body,headers={})=>fetch('http://127.0.0.1:3097/api/'+path,{method,headers:{'X-Real-IP':'192.0.2.8',Origin:env.PUBLIC_ORIGIN,'Content-Type':'application/json',...headers},body:body?JSON.stringify(body):undefined});
  const credentials={username:'testing',password};
  assert.equal((await api('admin/auth/login','POST',credentials,{Origin:'https://example.com'})).status,403);
  const r=await api('admin/auth/login','POST',credentials);
@@ -26,7 +26,7 @@ try{
  const upload=(name,bytes,headers={cookie})=>{
   const body=new FormData();
   body.set('file',new Blob([bytes],{type:'image/png'}),name);
-  return fetch('http://127.0.0.1:3097/api/admin/upload',{method:'POST',headers:{'CF-Connecting-IP':'192.0.2.8',Origin:env.PUBLIC_ORIGIN,...headers},body});
+  return fetch('http://127.0.0.1:3097/api/admin/upload',{method:'POST',headers:{'X-Real-IP':'192.0.2.8',Origin:env.PUBLIC_ORIGIN,...headers},body});
  };
  assert.equal((await upload('logo.png',png,{})).status,401);
  const paths=new Set();

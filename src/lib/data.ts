@@ -1,3 +1,4 @@
+import { usesRequestBindings } from "@/lib/runtime-mode";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { getDb, transaction } from "@/lib/db";
 
@@ -21,7 +22,7 @@ export interface CatalogD1 {
 }
 
 export function workerEnv() {
-  if (process.env.AIFAMILY_RUNTIME !== "workers") return null;
+  if (!usesRequestBindings()) return null;
   return getCloudflareContext().env as CloudflareEnv & { DB: CatalogD1 };
 }
 

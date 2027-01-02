@@ -1,14 +1,14 @@
 import { createServer } from "node:http";
 import { mainlandReport, readHistory } from "./mainland-report.mjs";
 import { editorial, topicPaths } from "./editorial.mjs";
-import { stat, readFile, rename, mkdir, open, rm, writeFile } from "node:fs/promises";
+import { stat, readFile, rename, mkdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { dirname, resolve } from "node:path";
 import { publishHtml } from "./compress.mjs";
 import { openDb, jobQueue } from "./sqlite.mjs";
-import worker from "../edge/worker";
-import { catalogPages } from "../edge/hourly-catalog";
+import { application } from "../edge/application";
+import { withPublishLock } from "./publish-lock.mjs";
 import { probeWebsite } from "../src/lib/availability";
 import { getCategories, getPublicSiteJson, getSettings, getTagGroups, listSiteCards } from "../src/lib/repositories/catalog";
 import { defaultLocale, locales } from "../src/lib/i18n/locales";
@@ -30,16 +30,16 @@ import { classifySource, normalizeIp, openAnalytics } from "./analytics.mjs";
 import { analyticsReport } from "./analytics-report.mjs";
 import { readIndexState, notifyIndexNow } from "./indexnow.mjs";
 
-process.env.AIFAMILY_RUNTIME = "workers";
+process.env.AIFAMILY_RUNTIME = "vps";
 const dir = process.env.DATA_DIR || "/var/lib/gracemap";
 const origin = process.env.PUBLIC_ORIGIN || "https://hk.gracemap.link";
 const file = resolve(dir, "live.sqlite");
 if (!existsSync(file)) throw Error("Database not provisioned");
 const { db, DB } = openDb(file);
-const pages = new Map(catalogPages.map(page => [page.key, page]));
 const queue = jobQueue(db);
 const detailAssets = new Map();
 const env = {
+  visitorHeader: "x-real-ip",
   topicPaths,
   renderDetail,
   async sitemapDates() {
@@ -49,14 +49,6 @@ const env = {
   AIFAMILY_READ_ONLY: process.env.AIFAMILY_READ_ONLY,
   DB, PROBES:queue, onlineProbe:probeWebsite, PROBE_BLOCKED_HOSTS:"hk.gracemap.link",
   GLOBALPING_TOKEN: process.env.GLOBALPING_TOKEN,
-  ASSETS: { async fetch(input) {
-    const path = new URL(input).pathname;
-    if (!/^\/_detail\/(?:en\/|zh-hant\/)?(?:catalog-\d\.json|site-[\w.-]+|fallback)$/.test(path)) return new Response(null,{status:404});
-    try {
-      const json = path.endsWith(".json");
-      return new Response(await readFile("web"+path+(json?"":".html")), {headers:{"Content-Type":json?"application/json":"text/html; charset=utf-8"}});
-    } catch(e) { if(e.code==="ENOENT") return new Response(null,{status:404}); throw e; }
-  }},
   UPLOADS: {
     async get(name) {
       if(!/^[\w-]+\.[a-z0-9]+$/i.test(name)) return null;
@@ -70,34 +62,11 @@ const env = {
         await writeFile(resolve(uploads, name), Buffer.from(body), {flag:"wx", mode:0o600});
         return;
       }
-      if (typeof body !== "string") throw Error("Invalid upload");
-      const page = pages.get(name);
-      if(!page || !body.startsWith("<!doctype html>")) throw Error("Invalid snapshot");
-      const dest = dir+"/pages"+(page.path==="/" ? "/index":page.path)+".html";
-      await mkdir(dirname(dest),{recursive:true});
-      await publishHtml(dest, body);
+      throw Error("Invalid upload");
     },
   },
 };
-const publishLock = resolve(dir, "publish.lock");
 let publishTimer;
-
-async function withPublishLock(action) {
-  let handle;
-  try {
-    handle = await open(publishLock, "wx", 0o640);
-  } catch (error) {
-    if (error.code === "EEXIST") return false;
-    throw error;
-  }
-  try {
-    await action();
-    return true;
-  } finally {
-    await handle.close();
-    await rm(publishLock, { force: true });
-  }
-}
 
 function pageData(html) {
   const match = html.match(/<script type="application\/json" id="page-data">([\s\S]*?)<\/script>/);
@@ -158,7 +127,7 @@ async function renderDetail(slug, locale, head) {
 }
 
 async function publishAll(catalogOnly) {
-  return withPublishLock(async () => {
+  return withPublishLock(dir, async () => {
     await inRequest(new Request(origin), env, async () => {
       const [settings, categories, tagGroups] = await Promise.all([getSettings(), getCategories(), getTagGroups()]);
       const now = Date.now();
@@ -252,7 +221,7 @@ function schedulePublish() {
   }, 1500);
 }
 const store = new Map();
-globalThis.caches = {default:{
+env.responseCache = {
   async match(key) {
     const entry=store.get(key.url);
     if(entry?.expires > Date.now()) return new Response(entry.bytes,{headers:entry.headers});
@@ -265,7 +234,7 @@ globalThis.caches = {default:{
     if(store.size>=64) store.delete(store.keys().next().value);
     store.set(key.url,{expires:Date.now()+ttl*1000,bytes,headers:r.headers});
   }
-}};
+};
 const command=process.argv[2];
 async function main() {
   if (command === "indexnow") {
@@ -274,7 +243,7 @@ async function main() {
     return;
   }
   if(command==="publish" || command==="publish-catalog") {
-    if (!await publishAll(command==="publish-catalog")) console.warn("Publish skipped: another publish holds the lock");
+    await publishAll(command==="publish-catalog");
     return;
   }
   if(command==="probe-check") {
@@ -288,7 +257,7 @@ async function main() {
     await queue.sendBatch([job,job]);
     if(db.prepare("SELECT count(*) AS n FROM hk_jobs").get().n!==1) throw Error("Duplicate job");
     const testEnv={...env,PROBE_BLOCKED_HOSTS:""};
-    await queue.drain(worker,testEnv);
+    await queue.drain(application,testEnv);
     const check=db.prepare("SELECT health_auto_http_status AS status,health_last_auto_round AS round FROM sites WHERE id=?").get(row.id);
     if(check.status!==200 || check.round!==round || db.prepare("SELECT count(*) AS n FROM hk_jobs").get().n) throw Error("Queue failed");
     console.log("Probe and deduplication OK");
@@ -296,8 +265,8 @@ async function main() {
   }
   if(command==="probe") {
     if(process.env.ENABLE_PROBES!=="yes" || !env.GLOBALPING_TOKEN) throw Error("Production probes disabled or missing API key");
-    await worker.scheduled({scheduledTime:Date.now(),cron:"*/5 * * * *"},env);
-    await queue.drain(worker,env);
+    await application.scheduled({scheduledTime:Date.now(),cron:"*/5 * * * *"},env);
+    await queue.drain(application,env);
     return;
   }
   if(command!=="serve" || !process.env.SESSION_SECRET || !process.env.ADMIN_PASSWORD_PEPPER) throw Error("Missing service configuration");
@@ -325,7 +294,7 @@ async function main() {
     if (request.headers.get("sec-gpc") === "1" || request.headers.get("dnt") === "1") return empty(204);
     const store = getAnalytics();
     if (!store) return empty(204);
-    const ip = normalizeIp(request.headers.get("cf-connecting-ip"));
+    const ip = normalizeIp(request.headers.get("x-real-ip"));
     try {
       if (store.exclusionUntil(ip)) return empty(204);
       const cookie = request.headers.get("cookie") ?? "";
@@ -342,11 +311,11 @@ async function main() {
   createServer(async (req,res)=>{
     try {
       const url=new URL(req.url,origin);
-      if(url.origin!==origin || !req.headers["cf-connecting-ip"]) {res.writeHead(400).end();return;}
+      if(url.origin!==origin || !req.headers["x-real-ip"]) {res.writeHead(400).end();return;}
       const write=!["GET","HEAD"].includes(req.method);
       if(write && req.headers.origin && req.headers.origin!==origin) {res.writeHead(403).end();return;}
       const headers=new Headers();
-      for(const name of ["cf-connecting-ip","cookie","content-type","content-length","origin","accept","user-agent","sec-fetch-site","sec-gpc","dnt"]) {
+      for(const name of ["x-real-ip","cookie","content-type","content-length","origin","accept","user-agent","sec-fetch-site","sec-gpc","dnt"]) {
         if(req.headers[name]) headers.set(name,req.headers[name]);
       }
       const request=new Request(url,{headers,method:req.method,...(write?{body:req,duplex:"half"}:{})});
@@ -361,7 +330,7 @@ async function main() {
           if (request.method !== "GET") throw new ApiError(405, "METHOD_NOT_ALLOWED", "不支持此操作");
           const store = getAnalytics();
           if (!store) throw new ApiError(503, "ANALYTICS_UNAVAILABLE", "暂时无法读取访问统计");
-          const ip = normalizeIp(request.headers.get("cf-connecting-ip"));
+          const ip = normalizeIp(request.headers.get("x-real-ip"));
           excludeAdmin(ip);
           if (crawlerRead) {
             const report = JSON.parse(await readFile(resolve(dir, "crawlers/report.json"), "utf8"));
@@ -383,14 +352,14 @@ async function main() {
         : archive
         ? await inRequest(request, env, () => adminRoute(request, () => archiveRequest(request, dir, db,
           { ApiError, ok, readSmallJson, exportData, importData, validateBackupPayload }), { mutate: write }))
-        : await worker.fetch(request,env,{waitUntil:p=>p.catch(console.error)});
+        : await application.fetch(request,env,{waitUntil:p=>p.catch(console.error)});
       if (archive || analyticsRead) result.headers.set("Cache-Control", "private, no-store");
       if (result.ok && ((req.method === "POST" && (path === "/api/admin/auth/login" || path === "/api/admin/auth/setup")) ||
           (req.method === "GET" && path === "/api/admin/dashboard"))) {
-        excludeAdmin(normalizeIp(request.headers.get("cf-connecting-ip")));
+        excludeAdmin(normalizeIp(request.headers.get("x-real-ip")));
       }
-      if(write && url.pathname.startsWith("/api/admin/") && result.ok) schedulePublish();
-      result.headers.forEach((v,k)=>{if(k!=="set-cookie") res.setHeader(k,v);});
+      if(write && path.startsWith("/api/admin/") && !path.startsWith("/api/admin/auth/") && path !== "/api/admin/upload" && result.ok) schedulePublish();
+      result.headers.forEach((v,k)=>{if(k!=="set-cookie" && k!=="cloudflare-cdn-cache-control") res.setHeader(k,v);});
       const cookies=result.headers.getSetCookie();
       if(cookies.length) res.setHeader("set-cookie",cookies);
       res.writeHead(result.status);

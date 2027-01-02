@@ -1,3 +1,4 @@
+import { usesRequestBindings } from "@/lib/runtime-mode";
 import { assertSameOrigin, created, handleRouteError, parseJson, ApiError } from "@/lib/api";
 import { createSession, hashAdminPassword, hasAdmin, setSessionCookie } from "@/lib/auth";
 import { batch, sql } from "@/lib/data";
@@ -6,7 +7,7 @@ import { setupSchema } from "@/lib/auth-validation";
 export async function POST(request: Request) {
   try {
     assertSameOrigin(request);
-    if (process.env.AIFAMILY_RUNTIME === "workers") {
+    if (usesRequestBindings()) {
       throw new ApiError(403, "SETUP_DISABLED", "请通过迁移导入管理员账号");
     }
     if (await hasAdmin()) throw new ApiError(409, "ALREADY_INITIALIZED", "管理员已经创建");

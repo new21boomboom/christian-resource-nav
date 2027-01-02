@@ -1,3 +1,4 @@
+import { usesRequestBindings } from "@/lib/runtime-mode";
 import { assertSameOrigin, handleRouteError, readSmallJson, ApiError, ok } from "@/lib/api";
 import { createSession, setSessionCookie, signCommentValue, verifyAdminPassword } from "@/lib/auth";
 import { batch, sql } from "@/lib/data";
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
       throw new ApiError(400, "VALIDATION_ERROR", "请填写有效的用户名和密码");
     }
     const ip = request.headers.get("x-aifamily-visitor-ip");
-    if (!ip && process.env.AIFAMILY_RUNTIME === "workers") {
+    if (!ip && usesRequestBindings()) {
       throw new ApiError(503, "VISITOR_UNAVAILABLE", "暂时无法验证访客，请稍后再试");
     }
     const key = signCommentValue("login", ip ?? "local");

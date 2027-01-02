@@ -1,5 +1,5 @@
 import { ApiError } from "./api-error";
-import { resolvePublicHost } from "./cloudflare-probe";
+import { resolvePublicHost } from "@/lib/probe-transport";
 import type { CatalogD1 } from "./data";
 import { checkIntervalMs, workerDispatchIntervalMs } from "./health-schedule";
 import { autoScope, isSuccessfulStatus, parseProbeUrl } from "./probe-policy";

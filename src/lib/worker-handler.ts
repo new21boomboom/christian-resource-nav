@@ -1,7 +1,7 @@
 import type { ExecutionContext, MessageBatch, Queue, ScheduledController } from "@cloudflare/workers-types";
 import ipaddr from "ipaddr.js";
 import { ApiError } from "./api-error";
-import { checkFromCloudflare } from "./cloudflare-probe";
+import { checkOnlineSite } from "./site-check";
 import type { CatalogD1 } from "./data";
 import { verifyOverseas, checkMainland, mainlandDue, mainlandWindow, deferMainlandProbes, GlobalpingRateLimit, startMainlandControl, type MainlandControl } from "./globalping";
 import { checkIntervalMs, onlineDueAt, workerDispatchIntervalMs } from "./health-schedule";
@@ -12,20 +12,22 @@ type ProbeJob = { siteId: number; round: number; kind: "online" } |
   { siteId: number; round: number; kind: "mainland"; control: MainlandControl };
 export interface WorkerEnv {
   DB: CatalogD1;
+  visitorHeader?: "x-real-ip";
+  responseCache?: Pick<Cache, "match" | "put">;
   PROBES: Queue<ProbeJob>;
   AIFAMILY_LOCAL?: string;
   AIFAMILY_READ_ONLY?: string;
   PROBE_BLOCKED_HOSTS?: string;
   GLOBALPING_TOKEN?: string;
-  onlineProbe?: typeof import("./cloudflare-probe").probeFromCloudflare;
+  onlineProbe?: typeof import("@/lib/probe-transport").probeWebsite;
 }
 
 const cacheable = new Set(["/api/v1/settings", "/api/v1/categories", "/api/v1/tag-groups", "/api/v1/sites", "/api/v1/mainland-connectivity"]);
 const forwardingHeaders = ["x-aifamily-visitor-ip", "cf-connecting-ip", "cf-connecting-ipv6", "x-real-ip", "forwarded",
   "x-forwarded-for", "x-forwarded-host", "x-forwarded-port", "x-forwarded-proto"];
 
-function sanitizedRequest(request: Request, url: URL, local: boolean) {
-  const raw = local ? "127.0.0.1" : request.headers.get("cf-connecting-ip");
+function sanitizedRequest(request: Request, url: URL, local: boolean, visitorHeader = "cf-connecting-ip") {
+  const raw = local ? "127.0.0.1" : request.headers.get(visitorHeader);
   const headers = new Headers(request.headers);
   for (const name of forwardingHeaders) headers.delete(name);
   if (raw && ipaddr.isValid(raw)) headers.set("x-aifamily-visitor-ip", ipaddr.process(raw).toString().split("%")[0]);
@@ -54,14 +56,14 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
       } }, { status: 503 }), "private, no-store", "no-store");
     }
     if (url.pathname.startsWith("/api/admin/")) {
-      const response = await fetchApp(sanitizedRequest(request, url, local), env, ctx);
+      const response = await fetchApp(sanitizedRequest(request, url, local, env.visitorHeader), env, ctx);
       return withCacheHeaders(response, "private, no-store", "no-store");
     }
     const rsc = request.headers.has("rsc") || url.searchParams.has("_rsc");
     const canCache = request.method === "GET" && cacheable.has(url.pathname) && !rsc &&
       !url.searchParams.has("fresh") && !url.searchParams.get("q")?.trim() && url.searchParams.get("sort") !== "checked";
     const browserCache = "public, max-age=0, must-revalidate";
-    const cache = (caches as CacheStorage & { default: Cache }).default;
+    const cache = env.responseCache ?? (caches as CacheStorage & { default: Cache }).default;
     let key: Request | null = null;
     if (canCache && !local) {
       const cacheUrl = new URL(url);
@@ -86,7 +88,7 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
       const hit = await cache.match(key);
       if (hit) return withCacheHeaders(hit, browserCache, "no-store");
     }
-    const response = await fetchApp(sanitizedRequest(request, url, local), env, ctx);
+    const response = await fetchApp(sanitizedRequest(request, url, local, env.visitorHeader), env, ctx);
     const seconds = Number(response.headers.get("Cloudflare-CDN-Cache-Control")?.match(/max-age=(\d+)/)?.[1] ?? 0);
     if (canCache && response.ok && seconds && response.headers.get("Content-Type")?.startsWith("application/json")) {
       if (key) {
@@ -161,7 +163,7 @@ export function createWorker<Env extends WorkerEnv>(fetchApp: (request: Request,
             }
           } else {
             const token = env.GLOBALPING_TOKEN;
-            await checkFromCloudflare(env.DB, siteId, blocked, round, env.onlineProbe,
+            await checkOnlineSite(env.DB, siteId, blocked, round, env.onlineProbe,
               token ? (url, remembered) => verifyOverseas(env.DB, url, blocked, token, remembered) : undefined);
           }
           message.ack();
