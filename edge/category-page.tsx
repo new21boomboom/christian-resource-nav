@@ -5,6 +5,7 @@ import { PublicFooter } from "@/components/public-footer";
 import { CategoryIcon } from "@/components/category-icon";
 import { PublicHeader } from "@/components/public-header";
 import { SiteCard } from "@/components/site-card";
+import { catalogStyle, categoryAccent } from "@/lib/category-colors";
 import { categoryPagePath, categoryPageTitle } from "@/lib/category-pages";
 import { localePath, type Locale } from "@/lib/i18n/locales";
 import { publicText } from "@/lib/i18n/messages";
@@ -30,7 +31,7 @@ export function CategoryPage({ tagGroups, category, categories, sites, settings,
       </div></div>
     </section>
   );
-  return <div className="public-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
+  return <div className="public-page" style={catalogStyle(settings.primaryColor, categories)}>
     <PublicHeader name={settings.siteName} initialSearchValue="" categories={categories} selectedCategory={category.id}
       onSearchSubmit={(value) => navigate(localePath(value.trim() ? `/?q=${encodeURIComponent(value.trim())}` : "/", locale))}
       categoryHref={(id) => id === category.id ? localePath("/", locale) : categoryPagePath(id, locale)} />
@@ -58,7 +59,7 @@ export function CategoryPage({ tagGroups, category, categories, sites, settings,
         </div>
       </div>
       <div className="category-heading">
-        <h1><CategoryIcon name={category.icon} size={25} />{categoryPageTitle(category.id, locale) ?? t(category.name)}</h1>
+        <h1 style={{ "--category-color": categoryAccent(category) } as React.CSSProperties}><CategoryIcon name={category.icon} size={25} />{categoryPageTitle(category.id, locale) ?? t(category.name)}</h1>
         <div className="category-tools list-actions">
           <span role="status" data-singular={t("个结果（单数）")} data-plural={t("个结果")}><strong>{sites.length}</strong> {t("个结果")}</span>
           <select aria-label={t("排序方式")} data-orders={categoryOrders(sites)}>

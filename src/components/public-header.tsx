@@ -8,9 +8,8 @@ import { useLocale, usePublicText } from "@/lib/i18n/context";
 import { BrandMark } from "@/components/brand-mark";
 import { CategoryIcon } from "@/components/category-icon";
 import { setupCategoryStrip } from "@/lib/category-strip";
+import { categoryColors } from "@/lib/category-colors";
 import type { Category } from "@/lib/types";
-
-const rainbowCategoryColors = ["#ef6472", "#f39a45", "#dfb936", "#50b97b", "#45a7d5", "#6575d8", "#a263c7"] as const;
 
 export function PublicHeader({
   name,
@@ -76,7 +75,7 @@ export function PublicHeader({
             const href = categoryHref?.(category.id);
             const appearance = {
               className: selected ? "header-category active" : "header-category",
-              style: { "--category-color": rainbowCategoryColors[index % rainbowCategoryColors.length] } as React.CSSProperties,
+              style: { "--category-color": categoryColors(index)[0] } as React.CSSProperties,
             };
             const content = <>
               <span><CategoryIcon name={category.icon} size={17} /></span>

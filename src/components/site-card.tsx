@@ -5,6 +5,7 @@ import { localePath } from "@/lib/i18n/locales";
 import { resourceName, secondaryName } from "@/lib/i18n/resource-name";
 import { HealthIndicator } from "@/components/health-indicator";
 import { ResourceLogo } from "@/components/resource-logo";
+import { categoryAccent } from "@/lib/category-colors";
 import { mainlandAccessLabels, pendingAccessLabel } from "@/lib/site-status";
 import type { SiteCardData } from "@/lib/types";
 
@@ -28,7 +29,7 @@ export function SiteCard({ site, eagerLogo = false, onOpen }: { site: SiteCardDa
       </div>
       <p className="site-summary">{site.shortDescription}</p>
       <div className="tag-row" data-tags={site.tags.map(tag => tag.id).join(",")}>
-        {site.categories.map((category) => <span key={category.id} className="mini-tag category-tag" style={{ "--category-tag-color": category.color } as React.CSSProperties}>{t(category.name)}</span>)}
+        {site.categories.map((category) => <span key={category.id} className="mini-tag category-tag" style={{ "--category-tag-color": categoryAccent(category) } as React.CSSProperties}>{t(category.name)}</span>)}
         {site.tags.slice(0, 4).map((tag) => <span className="mini-tag" key={tag.id}>{t(tag.name)}</span>)}
       </div>
       <footer className="site-card-footer">

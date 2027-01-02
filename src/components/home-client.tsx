@@ -9,6 +9,7 @@ import { Filter, X } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
+import { catalogStyle } from "@/lib/category-colors";
 import { SiteCard } from "@/components/site-card";
 import { getCatalogSnapshot, rememberCatalog, subscribeToCatalogHistory, type CatalogResults } from "@/lib/catalog-history";
 import { subscribeToHealthChanges } from "@/lib/health-refresh";
@@ -330,7 +331,7 @@ export function HomeClient({ settings, categories, tagGroups, initialResults, re
   );
 
   return (
-    <div className="public-page" style={{ "--brand": settings.primaryColor } as React.CSSProperties}>
+    <div className="public-page" style={catalogStyle(settings.primaryColor, categories)}>
       <PublicHeader
         home
         key={searchParams.get("q") || ""}

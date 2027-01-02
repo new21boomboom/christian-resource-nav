@@ -51,6 +51,13 @@ try {
     await publishCatalog({ scheduledTime: time.getTime() }, env);
     const obj = objects.get(page.key);
     const { initial: data } = JSON.parse(await readFile(".edge-static" + page.template, "utf8"));
+    for (const category of data.snapshot.categories) {
+      assert.ok(obj.html.includes(`--cat-${category.id}:`));
+      if (page.categoryId === category.id) {
+        assert.ok(obj.html.includes(`--category-color:var(--cat-${category.id},`));
+        assert.ok(obj.html.includes(`--category-tag-color:var(--cat-${category.id},`));
+      }
+    }
     const options = { categorySnapshot: Boolean(page.categoryId), categoryId: page.categoryId || undefined, sort: "curated",
       locale: page.locale === "zh-Hans" ? undefined : page.locale, pageSize: page.categoryId ? 100 : 24 };
     const { items, totalPages, total } = await listSiteCards(options);
