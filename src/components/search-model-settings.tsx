@@ -41,7 +41,7 @@ export function SearchModelSettings() {
     } catch (e) { setMessage(e instanceof Error ? e.message : "操作失败"); }
     finally { setBusy(false); }
   }
-  return <section className="admin-panel settings-panel" style={{marginTop: 20}}>
+  return <section className="admin-panel settings-panel" style={{ marginTop: 20, marginBottom: 20 }}>
     <div className="panel-heading"><div><h2>AI 搜索推荐</h2>
       <p>启用后，仅在关键词搜索没有匹配资源时自动调用模型。只推荐已发布的网站。</p></div></div>
     {config && <form onSubmit={e => { e.preventDefault(); void run(e.currentTarget, "save"); }}>
