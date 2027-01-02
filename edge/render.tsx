@@ -80,8 +80,25 @@ export function renderPage(initial: InitialPage, script: string, styles: string[
   const preload = page.kind === "category" ? "" : catalog.preload
     .map(file => `<link rel="modulepreload" href="/${escape(file)}">`).join("");
   const analytics = initial.analytics && path ? `<script defer data-page="${page.kind}" src="/analytics-v1.js"></script>` : "";
+  // Capture before either the React or the lightweight category handler navigates.
+  // Visiting a shared URL must never overwrite a manual preference.
+  const preference = path ? String.raw`<script>
+document.addEventListener("change",function(e){
+  var el=e.target;
+  if(!el.matches(".language-switcher select")||!["zh-Hans","zh-Hant","en"].includes(el.value))return;
+  var pair="gm_locale="+el.value;
+  try{document.cookie=pair+"; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
+    if(document.cookie.split("; ").includes(pair))return;
+  }catch(_){}
+  if(el.value==="zh-Hans"&&/^\/(en|zh-hant)\/?$/.test(location.pathname)){
+    e.stopImmediatePropagation();
+    var url=new URL(location.href);
+    url.pathname="/";url.searchParams.set("lang","zh-Hans");location.assign(url);
+  }
+},true);
+</script>` : "";
   const client = page.kind === "category"
     ? `<script type="module">${catalog.script}</script>`
     : `<script type="application/json" id="page-data">${data}</script><script type="module" src="/${escape(script)}"></script>`;
-  return `<!doctype html><html lang="${locale}" data-scroll-behavior="smooth"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/brand/gracemap-folded-map-apple-touch-icon.png" sizes="180x180">${alternates}${social}${siteNameMarkup}${pageMarkup}${staticStyles}${preload}</head><body><div id="app">${renderToString(<PageView {...initial} />)}</div>${analytics}${client}</body></html>`;
+  return `<!doctype html><html lang="${locale}" data-scroll-behavior="smooth"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><meta name="description" content="${escape(description)}"><link rel="icon" href="/favicon.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/brand/gracemap-folded-map-apple-touch-icon.png" sizes="180x180">${alternates}${social}${siteNameMarkup}${pageMarkup}${staticStyles}${preload}</head><body><div id="app">${renderToString(<PageView {...initial} />)}</div>${preference}${analytics}${client}</body></html>`;
 }

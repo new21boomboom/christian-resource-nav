@@ -71,3 +71,9 @@
 仅向回环监听的服务转发。不要单独切换旧版代理或应用。旧的 Wrangler 配置仅供历史参考，
 不要执行 deploy、恢复 Workers 路由或队列。线上发布从 live.sqlite 读取，不用本地快照覆盖。
 发布进程通过独立 publish-lock.sqlite 串行，最多等待 120 秒；文件常驻不代表有锁，不要手动删除。
+
+### 首页语言分流
+
+先安装 Debian 的 libnginx-mod-http-js，复制 vps/grace-locale.js 到 /etc/nginx/grace-locale.js，
+再启用 production.conf，执行 nginx -t 后重载。仅根路径使用浏览器语言或手选 gm_locale；
+显式语言路径不写偏好。先发布带语言选择监听器的页面，再启用分流。
