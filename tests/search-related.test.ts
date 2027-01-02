@@ -3,7 +3,8 @@ import { expect, it, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { searchModel, provider } from "../vps/search-model.mjs";
+import { searchModel, provider, searchTerms } from "../vps/search-model.mjs";
+import { bibleIntent } from "../vps/search-bible.mjs";
 import { rank, relatedSearch } from "../vps/search-related.mjs";
 
 const origin = "https://example.org";
@@ -94,4 +95,38 @@ it("uses curated intent matches only when the filtered catalog has a candidate",
   const fallback = await related(post({ params: "q=第三次牧养革命&category=3", ai: true }));
   expect((await fallback.json()).data.ai).toBe(true);
   expect(expand).toHaveBeenCalledTimes(1);
+});
+
+it("recognizes all 66 books, bilingual references and common shorthand without bare abbreviation matches", () => {
+  const canon = "创世记 出埃及记 利未记 民数记 申命记 约书亚记 士师记 路得记 撒母耳记上 撒母耳记下 列王纪上 列王纪下 历代志上 历代志下 以斯拉记 尼希米记 以斯帖记 约伯记 诗篇 箴言 传道书 雅歌 以赛亚书 耶利米书 耶利米哀歌 以西结书 但以理书 何西阿书 约珥书 阿摩司书 俄巴底亚书 约拿书 弥迦书 那鸿书 哈巴谷书 西番雅书 哈该书 撒迦利亚书 玛拉基书 马太福音 马可福音 路加福音 约翰福音 使徒行传 罗马书 哥林多前书 哥林多后书 加拉太书 以弗所书 腓立比书 歌罗西书 帖撒罗尼迦前书 帖撒罗尼迦后书 提摩太前书 提摩太后书 提多书 腓利门书 希伯来书 雅各书 彼得前书 彼得后书 约翰一书 约翰二书 约翰三书 犹大书 启示录".split(" ");
+  expect(canon).toHaveLength(66);
+  for (const q of [...canon, "馬太福音", "約翰福音３：１６", "太5:3-12", "林前13章", "1 Cor 13", "Matthew", "Jn3:16"]) {
+    expect(bibleIntent(q), q).toContain("在线圣经");
+  }
+  for (const q of ["太", "提前预备", "job training", "marketing", "书籍"]) expect(bibleIntent(q)).toBeNull();
+});
+
+it("recovers independent terms from bilingual model output", () => {
+  const terms = searchTerms(["马太福音圣经书卷 Bible book of Matthew", "马太福音注释 commentary on Matthew",
+    "马太福音查经 Bible study on Matthew", "马太福音讲道 sermons on Matthew", "https://example.org", null]);
+  expect(terms).toEqual(expect.arrayContaining(["圣经", "查经", "注释", "讲道", "bible study"]));
+  expect(terms).not.toContain("example");
+  expect(rank([{ shortDescription: "提供圣经注释" }], "unknown", terms, true)).toHaveLength(1);
+});
+
+it("prefers relevant Bible tools without inference or accidental bookstore suggestions", async () => {
+  const expand = vi.fn();
+  const names = ["电子书", "在线圣经", "圣经注释", "讲道", "圣经原文", "有声圣经", "查经", "圣经动画", "中英文赞美诗排行榜", "蓝字圣经"];
+  const list = vi.fn(async ({ query }) => ({
+    page: 1, pageSize: 100, totalPages: 1, total: query ? 0 : names.length,
+    items: query ? [] : names.map(nameZh => ({ nameZh, shortDescription: "" } as SiteCardData)),
+  }));
+  const related = relatedSearch({ ready: () => true, expand }, origin, list);
+  for (const [q, name] of [["马太福音", "在线圣经"], ["羅馬書", "在线圣经"], ["馬太福音註釋", "圣经注释"],
+    ["Matthew sermons", "讲道"], ["马太福音原文", "圣经原文"], ["诗篇朗读", "有声圣经"],
+    ["约翰福音查经", "查经"], ["创世记动画", "圣经动画"], ["马太福音英文版", "蓝字圣经"]]) {
+    const response = await related(post({ params: "q=" + q, ai: true }));
+    expect((await response.json()).data.sites[0].nameZh, q).toBe(name);
+  }
+  expect(expand).not.toHaveBeenCalled();
 });

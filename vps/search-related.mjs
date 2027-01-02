@@ -2,6 +2,7 @@ import { listSiteCards } from "../src/lib/repositories/catalog";
 import { parseSiteListParams } from "../src/lib/site-list-params";
 import { ApiError, ok, readSmallJson } from "../src/lib/api";
 import { normalizeIp } from "./analytics.mjs";
+import { bibleIntent } from "./search-bible.mjs";
 import { normalizeSearch } from "./search-model.mjs";
 
 // Only specific intents bypass inference. Broad topics remain fallback hints.
@@ -67,7 +68,8 @@ export function relatedSearch(model, origin, list = listSiteCards) {
     const filter = { ...options, page: 1, pageSize: 1 };
     if ((await list(filter)).total) return ok({ sites: [], available: false });
     const normalized = normalizeSearch(query);
-    const intent = intents.find(([pattern]) => pattern.test(normalized));
+    const bible = bibleIntent(query);
+    const intent = bible ?? intents.find(([pattern]) => pattern.test(normalized))?.[1];
     const expand = () => ai && model.ready()
       ? model.expand(query, () => ++limit.ai <= 3) : null;
     const early = intent ? null : expand();
@@ -78,7 +80,9 @@ export function relatedSearch(model, origin, list = listSiteCards) {
       sites.push(...result.items);
       if (page >= result.totalPages || !result.items.length) break;
     }
-    const local = rank(sites, query, intent?.[1]);
+    // Rank the requested use first. Never send 罗马书 to the generic 书 (books) rule.
+    let local = rank(sites, query, intent, Boolean(bible));
+    if (bible && !local.length) local = rank(sites, query, ["在线圣经", "查经", "圣经", "聖經", "bible"], true);
     if (intent && local.length) return ok({ sites: local, available: model.ready(), ai: false });
     const inference = intent ? expand() : early;
     let timer;
@@ -90,6 +94,6 @@ export function relatedSearch(model, origin, list = listSiteCards) {
       ]) : await inference;
     } finally { clearTimeout(timer); }
     const matched = terms?.length && rank(sites, query, terms, true).length > 0;
-    return ok({ sites: matched ? rank(sites, query, terms) : local, available: model.ready(), ai: Boolean(matched) });
+    return ok({ sites: matched ? rank(sites, query, terms, Boolean(bible)) : local, available: model.ready(), ai: Boolean(matched) });
   };
 }
