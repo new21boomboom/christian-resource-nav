@@ -277,13 +277,13 @@ export default function AnalyticsPanel() {
       </section>}
       <div className="analytics-grid">
         <Panel title="访问趋势"><Trend key={query} data={data} /></Panel>
-        <Panel title="设备及语言" controls={<select aria-label="访问端维度" value={segment} onChange={event => setSegment(event.target.value as typeof segment)}>
-          <option value="device">设备</option><option value="browser">浏览器</option><option value="os">操作系统</option><option value="languages">语言</option><option value="pages">页面类型</option></select>}>
-          <Donut rows={data[segment]} map={map} />
-        </Panel>
         <Panel title="访问地区" controls={<select aria-label="地区维度" value={region} onChange={event => setRegion(event.target.value as typeof region)}><option value="countries">国家和地区</option><option value="provinces">中国大陆省份</option></select>}>
           <Bars rows={data[region]} total={region === "countries" ? data.countriesTotal : data.provincesTotal} uv />
           <p className="analytics-footnote">地区为 IP 估算。<a href="https://db-ip.com/" target="_blank" rel="noreferrer">IP Geolocation by DB-IP</a></p>
+        </Panel>
+        <Panel title="设备及语言" controls={<select aria-label="访问端维度" value={segment} onChange={event => setSegment(event.target.value as typeof segment)}>
+          <option value="device">设备</option><option value="browser">浏览器</option><option value="os">操作系统</option><option value="languages">语言</option><option value="pages">页面类型</option></select>}>
+          <Donut rows={data[segment]} map={map} />
         </Panel>
         <Panel title="访问来源"><Donut rows={data.sources} />
           {data.domains.length > 0 && <div className="analytics-source-wrap"><table className="analytics-sources"><thead><tr><th>来源域名</th><th>落地访问</th><th>占比</th><th>较上期</th></tr></thead><tbody>

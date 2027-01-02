@@ -221,7 +221,7 @@ try {
   await admin.getByRole("heading", { name: "访问趋势", exact: true }).waitFor();
   await admin.getByRole("heading", { name: "访问质量" }).waitFor();
   assert.deepEqual((await admin.locator(".analytics-grid h2").allTextContents()).slice(0, 4),
-    ["访问趋势", "设备及语言", "访问地区", "访问来源"]);
+    ["访问趋势", "访问地区", "设备及语言", "访问来源"]);
   const firstTab = admin.locator(".admin-sidebar nav").getByRole("button").first();
   assert.equal(await firstTab.getAttribute("aria-label"), "访问统计");
   assert.equal(await firstTab.getAttribute("aria-current"), "page");
