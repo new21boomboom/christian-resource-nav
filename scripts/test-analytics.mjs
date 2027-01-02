@@ -220,8 +220,31 @@ try {
   await admin.goto(base + "/admin");
   await admin.getByRole("heading", { name: "访问趋势", exact: true }).waitFor();
   await admin.getByRole("heading", { name: "访问质量" }).waitFor();
-  assert.deepEqual((await admin.locator(".analytics-grid h2").allTextContents()).slice(0, 4),
-    ["访问趋势", "访问地区", "设备及语言", "访问来源"]);
+  assert.deepEqual((await admin.locator(".analytics-grid h2").allTextContents()).slice(0, 5),
+    ["访问质量", "访问趋势", "访问地区", "设备及语言", "访问来源"]);
+  const button = name => admin.getByRole("button", { name, exact: true });
+  const panels = () => admin.locator(".analytics-grid h2").allTextContents();
+  await button("调整布局").click();
+  assert.equal(await admin.locator(".analytics-grip").count(), 19);
+  assert(await admin.evaluate(() => document.documentElement.scrollWidth <= 390));
+  const visitorGrip = button("拖动访客数 UV");
+  await visitorGrip.press("Space");
+  await visitorGrip.press("ArrowRight");
+  await visitorGrip.press("Space");
+  assert.match(await admin.locator(".analytics-kpi").first().innerText(), /浏览量 PV/);
+  await admin.setViewportSize({ width: 1400, height: 960 });
+  await button("拖动访问地区").scrollIntoViewIfNeeded();
+  await button("拖动访问趋势").dragTo(button("拖动访问地区"), { steps: 10, timeout: 5000 });
+  assert.deepEqual((await panels()).slice(0, 3), ["访问质量", "访问地区", "访问趋势"]);
+  await button("完成").click();
+  await admin.reload();
+  await admin.getByRole("heading", { name: "访问趋势" }).waitFor();
+  assert.deepEqual((await panels()).slice(0, 3), ["访问质量", "访问地区", "访问趋势"]);
+  await button("调整布局").click();
+  await button("恢复默认布局").click();
+  await button("完成").click();
+  assert.deepEqual((await panels()).slice(0, 3), ["访问质量", "访问趋势", "访问地区"]);
+  await admin.setViewportSize({ width: 390, height: 844 });
   const firstTab = admin.locator(".admin-sidebar nav").getByRole("button").first();
   assert.equal(await firstTab.getAttribute("aria-label"), "访问统计");
   assert.equal(await firstTab.getAttribute("aria-current"), "page");
@@ -253,6 +276,9 @@ try {
   await admin.setViewportSize({width:390,height:844});
   await admin.getByRole("button", {name:"搜索引擎与 AI"}).click();
   await admin.getByText("国内搜索 · 1 次").waitFor();
+  await button("调整布局").click();
+  assert.equal(await admin.locator(".analytics-grip").count(), 5);
+  await button("完成").click();
   await admin.getByText("百度 · m.baidu.com").waitFor();
   assert(await admin.evaluate(() => document.documentElement.scrollWidth <= 390));
   console.log("Analytics ingestion, privacy, exclusions, attribution, authorization, search and 390 px dashboard OK");

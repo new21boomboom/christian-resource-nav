@@ -1,3 +1,4 @@
+import { CardGrid, useAnalyticsLayout } from "./analytics-layout";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { RefreshCw, ShieldCheck } from "lucide-react";
 import { AdminPagination } from "@/components/admin-pagination";
@@ -119,12 +120,10 @@ function Trend({ data }: { data: Report }) {
 function Donut({ rows, map = {} }: { rows: Row[]; map?: Record<string, string> }) {
   const total = rows.reduce((sum, row) => sum + row.count, 0);
   if (!total) return <Empty />;
-  let start = 0;
   const stops = rows.map((row, index) => {
+    const start = rows.slice(0, index).reduce((sum, item) => sum + item.count, 0) / total * 100;
     const color = palette[index % palette.length];
-    const segment = color + " " + start + "% " + (start + row.count / total * 100) + "%";
-    start += row.count / total * 100;
-    return segment;
+    return color + " " + start + "% " + (start + row.count / total * 100) + "%";
   });
   return <div className="analytics-donut-layout">
     <div className="analytics-donut" aria-hidden="true" style={{ background: "conic-gradient(" + stops.join(",") + ")" }}><div><strong>{n(total)}</strong><span>合计</span></div></div>
@@ -186,6 +185,7 @@ function ResourceTable({ data, sort, setSort, setPage }: { data: Resources; sort
 }
 
 export default function AnalyticsPanel() {
+  const layout = useAnalyticsLayout("overview");
   const [period, setPeriod] = useState<string>("7");
   const today = dayFormat.format(new Date());
   const [start, setStart] = useState(today);
@@ -247,7 +247,7 @@ export default function AnalyticsPanel() {
     <div className="analytics-toolbar">
       <div className="analytics-switch" role="group" aria-label="统计时段">{periodOptions.map(([value, label]) =>
         <button key={value} type="button" aria-pressed={period === value} onClick={() => { setPeriod(value); setPage(1); setSort("pv"); setProblem(""); }}>{label}</button>)}</div>
-      <button type="button" className="comment-secondary analytics-refresh" onClick={() => setRefresh(item => item + 1)}><RefreshCw aria-hidden="true" />刷新</button>
+      <div className="analytics-layout-tools">{layout.controls}<button type="button" className="comment-secondary analytics-refresh" onClick={() => setRefresh(item => item + 1)}><RefreshCw aria-hidden="true" />刷新</button></div>
     </div>
     {period === "custom" && <form className="analytics-date" onSubmit={event => {
       event.preventDefault(); setCustom({ start, end }); setPage(1); setSort("pv"); setProblem("");
@@ -261,54 +261,54 @@ export default function AnalyticsPanel() {
     {!data && !problem && <p role="status" className="analytics-empty">正在读取访问统计…</p>}
     {data && <>
       {data.available < rangeDays && <p className="analytics-footnote">采集从 {time.format(data.started)} 开始，之前的日期没有数据。</p>}
-      <div className="analytics-kpis">{metrics.map(([metric, title, description]) => {
+      <CardGrid layout={layout} group="metrics" cards={Object.fromEntries(metrics.map(([metric, title, description]) => {
         const value = metric === "active" ? data.active : data.totals?.[metric];
-        return <article key={metric} className="analytics-kpi"><div>{metric === "uv" ? (rangeDays > 1 ? "日均" : "") + (filtered ? "有效访客 UV" : "访客数 UV") : metric === "pv" && filtered ? "有效浏览量 PV" : title}</div>
+        return [title, <article key={metric} className="analytics-kpi"><div>{metric === "uv" ? (rangeDays > 1 ? "日均" : "") + (filtered ? "有效访客 UV" : "访客数 UV") : metric === "pv" && filtered ? "有效浏览量 PV" : title}</div>
           <strong>{metric.endsWith("Rate") ? pct(value) : n(value)}</strong><p>{metric === "pv" && quality ? "不含待确认及疑似自动化浏览" : description}</p>
           <Delta value={change(value, data.previous?.[metric])} />
-        </article>;
-      })}</div>
-      {quality && <section className="analytics-panel analytics-quality">
-        <div className="analytics-panel-head"><h2>访问质量</h2><span>{rangeDays > 1 ? "访客按日累加 · 浏览量为合计" : "访客按日去重"}</span></div>
-        <dl>{([["raw", "原始访问"], ["counted", filtered ? "有效访问" : "计入统计"], ["pending", "待确认"], ["suspect", "疑似自动化"]] as const).map(([key, label]) =>
-          <div key={key}><dt>{label}</dt><dd><strong>{n(quality[key].uv)}</strong> 访客 · {n(quality[key].pv)} 浏览</dd></div>)}</dl>
-        <p className="analytics-footnote">点击、滑动、键盘操作、站内跳转或停留阅读可确认访问。未确认不等于机器人。
-          {quality.mixed && <> 自 {time.format(quality.started)} 起区分访问质量，此前数据按原口径计入。</>}</p>
-      </section>}
-      <div className="analytics-grid">
-        <Panel title="访问趋势"><Trend key={query} data={data} /></Panel>
-        <Panel title="访问地区" controls={<select aria-label="地区维度" value={region} onChange={event => setRegion(event.target.value as typeof region)}><option value="countries">国家和地区</option><option value="provinces">中国大陆省份</option></select>}>
+        </article>];
+      }))} />
+      {resourceProblem && <div className="admin-alert error" role="alert">{resourceProblem}</div>}
+      <CardGrid layout={layout} group="charts" wide={["访问质量", "访问时段", "热门资源"]} cards={{
+        访问质量: quality && <section className="analytics-panel analytics-quality">
+          <div className="analytics-panel-head"><h2>访问质量</h2><span>{rangeDays > 1 ? "访客按日累加 · 浏览量为合计" : "访客按日去重"}</span></div>
+          <dl>{([["raw", "原始访问"], ["counted", filtered ? "有效访问" : "计入统计"], ["pending", "待确认"], ["suspect", "疑似自动化"]] as const).map(([key, label]) =>
+            <div key={key}><dt>{label}</dt><dd><strong>{n(quality[key].uv)}</strong> 访客 · {n(quality[key].pv)} 浏览</dd></div>)}</dl>
+          <p className="analytics-footnote">点击、滑动、键盘操作、站内跳转或停留阅读可确认访问。未确认不等于机器人。
+            {quality.mixed && <> 自 {time.format(quality.started)} 起区分访问质量，此前数据按原口径计入。</>}</p>
+        </section>,
+        访问趋势: <Panel title="访问趋势"><Trend key={query} data={data} /></Panel>,
+        访问地区: <Panel title="访问地区" controls={<select aria-label="地区维度" value={region} onChange={event => setRegion(event.target.value as typeof region)}><option value="countries">国家和地区</option><option value="provinces">中国大陆省份</option></select>}>
           <Bars rows={data[region]} total={region === "countries" ? data.countriesTotal : data.provincesTotal} uv />
           <p className="analytics-footnote">地区为 IP 估算。<a href="https://db-ip.com/" target="_blank" rel="noreferrer">IP Geolocation by DB-IP</a></p>
-        </Panel>
-        <Panel title="设备及语言" controls={<select aria-label="访问端维度" value={segment} onChange={event => setSegment(event.target.value as typeof segment)}>
+        </Panel>,
+        设备及语言: <Panel title="设备及语言" controls={<select aria-label="访问端维度" value={segment} onChange={event => setSegment(event.target.value as typeof segment)}>
           <option value="device">设备</option><option value="browser">浏览器</option><option value="os">操作系统</option><option value="languages">语言</option><option value="pages">页面类型</option></select>}>
           <Donut rows={data[segment]} map={map} />
-        </Panel>
-        <Panel title="访问来源"><Donut rows={data.sources} />
+        </Panel>,
+        访问来源: <Panel title="访问来源"><Donut rows={data.sources} />
           {data.domains.length > 0 && <div className="analytics-source-wrap"><table className="analytics-sources"><thead><tr><th>来源域名</th><th>落地访问</th><th>占比</th><th>较上期</th></tr></thead><tbody>
             {data.domains.map(row => <tr key={row.key}><th scope="row">{row.label}</th><td>{n(row.count)}</td><td>{pct(row.count / totalLandings)}</td><td>{row.previous ? (row.count > row.previous ? "+" : "") + pct((row.count - row.previous) / row.previous) : "—"}</td></tr>)}
-          </tbody></table></div>}</Panel>
-        <Panel title="访问时段" className="analytics-wide"><Heat key={query} hours={data.heat} /></Panel>
-        {resourceProblem && <div className="admin-alert error" role="alert">{resourceProblem}</div>}
-        {resourceData ? <ResourceTable data={resourceData} sort={sort} setSort={value => { setSort(value); setPage(1); }} setPage={setPage} /> :
-          <Panel title="热门资源" className="analytics-wide"><Empty text={resourceProblem ? "无法读取资源排行" : "正在读取资源排行…"} /></Panel>}
-        <Panel title="分类热度" controls={<select aria-label="分类排行指标" value={category} onChange={event => setCategory(event.target.value as typeof category)}>
+          </tbody></table></div>}</Panel>,
+        访问时段: <Panel title="访问时段" className="analytics-wide"><Heat key={query} hours={data.heat} /></Panel>,
+        热门资源: resourceData ? <ResourceTable data={resourceData} sort={sort} setSort={value => { setSort(value); setPage(1); }} setPage={setPage} /> :
+          <Panel title="热门资源" className="analytics-wide"><Empty text={resourceProblem ? "无法读取资源排行" : "正在读取资源排行…"} /></Panel>,
+        分类热度: <Panel title="分类热度" controls={<select aria-label="分类排行指标" value={category} onChange={event => setCategory(event.target.value as typeof category)}>
           <option value="pv">分类页浏览</option><option value="detail">进入详情</option><option value="official">官网点击</option>
         </select>}>
           <Bars rows={[...categoryNames, ...(category === "pv" ? [] : [["home","首页","#788781"],["search","站内搜索","#788781"],["direct","直接或其他详情入口","#788781"]])]
             .map(([key, label, color]) => ({ key, label, color, count: data.categories[key]?.[category] ?? 0 }))} />
-        </Panel>
-        <Panel title="首页和分类页转化">
+        </Panel>,
+        首页和分类页转化: <Panel title="首页和分类页转化">
           <Bars total={data.funnel.list} rows={[["list","浏览首页或分类页"],["detail","进入资源详情"],["official","点击前往官网"]]
             .map(([key, label]) => ({ key, label, count: data.funnel[key as keyof Report["funnel"]] ?? 0 }))} />
           <p className="analytics-footnote">以一次列表浏览为起点，关联同一浏览器 30 分钟内的后续操作。</p>
-        </Panel>
-        <Panel title="热门搜索词"><Bars rows={data.terms.map(row => ({ ...row, label: row.key }))} />
+        </Panel>,
+        热门搜索词: <Panel title="热门搜索词"><Bars rows={data.terms.map(row => ({ ...row, label: row.key }))} />
           <p className="analytics-footnote">搜索后进入详情的比例 {pct(data.searchDetailRate)}。关键词从首次有效搜索起统计，保留 90 天。</p>
-        </Panel>
-        <Panel title="无结果搜索词"><Bars rows={data.emptyTerms} /></Panel>
-      </div>
+        </Panel>,
+        无结果搜索词: <Panel title="无结果搜索词"><Bars rows={data.emptyTerms} /></Panel>,
+      }} />
     </>}
   </div>;
 }
