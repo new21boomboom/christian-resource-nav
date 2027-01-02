@@ -7,6 +7,7 @@ import {
   ChartNoAxesCombined, DatabaseBackup, Download, ExternalLink, FolderTree, House, LayoutDashboard,
   LogOut, MessageSquare, Plus, Save, Settings, Tags, Upload, Wifi,
 } from "lucide-react";
+import { SearchModelSettings } from "./search-model-settings";
 import { BrandMark } from "@/components/brand-mark";
 import { MainlandLatency } from "./mainland-latency";
 import { ResourceLogo } from "@/components/resource-logo";
@@ -172,6 +173,7 @@ export function AdminConsole({ initialDashboard, cloudflare, archiveBackup = fal
 
         {tab === "categories" && <CategoryManager dashboard={dashboard} setDashboard={setDashboard} mutate={mutate} setNotice={setNotice} />}
         {tab === "tags" && <TagManager dashboard={dashboard} setDashboard={setDashboard} mutate={mutate} reload={load} setNotice={setNotice} />}
+        {tab === "settings" && archiveBackup && <SearchModelSettings />}
         {tab === "settings" && <SettingsManager settings={dashboard.settings} onSaved={async () => { await load(); setNotice("网站设置已保存"); }} mutate={mutate} />}
         {tab === "backup" && <BackupManager cloudflare={cloudflare} archive={archiveBackup} reload={load} setNotice={setNotice} setError={setError} />}
       </main>

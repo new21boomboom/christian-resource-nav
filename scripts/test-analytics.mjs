@@ -281,6 +281,27 @@ try {
   await button("完成").click();
   await admin.getByText("百度 · m.baidu.com").waitFor();
   assert(await admin.evaluate(() => document.documentElement.scrollWidth <= 390));
+  await button("网站设置").click();
+  await admin.getByRole("heading", { name: "AI 搜索推荐" }).waitFor();
+  await admin.locator('input[name="base"]').fill("https://example.org/v1");
+  await admin.locator('input[name="model"]').fill("demo");
+  await admin.locator('input[name="key"]').fill("test-only");
+  await button("保存 AI 设置").click();
+  await admin.getByText("已保存，当前仅使用站内推荐。").waitFor({ timeout: 5000 });
+  assert.equal(await admin.locator('input[name="key"]').inputValue(), "");
+  assert(await admin.evaluate(() => document.documentElement.scrollWidth <= 390));
+  const searchPage = await browser.newPage();
+  await searchPage.setViewportSize({width:390,height:844});
+  await searchPage.goto(base + "/?q=" + encodeURIComponent("第3次牧養革命"));
+  await searchPage.locator(".search-help .site-card").first().waitFor({ timeout: 8000 });
+  assert(await searchPage.evaluate(() => document.documentElement.scrollWidth <= 390));
+  assert.equal(await searchPage.locator(".search-help button").count(), 0);
+  await admin.locator('input[name="enabled"]').first().check();
+  await button("保存 AI 设置").click();
+  await admin.getByText("已保存，AI 搜索已启用。").waitFor({ timeout: 5000 });
+  await searchPage.reload();
+  await searchPage.getByRole("button", {name: "用 AI 找相关网站"}).waitFor({ timeout: 8000 });
+  console.log("Search settings and related book cards OK");
   console.log("Analytics ingestion, privacy, exclusions, attribution, authorization, search and 390 px dashboard OK");
 } finally {
   await browser?.close();

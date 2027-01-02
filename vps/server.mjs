@@ -22,7 +22,9 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { adminRoute } from "../src/lib/admin-route";
 import { archiveRequest } from "./backup-archive.mjs";
-import { ApiError, ok, readSmallJson } from "../src/lib/api";
+import { searchModel } from "./search-model.mjs";
+import { relatedSearch } from "./search-related.mjs";
+import { ApiError, ok, readSmallJson, handleRouteError } from "../src/lib/api";
 import { exportData, importData, validateBackupPayload } from "../src/lib/backup";
 import { getSession } from "../src/lib/auth";
 import { sessionCookieName } from "../src/lib/constants";
@@ -308,6 +310,8 @@ async function main() {
     }
     return empty(204);
   }
+  const model = searchModel(dir);
+  const related = relatedSearch(model, origin);
   createServer(async (req,res)=>{
     try {
       const url=new URL(req.url,origin);
@@ -325,7 +329,12 @@ async function main() {
       const analyticsRead = crawlerRead || path === "/api/admin/analytics" || path === "/api/admin/analytics/resources";
       const archive = (req.method === "GET" && (path === "/api/admin/backup" || path === "/api/admin/export")) ||
         (req.method === "POST" && path === "/api/admin/import" && env.AIFAMILY_READ_ONLY !== "1");
-      const result = collect ? await collectAnalytics(request)
+      const modelAdmin = path === "/api/admin/search-model";
+      const suggest = path === "/api/v1/search-related";
+      const result = (modelAdmin || suggest) && env.AIFAMILY_READ_ONLY === "1" && write ? new Response(null, {status:503})
+        : modelAdmin ? await inRequest(request, env, () => adminRoute(request, async () => ok(await model.admin(request)), { mutate: write }))
+        : suggest ? await inRequest(request, env, () => related(request).catch(handleRouteError))
+        : collect ? await collectAnalytics(request)
         : analyticsRead ? await inRequest(request, env, () => adminRoute(request, async () => {
           if (request.method !== "GET") throw new ApiError(405, "METHOD_NOT_ALLOWED", "不支持此操作");
           const store = getAnalytics();
@@ -353,12 +362,12 @@ async function main() {
         ? await inRequest(request, env, () => adminRoute(request, () => archiveRequest(request, dir, db,
           { ApiError, ok, readSmallJson, exportData, importData, validateBackupPayload }), { mutate: write }))
         : await application.fetch(request,env,{waitUntil:p=>p.catch(console.error)});
-      if (archive || analyticsRead) result.headers.set("Cache-Control", "private, no-store");
+      if (modelAdmin || suggest || archive || analyticsRead) result.headers.set("Cache-Control", "private, no-store");
       if (result.ok && ((req.method === "POST" && (path === "/api/admin/auth/login" || path === "/api/admin/auth/setup")) ||
           (req.method === "GET" && path === "/api/admin/dashboard"))) {
         excludeAdmin(normalizeIp(request.headers.get("x-real-ip")));
       }
-      if(write && path.startsWith("/api/admin/") && !path.startsWith("/api/admin/auth/") && path !== "/api/admin/upload" && result.ok) schedulePublish();
+      if(write && !modelAdmin && path.startsWith("/api/admin/") && !path.startsWith("/api/admin/auth/") && path !== "/api/admin/upload" && result.ok) schedulePublish();
       result.headers.forEach((v,k)=>{if(k!=="set-cookie" && k!=="cloudflare-cdn-cache-control") res.setHeader(k,v);});
       const cookies=result.headers.getSetCookie();
       if(cookies.length) res.setHeader("set-cookie",cookies);

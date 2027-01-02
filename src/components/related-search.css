@@ -1,0 +1,5 @@
+.search-help { margin-top: 24px; color: var(--ink); }
+.search-help-intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.search-help-intro h3 { margin: 0; font-size: 16px; }
+.search-help-intro p, .search-help > p { margin: 6px 0 0; color: #64748b; font-size: 14px; line-height: 1.65; }
+.search-help .card-grid { margin-top: 16px; }
